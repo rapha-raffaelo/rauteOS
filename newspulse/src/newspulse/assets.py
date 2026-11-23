@@ -2059,7 +2059,17 @@ def _refusal_block(fmt: FormatDef) -> str:
         "Steht es dort nicht, erfindest du es nicht: keinen Namen, keine "
         "Funktion, keine Zahl, kein Datum, kein Zitat und auch keinen Platzhalter "
         "in eckigen Klammern. Ein Zitat, das eine namentlich genannte Person nie "
-        "gesagt hat, ist der eine Fehler, der sich nicht mehr reparieren lässt."
+        "gesagt hat, ist der eine Fehler, der sich nicht mehr reparieren lässt.\n\n"
+        # Without this a thin topic gets the strongest news from the profile
+        # instead: a topic on a Viac campaign came back as a release about
+        # Qonto's bank licence, filed under the Viac topic.
+        "BEIM THEMA BLEIBEN\n"
+        "Der Text handelt vom Thema oben: seiner These, seinem Anlass, seinen "
+        "Belegen. Die Angaben über den Mandanten erklären nur, warum er dazu "
+        "etwas sagen kann. Sie werden nie selbst zur Geschichte. Eine Meldung "
+        "aus dem Profil, die mit diesem Thema nichts zu tun hat, verfehlt den "
+        "Auftrag, auch wenn sie stimmt. Gibt das Thema wenig her, bleibt der "
+        "Text knapp und beim Thema."
     )
 
 

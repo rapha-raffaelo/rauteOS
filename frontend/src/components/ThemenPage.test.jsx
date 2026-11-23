@@ -381,3 +381,16 @@ it('keeps pitch topic choices separate for each journalist',async()=>{
  fireEvent.change(screen.getByLabelText('Journalist:in'),{target:{value:'10'}});
  expect(screen.getByRole('checkbox',{name:'Thema B'}).checked).toBe(true);
 });
+
+it('shows how many assets a topic has, where a foreign-topic asset came from and invites another one',async()=>{
+ const own={id:5,type:'asset',kind:'pressemitteilung',title:'Eigene Meldung',body:'x',digest:'a'.repeat(64),topics:[{id:7,title:'Dieses Thema'}]};
+ const foreign={id:6,type:'asset',kind:'statement',title:'Fremdes Statement',body:'y',digest:'b'.repeat(64),topics:[{id:8,title:'Banklizenz'}]};
+ routes({'/opportunities/developed/7':detail,'/opportunities/developed/7/activation':{texts:[own,foreign],latest:null,default_topic_id:7,topics:[{id:7,title:'Dieses Thema'}]}});
+ render(<Workspace clientId={1} kind="developed" identity={7}/>);
+ expect(await screen.findByText('2 Assets')).toBeTruthy();
+ expect(screen.getByText(/Geschrieben aus: Banklizenz/)).toBeTruthy();
+ expect(screen.queryByText(/aus: Dieses Thema/)).toBeNull();
+ expect(screen.getByRole('heading',{name:'Weiteres Asset zu diesem Thema'})).toBeTruthy();
+ const jump=screen.getByRole('link',{name:'+ Weiteres Asset'});
+ expect(document.getElementById(jump.getAttribute('href').slice(1))).toBeTruthy();
+});

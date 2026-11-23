@@ -2013,3 +2013,13 @@ def test_guest_article_workspace_requires_topic_thesis_but_not_two_news_items(se
     assert not assets.requirements_met(session,assets.REGISTRY['gastbeitrag'],client,angle).ok
     angle.thesis=''
     assert not assets.requirements_met(session,assets.workspace_format('gastbeitrag'),client,angle).ok
+
+
+def test_every_format_prompt_keeps_the_text_on_its_topic():
+    """A thin topic must not borrow the profile's strongest news: a Viac topic
+    came back as a release about the bank licence."""
+    from newspulse.assets import _refusal_block
+    for fmt in (assets.definition("pressemitteilung"), assets.workspace_format("kundenmail")):
+        block = _refusal_block(fmt)
+        assert "BEIM THEMA BLEIBEN" in block
+        assert "nie selbst zur Geschichte" in block

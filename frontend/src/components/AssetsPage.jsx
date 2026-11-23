@@ -115,7 +115,7 @@ export function Editor({text,path,onSaved,exportBase,onCheck,checking=false,clie
  </article>;
 }
 
-function NewAsset({scope,detail,topics,defaultTopicId,running,onCreate,error,allowedKinds,initialInstruction='',initialContact=''}){
+function NewAsset({scope,detail,topics,defaultTopicId,running,onCreate,error,allowedKinds,initialInstruction='',initialContact='',existing=0,anchorId}){
  const headingId=useId();
  const [kind,setKind]=useState(''),[contact,setContact]=useState(''),[startFailed,setStartFailed]=useState(false);
  const [instruction,setInstruction,clearInstruction]=useAssetInstruction({scope,format:kind,contact,initialInstruction,initialContact});
@@ -123,10 +123,10 @@ function NewAsset({scope,detail,topics,defaultTopicId,running,onCreate,error,all
  useEffect(()=>{if(initialContact){setContact(String(initialContact));setKind('pitch');}},[initialContact,initialInstruction]);
  const needsContact=NEEDS_CONTACT.has(kind);
  const requiresContact=needsContact&&kind!=='pitch';
- return <section className="asset-new" aria-labelledby={headingId}>
-  <h2 id={headingId}>Neues Asset</h2>
+ return <section className="asset-new" id={anchorId} aria-labelledby={headingId}>
+  <h2 id={headingId}>{existing?'Weiteres Asset zu diesem Thema':'Neues Asset zu diesem Thema'}</h2>
   {startFailed&&<WritingProgress kind={kind} failed error={error||'Die Erstellung konnte nicht gestartet werden. Bitte erneut versuchen.'} onDismiss={()=>setStartFailed(false)}/>}
-  <p>RAUTE schreibt einen Entwurf aus Thema, Pitch und Kundenprofil. Du bearbeitest ihn direkt im Fenster.</p>
+  <p>RAUTE schreibt einen Entwurf aus Thema, Pitch und Kundenprofil. Jedes Asset wird als eigener Entwurf gespeichert, auch mehrere vom selben Format. Du bearbeitest ihn direkt im Fenster.</p>
   <div className="asset-kinds" role="group" aria-label="Asset wählen">{KINDS.filter(([key])=>!allowedKinds||allowedKinds.includes(key)).map(([key,label,note])=>
    <button key={key} type="button" className={`asset-kind${key==='custom'?' asset-kind--custom':''}`} aria-pressed={kind===key} disabled={running} onClick={()=>setKind(key)}>
     <strong>{label}</strong><span>{note}</span></button>)}</div>
@@ -202,6 +202,8 @@ export function Workspace({clientId,client={},kind,identity,initialText='',embed
  if(!detail||!data)return error?<p className="twin-error" role="alert">{error}</p>:<p role="status">Thema wird geladen…</p>;
  const inactive=detail.status==='draft',closed=Boolean(detail.workflow?.completed_at);
  const current=data.texts.find(t=>`${t.type}-${t.id}`===open);
+ const shown=data.texts.filter(text=>!allowedKinds||allowedKinds.includes(text.kind));
+ const topicId=data.default_topic_id??detail.id??identity,newId=`${listId}-neu`.replace(/:/g,'');
  const exportBase=text=>`/api/v1/clients/${clientId}/assets/${text.type}/${text.id}`;
  return <div className="assets-workspace">
   {!embedded&&<header className="assets-workspace__head">
@@ -215,12 +217,12 @@ export function Workspace({clientId,client={},kind,identity,initialText='',embed
   {visible&&(busy||running)&&!progressHidden&&<WritingProgress kind={busy?writingKind:data.latest.kind} error={error} onDismiss={()=>setProgressHidden(true)}/>}
   {(busy||running)&&progressHidden&&<p role="status">RAUTE schreibt {LABEL[busy?writingKind:data.latest.kind]||'den Text'}… <button className="btn btn--quiet" onClick={()=>setProgressHidden(false)}>Fortschritt anzeigen</button></p>}
   {data.latest?.status==='failed'&&<p role="alert" className="twin-error">{data.latest.note||'Der Entwurf ist fehlgeschlagen.'}</p>}
-  {data.texts.length>0&&<section aria-labelledby={listId}><h2 id={listId} className="assets-section-title">Assets zu diesem Thema</h2>
-   <div className="assets-list">{data.texts.filter(text=>!allowedKinds||allowedKinds.includes(text.kind)).map(text=>{const key=`${text.type}-${text.id}`;return <div key={key} className="asset-card-wrap"><button type="button" className="asset-card" aria-pressed={open===key} onClick={()=>setOpen(open===key?'':key)}>
+  {shown.length>0&&<section aria-labelledby={listId}><div className="assets-section-head"><h2 id={listId} className="assets-section-title">Assets zu diesem Thema</h2><span className="assets-count">{shown.length===1?'1 Asset':`${shown.length} Assets`}</span>{!inactive&&!closed&&<a className="btn btn--quiet" href={`#${newId}`}>+ Weiteres Asset</a>}</div>
+   <div className="assets-list">{shown.map(text=>{const key=`${text.type}-${text.id}`;const others=(text.topics||[]).filter(t=>Number(t.id)!==Number(topicId));const foreign=others.length>0&&others.length===(text.topics||[]).length;return <div key={key} className="asset-card-wrap"><button type="button" className="asset-card" aria-pressed={open===key} onClick={()=>setOpen(open===key?'':key)}>
     <span>{LABEL[text.kind]||text.kind}<em className={`themen-tag${text.released_at?' themen-tag--on':''}`}>{text.released_at?'Freigegeben':'Entwurf'}</em></span>
-    <strong>{text.title||'Ohne Titel'}</strong><small>{({offen:'Offen',in_arbeit:'In Arbeit',review:'Review',erledigt:'Done'})[text.stage||'offen']}</small></button><button type="button" className="asset-trash" aria-label={`${text.title||'Asset'} in den Papierkorb`} title="In den Papierkorb" disabled={busy||running} onClick={()=>trashText(text)}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v7m4-7v7"/></svg></button></div>;})}</div></section>}
+    <strong>{text.title||'Ohne Titel'}</strong>{others.length>0&&<small className={`asset-card__topics${foreign?' asset-card__topics--foreign':''}`}>{foreign?'Geschrieben aus: ':'Auch aus: '}{others.map(t=>t.title).join(' · ')}</small>}<small>{({offen:'Offen',in_arbeit:'In Arbeit',review:'Review',erledigt:'Done'})[text.stage||'offen']}</small></button><button type="button" className="asset-trash" aria-label={`${text.title||'Asset'} in den Papierkorb`} title="In den Papierkorb" disabled={busy||running} onClick={()=>trashText(text)}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v7m4-7v7"/></svg></button></div>;})}</div></section>}
   {current&&<Editor key={`${open}-${current.digest}`} client={client} readOnly={closed||inactive} text={current} path={path} exportBase={exportBase(current)} onSaved={value=>{setData(value);onCompleted?.();}}
    checking={running} onCheck={async t=>{setError('');try{const job=await request(`${path}/${t.type}/${t.id}/check`,{method:'POST'});setData(v=>({...v,latest:{...job,kind:t.kind,started_at:new Date().toISOString()}}));}catch(e){setError(e.message);}}}/>}
-  {inactive?<p className="topic-notice">Das Thema ist deaktiviert. Assets und Verlauf bleiben erhalten. <a href={`/client/${clientId}/themen`}>Unter Themen wieder aktivieren →</a></p>:closed?<p className="topic-notice">Dieses Thema ist abgeschlossen. <a href={`/client/${clientId}/themen?kind=${kind}&context=${identity}&step=ergebnis`}>Ergebnis ansehen oder wieder öffnen →</a></p>:<NewAsset scope={base} detail={detail} topics={data.topics??[{id:detail.id||identity,title:detail.title,summary:detail.storyline||detail.situation}]} defaultTopicId={data.default_topic_id??detail.id??identity} running={running||busy} error={creationError} onCreate={create} allowedKinds={allowedKinds} initialInstruction={initialInstruction} initialContact={initialContact}/>}
+  {inactive?<p className="topic-notice">Das Thema ist deaktiviert. Assets und Verlauf bleiben erhalten. <a href={`/client/${clientId}/themen`}>Unter Themen wieder aktivieren →</a></p>:closed?<p className="topic-notice">Dieses Thema ist abgeschlossen. <a href={`/client/${clientId}/themen?kind=${kind}&context=${identity}&step=ergebnis`}>Ergebnis ansehen oder wieder öffnen →</a></p>:<NewAsset scope={base} detail={detail} topics={data.topics??[{id:detail.id||identity,title:detail.title,summary:detail.storyline||detail.situation}]} defaultTopicId={data.default_topic_id??detail.id??identity} running={running||busy} error={creationError} onCreate={create} allowedKinds={allowedKinds} initialInstruction={initialInstruction} initialContact={initialContact} existing={shown.length} anchorId={newId}/>}
  </div>;
 }
