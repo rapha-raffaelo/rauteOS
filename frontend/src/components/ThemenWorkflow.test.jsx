@@ -40,7 +40,7 @@ it('saves Deep Dive input before opening Blickwinkel without activating the topi
  expect(input.value).toBe('Gespeicherter Hinweis');
  expect(within(screen.getByRole('navigation')).getByRole('button',{name:/Assets/}).disabled).toBe(true);
  fireEvent.change(input,{target:{value:'Neue Beobachtung und offene Fragen'}});
- fireEvent.click(screen.getByRole('button',{name:'Input speichern & Blickwinkel entwickeln →'}));
+ fireEvent.click(screen.getByRole('button',{name:'Weiter zu Blickwinkel →'}));
  await screen.findByRole('heading',{name:'Welchen Blickwinkel verfolgen wir?'});
  const saved=calls.find(c=>c.method==='PUT');
  expect(saved.url).toBe('/api/v1/clients/1/opportunities/developed/7');
