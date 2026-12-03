@@ -9,7 +9,9 @@ Medien (alle Treffer zu Kunde und Keywords)
                                 ▼
 Themen (aus Medien ★ oder Vorschlag von RAUTE)
   → Deep Dive beim Darüberfahren: Was ist passiert? · Warum relevant? · Pitch · Ansprechpartner
-  → „Thema aktivieren“
+  → „Thema erkunden“ öffnet Deep Dive
+  → Eigenen Input ergänzen und unter Blickwinkel den Pitch entwickeln
+  → Entwicklung als Entwurf speichern oder „Thema aktivieren & weiter“
                                 ▼
 Assets (aktivierte Themen)
   → Kundenmail · Statement · Pressemitteilung · Gastbeitrag · Pitch · Custom
@@ -17,6 +19,17 @@ Assets (aktivierte Themen)
   → Speichern · Kopieren · Senden (vorerst gesperrt)
   → Export als Word oder PDF nach Google Drive: Kunden › <Kunde> › Assets
 ```
+
+Seit 3. Dezember 2026 aktiviert die Themenkarte ein Thema nicht mehr direkt.
+Deep Dive und Blickwinkel teilen denselben bearbeitbaren Themen-Input. Ein
+Zwischenspeichern lässt den Aktivierungsstatus unverändert; erst die ausdrückliche
+Aktivierung speichert die Entwicklung und öffnet Assets. Bei bereits aktiven
+Themen werden Änderungen gespeichert, ohne sie erneut zu aktivieren.
+
+Der Input liegt als `development_notes` am Workspace und fließt als
+Arbeitsauftrag in spätere Assets ein, nicht als verifizierte Quelle. Auch ein
+im Hintergrund fertiggestellter Deep Dive erhält zwischenzeitlich gespeicherte
+Notizen, Blickwinkel und den vom Nutzer gewählten Pitch.
 
 Rechts neben den Themen steht die **Agenda** (bisher „Redaktionsplan“) als
 Zeitstrahl mit Details beim Darüberfahren.

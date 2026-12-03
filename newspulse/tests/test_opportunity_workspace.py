@@ -78,6 +78,50 @@ def test_activation_persists_choices_without_counting_delivery(web,db):
     assert db.scalar(select(func.count()).select_from(OpportunityEvent).where(OpportunityEvent.kind=='activated'))==1
 
 
+def test_topic_can_be_explored_and_saved_before_explicit_activation(web,db):
+    path=base()+'/developed/1'
+    payload=choice(development_notes='  Explain the practical impact for small businesses.  ',
+        selected_storylines=['Practical advice'])
+    payload['storyline']=''
+    saved=web.put(path,json=payload)
+    assert saved.status_code==200,saved.text
+    result=saved.json()
+    assert result['status']=='draft'
+    assert result['development_notes']=='Explain the practical impact for small businesses.'
+    assert result['events'][0]['kind']=='choices_saved'
+    assert result['events'][0]['detail']['development_notes']==result['development_notes']
+    assert web.get(path).json()['development_notes']==result['development_notes']
+    assert not web.get(base()).json()['opportunities'][0]['status']=='active'
+    # Continue only when the user explicitly activates a developed storyline.
+    payload=choice();payload['revision']=result['revision']
+    activated=web.post(path+'/activate',json=payload)
+    assert activated.status_code==200,activated.text
+    assert activated.json()['status']=='active'
+    assert activated.json()['development_notes']==result['development_notes']
+    assert activated.json()['selected_storylines']==['Practical advice']
+    assert activated.json()['events'][0]['kind']=='activated'
+    assert db.scalar(select(func.count()).select_from(ClientAction))==0
+
+
+def test_topic_notes_preserve_data_validate_length_and_respect_revision(web,db):
+    path=base()+'/developed/1'
+    body=choice(development_notes='Original notes')
+    saved=web.put(path,json=body).json()
+    workspace=db.get(OpportunityWorkspace,saved['id'])
+    workspace.data={**workspace.data,'sources':[{'url':'https://example.org/source'}]}
+    db.commit()
+    body['development_notes']='Stale notes'
+    assert web.put(path,json=body).status_code==409
+    assert web.put(base(2)+'/developed/1',json=body).status_code==404
+    body['revision']=workspace.revision;body['development_notes']='a'*10001
+    assert web.put(path,json=body).status_code==422
+    body['development_notes']=''
+    cleared=web.put(path,json=body)
+    assert cleared.status_code==200,cleared.text
+    assert cleared.json()['development_notes']==''
+    assert workspace.data['sources']==[{'url':'https://example.org/source'}]
+
+
 def test_selection_rejects_foreign_or_restricted_speaker_and_unknown_contact(web,db):
     body=choice();body['speaker_statement_id']=999
     assert web.put(base()+'/developed/1',json=body).status_code==422
@@ -96,7 +140,13 @@ def test_detected_activation_reuses_angle_and_retains_active_theme_after_news_wi
                            window_ends_at=now+dt.timedelta(days=1))
     db.add(opp);db.commit()
     path=base()+f'/detected/{opp.id}/activate'
-    first=web.post(path,json=choice());assert first.status_code==200,first.text
+    draft=web.put(base()+f'/detected/{opp.id}',json=choice(development_notes='Investigate the small-business angle.'))
+    assert draft.status_code==200,draft.text
+    assert draft.json()['status']=='draft' and draft.json()['angle_id'] is None
+    assert db.scalar(select(func.count()).select_from(Angle).where(Angle.newsjack_id==opp.id))==0
+    body=choice();body['revision']=draft.json()['revision']
+    first=web.post(path,json=body);assert first.status_code==200,first.text
+    assert first.json()['development_notes']=='Investigate the small-business angle.'
     body=choice();body['revision']=first.json()['revision']
     assert web.post(path,json=body).status_code==200
     assert db.scalar(select(func.count()).select_from(Angle).where(Angle.newsjack_id==opp.id))==1

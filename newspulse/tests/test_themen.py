@@ -174,6 +174,35 @@ def test_a_failed_deep_dive_leaves_the_thema_usable(session, mandate):
     assert row.data["deep_dive"] == "failed" and row.data["situation"] == article.title
 
 
+@pytest.mark.parametrize('fails',[False,True])
+def test_deep_dive_merges_latest_user_input_saved_while_model_runs(session,factory,mandate,fails):
+    article=_article(session,'New regulation','https://ex.de/concurrent-dive',radar=mandate)
+    row=themen.star(session,mandate,article)
+    identity=row.id
+    def invoke(prompt,timeout):
+        with factory() as other:
+            current=other.get(OpportunityWorkspace,identity)
+            current.data={**current.data,'development_notes':'Human research guidance',
+                'selected_storylines':['Human-selected angle']}
+            current.storyline='The final human storyline'
+            current.status='active'
+            other.commit()
+        if fails:
+            raise RuntimeError('model unavailable')
+        return json.dumps({'situation':'Fresh model background','relevance':'Useful context',
+            'pitch':'An AI suggestion','storylines':['Another AI suggestion']})
+    themen.deep_dive(session,identity,invoke=invoke)
+    session.refresh(row)
+    assert row.data['deep_dive']==('failed' if fails else 'ready')
+    assert row.data['development_notes']=='Human research guidance'
+    assert row.data['selected_storylines']==['Human-selected angle']
+    assert row.storyline=='The final human storyline'
+    assert row.status=='active'
+    if not fails:
+        assert row.data['situation']=='Fresh model background'
+        assert session.get(Angle,row.context_id).message=='An AI suggestion'
+
+
 def test_an_activated_thema_keeps_its_star(web, session, mandate):
     article = _article(session, "Bundestag schränkt Medizinalcannabis ein", "https://ex.de/radar-006", radar=mandate)
     row = themen.star(session, mandate, article)

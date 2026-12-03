@@ -103,6 +103,7 @@ def read(session: Session,client_id,kind,identity):
     return dict(client_id=client_id,context_kind=kind,context_id=identity,id=saved.id if saved else None,
         workflow=topic_workflow.read(session,saved,assets=assets),workflow_summary=topic_workflow.summary(session,saved,assets=assets,letters=letters),
         selected_storylines=info.get('selected_storylines',[]),
+        development_notes=info.get('development_notes',''),
         title=title,revision=saved.revision if saved else 0,status=status,angle_id=angle.id if angle else None,
         evidence_type=info.get('evidence_type','External Observation' if kind=='detected' else 'RAUTE Hypothesis'),
         situation=info.get('situation',article.title if article else row.context if kind=='developed' else row.reason),

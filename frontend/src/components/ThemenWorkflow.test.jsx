@@ -3,16 +3,17 @@ import {render,screen,fireEvent,cleanup,waitFor,within} from '@testing-library/r
 import {afterEach,it,expect,vi} from 'vitest';
 import {ThemenWorkflow} from './ThemenWorkflow.jsx';
 const original={id:1,revision:2,status:'active',title:'Die Zustellfrage',situation:'Ein aktueller Anlass.',storyline:'Zustellung zählt',storylines:['Wirtschaft','Betroffene','Daten'],selected_storylines:[],contact_ids:[],contacts:[{id:10,name:'Anna Redaktion',outlet:'Wirtschaftszeitung'},{id:11,name:'Tom Redaktion',outlet:'IT-Magazin'}],people:[],assets:[],letters:[],workflow:{approvals:{},followups:{}},events:[],workflow_summary:{label:'In Entwicklung'}};
-function mount(step,extra={}){
+function mount(step,extra={},options={}){
  window.history.replaceState(null,'',`/client/1/themen?kind=developed&context=7&step=${step}`);
  let current={...original,...extra};const calls=[];
- vi.stubGlobal('fetch',vi.fn(async(url,options={})=>{
-  calls.push({url,...options});const body=options.body?JSON.parse(options.body):{};
+ vi.stubGlobal('fetch',vi.fn(async(url,request={})=>{
+  calls.push({url,...request});const body=request.body?JSON.parse(request.body):{};
+  if(url.endsWith('/activate')&&options.activationFailure)return {ok:false,status:409,headers:{get:()=>'application/json'},json:async()=>({detail:'Thema wurde inzwischen geändert.'})};
   let data=current;
   if(url.endsWith('/activation'))data=extra.activation||{texts:[],formats:[],latest:null};
-  else if(options.method==='POST'||options.method==='PUT'){
+  else if(request.method==='POST'||request.method==='PUT'){
    if(url.endsWith('/workflow'))current={...current,revision:current.revision+1,workflow:{...current.workflow,...(body.action==='complete'?{completed_at:'2026-11-18',result:body.note}:{})}};
-   else current={...current,...body,revision:current.revision+1};data=current;
+   else current={...current,...body,...(url.endsWith('/activate')?{status:'active'}:{}),revision:current.revision+1};data=current;
   }
   return {ok:true,headers:{get:()=>'application/json'},json:async()=>data};
  }));
@@ -20,16 +21,71 @@ function mount(step,extra={}){
  return calls;
 }
 afterEach(()=>{cleanup();vi.unstubAllGlobals();window.history.replaceState(null,'','/');});
-it('compares two angles and persists the actual choices before opening Assets',async()=>{
- const calls=mount('blickwinkel');
+it('explicitly activates a draft with the chosen angles and user input before opening Assets',async()=>{
+ const calls=mount('blickwinkel',{status:'draft'});
  fireEvent.click(await screen.findByRole('button',{name:/Vorschlag 1/}));fireEvent.click(screen.getByRole('button',{name:/Vorschlag 2/}));
  expect(screen.getByRole('button',{name:/Vorschlag 3/}).disabled).toBe(true);
  fireEvent.change(screen.getByLabelText('Unser Pitch'),{target:{value:'Eigene Geschichte'}});
- fireEvent.click(screen.getByRole('button',{name:'Blickwinkel übernehmen & Assets entwickeln →'}));
+ fireEvent.change(screen.getByRole('textbox',{name:'Dein Input zum Thema'}),{target:{value:'Konkrete Erfahrungen unserer Kunden einbeziehen.'}});
+ fireEvent.click(screen.getByRole('button',{name:'Thema aktivieren & weiter →'}));
  await screen.findByRole('heading',{name:'Assets entwickeln'});
+ expect(within(screen.getByRole('navigation')).getByRole('button',{name:/Assets/}).disabled).toBe(false);
  const body=JSON.parse(calls.find(c=>c.url.endsWith('/activate')).body);
- expect(body).toMatchObject({revision:2,storyline:'Eigene Geschichte',selected_storylines:['Wirtschaft','Betroffene']});
+ expect(body).toMatchObject({revision:2,storyline:'Eigene Geschichte',selected_storylines:['Wirtschaft','Betroffene'],development_notes:'Konkrete Erfahrungen unserer Kunden einbeziehen.'});
  expect(window.location.search).toContain('step=assets');
+});
+it('saves Deep Dive input before opening Blickwinkel without activating the topic',async()=>{
+ const calls=mount('anlass',{status:'draft',development_notes:'Gespeicherter Hinweis'});
+ const input=await screen.findByRole('textbox',{name:'Dein Input zum Thema'});
+ expect(input.value).toBe('Gespeicherter Hinweis');
+ expect(within(screen.getByRole('navigation')).getByRole('button',{name:/Assets/}).disabled).toBe(true);
+ fireEvent.change(input,{target:{value:'Neue Beobachtung und offene Fragen'}});
+ fireEvent.click(screen.getByRole('button',{name:'Input speichern & Blickwinkel entwickeln →'}));
+ await screen.findByRole('heading',{name:'Welchen Blickwinkel verfolgen wir?'});
+ const saved=calls.find(c=>c.method==='PUT');
+ expect(saved.url).toBe('/api/v1/clients/1/opportunities/developed/7');
+ expect(JSON.parse(saved.body).development_notes).toBe('Neue Beobachtung und offene Fragen');
+ expect(calls.some(c=>c.url.endsWith('/activate'))).toBe(false);
+ expect(window.location.search).toContain('step=blickwinkel');
+ expect(screen.getByRole('textbox',{name:'Dein Input zum Thema'}).value).toBe('Neue Beobachtung und offene Fragen');
+ expect(screen.getByRole('button',{name:'Thema aktivieren & weiter →'})).toBeTruthy();
+});
+it('preserves unsaved shared input while moving between Deep Dive and Blickwinkel',async()=>{
+ mount('anlass',{status:'draft'});
+ fireEvent.change(await screen.findByRole('textbox',{name:'Dein Input zum Thema'}),{target:{value:'Noch ungespeicherte Recherche'}});
+ fireEvent.click(within(screen.getByRole('navigation')).getByRole('button',{name:/Blickwinkel/}));
+ expect(screen.getByRole('textbox',{name:'Dein Input zum Thema'}).value).toBe('Noch ungespeicherte Recherche');
+ fireEvent.change(screen.getByRole('textbox',{name:'Dein Input zum Thema'}),{target:{value:'Ergänzung aus dem Blickwinkel'}});
+ fireEvent.click(within(screen.getByRole('navigation')).getByRole('button',{name:/Deep Dive/}));
+ expect(screen.getByRole('textbox',{name:'Dein Input zum Thema'}).value).toBe('Ergänzung aus dem Blickwinkel');
+});
+it.each(['anlass','blickwinkel'])('saves development on %s while leaving the topic inactive',async step=>{
+ const calls=mount(step,{status:'draft'});
+ fireEvent.change(await screen.findByRole('textbox',{name:'Dein Input zum Thema'}),{target:{value:'Erst prüfen, noch nicht aktivieren.'}});
+ fireEvent.click(screen.getByRole('button',{name:'Entwicklung speichern'}));
+ await waitFor(()=>expect(calls.some(c=>c.method==='PUT')).toBe(true));
+ expect(JSON.parse(calls.find(c=>c.method==='PUT').body).development_notes).toBe('Erst prüfen, noch nicht aktivieren.');
+ expect(calls.some(c=>c.url.endsWith('/activate'))).toBe(false);
+ expect(window.location.search).toContain(`step=${step}`);
+});
+it('saves an already active topic without activating it again',async()=>{
+ const calls=mount('blickwinkel');
+ fireEvent.change(await screen.findByLabelText('Unser Pitch'),{target:{value:'Geschärfte Geschichte'}});
+ fireEvent.click(screen.getByRole('button',{name:'Speichern & zu Assets →'}));
+ await screen.findByRole('heading',{name:'Assets entwickeln'});
+ expect(JSON.parse(calls.find(c=>c.method==='PUT').body).storyline).toBe('Geschärfte Geschichte');
+ expect(calls.some(c=>c.url.endsWith('/activate'))).toBe(false);
+});
+it('keeps the draft and input when activation fails',async()=>{
+ const calls=mount('blickwinkel',{status:'draft'},{activationFailure:true});
+ fireEvent.change(await screen.findByLabelText('Unser Pitch'),{target:{value:'Mein sorgfältig formulierter Pitch'}});
+ fireEvent.change(screen.getByRole('textbox',{name:'Dein Input zum Thema'}),{target:{value:'Nicht verlieren'}});
+ fireEvent.click(screen.getByRole('button',{name:'Thema aktivieren & weiter →'}));
+ expect(await screen.findByRole('alert')).toHaveProperty('textContent',expect.stringContaining('Thema wurde inzwischen geändert.'));
+ expect(screen.getByLabelText('Unser Pitch').value).toBe('Mein sorgfältig formulierter Pitch');
+ expect(screen.getByRole('textbox',{name:'Dein Input zum Thema'}).value).toBe('Nicht verlieren');
+ expect(window.location.search).toContain('step=blickwinkel');
+ expect(calls.filter(c=>c.url.endsWith('/activate'))).toHaveLength(1);
 });
 it('preserves unsaved angle choices when another workflow step is inspected',async()=>{
  mount('blickwinkel');const input=await screen.findByLabelText('Unser Pitch');

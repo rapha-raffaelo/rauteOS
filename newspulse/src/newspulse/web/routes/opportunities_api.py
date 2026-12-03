@@ -27,6 +27,7 @@ class Choices(BaseModel):
     speaker_person_id:int|None=Field(default=None,gt=0)
     contact_ids:list[int]=Field(default_factory=list,max_length=30)
     selected_storylines:list[Annotated[str,Field(min_length=1,max_length=5000)]]|None=Field(default=None,max_length=2)
+    development_notes:str|None=Field(default=None,max_length=10000)
 
 
 class DevelopInput(BaseModel):
@@ -137,6 +138,8 @@ def save_choices(session,client_id,kind,identity,body,actor,activate=False):
         selected=list(dict.fromkeys(value.strip() for value in body.selected_storylines if value.strip()))
         if any(len(value)>5000 for value in selected):raise HTTPException(422,'Blickwinkel ist zu lang.')
         row.data={**(row.data or {}),'selected_storylines':selected}
+    if body.development_notes is not None:
+        row.data={**(row.data or {}),'development_notes':body.development_notes}
     row.storyline=body.storyline
     # One speaker: a person from the phone book replaces a profile statement.
     row.speaker_person_id=body.speaker_person_id
@@ -154,7 +157,9 @@ def save_choices(session,client_id,kind,identity,body,actor,activate=False):
         session.flush()
         session.add(OpportunityEvent(workspace_id=row.id,kind='activated' if activate and not was_active else 'choices_saved',actor=actor,
             detail=dict(storyline=row.storyline,speaker_statement_id=row.speaker_statement_id,
-                speaker_person_id=row.speaker_person_id,contact_ids=row.contact_ids)))
+                speaker_person_id=row.speaker_person_id,contact_ids=row.contact_ids,
+                selected_storylines=(row.data or {}).get('selected_storylines',[]),
+                development_notes=(row.data or {}).get('development_notes',''))))
         session.commit()
     except (IntegrityError,StaleDataError):
         session.rollback()

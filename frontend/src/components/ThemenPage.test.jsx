@@ -22,30 +22,31 @@ const detail={revision:2,title:'Online-Verschreibung',situation:'Der Bundestag h
  storyline:'',storylines:['Versorgungssicherheit statt Lifestyle-Debatte'],speaker_statement_id:null,speaker_person_id:null,
  speaker_proposal:{person_id:4,reason:'Themen passen'},people:[{id:4,label:'Dr. A. Beispiel'}],speakers:[],contact_ids:[],contacts:[],recipients:[]};
 
-it('filters Themen and links to a dedicated detail page without hover',async()=>{
+it('filters Themen and opens exploration at the Deep Dive instead of resuming Assets',async()=>{
  routes({'/opportunities':board,'/opportunities/developed/7':detail,'/agenda':{items:[],total:0,href:'/client/1/plan'}});
  render(<ThemenPage clientId={1}/>);
  await screen.findByText('Online-Verschreibung');
  fireEvent.click(screen.getByRole('button',{name:'★ Aus Medien · 1'}));
  expect(screen.queryByText('Preise fallen')).toBeNull();
- const link=screen.getByRole('link',{name:'Details ansehen'});
+ const link=screen.getByRole('link',{name:'Thema erkunden →'});
  fireEvent.mouseEnter(link);
  expect(screen.queryByRole('tooltip')).toBeNull();
- expect(link.getAttribute('href')).toBe('/client/1/themen?kind=developed&context=7');
+ expect(link.getAttribute('href')).toBe('/client/1/themen?kind=developed&context=7&step=anlass');
  fireEvent.click(screen.getByRole('button',{name:'In Bearbeitung · 1'}));
- expect(screen.getByRole('link',{name:'Weiterarbeiten →'}).getAttribute('href')).toBe('/client/1/themen?kind=detected&context=3&step=assets');
+ expect(screen.getByRole('link',{name:'Thema erkunden →'}).getAttribute('href')).toBe('/client/1/themen?kind=detected&context=3&step=anlass');
+ expect(screen.queryByRole('link',{name:'Weiterarbeiten →'})).toBeNull();
 });
 
-it('activates from the topic card, retains choices and offers deactivation and Assets',async()=>{
- const calls=routes({'/opportunities':board,'/agenda':{items:[]},'/opportunities/developed/7':detail,
- '/opportunities/developed/7/activate':{...detail,status:'active',workflow_summary:{label:'In Entwicklung'}},
- '/opportunities/developed/7/workflow':{...detail,status:'draft',workflow_summary:{label:'Deaktiviert'}}});
+it('offers exploration before activation while retaining deactivation for active topics',async()=>{
+ const calls=routes({'/opportunities':board,'/agenda':{items:[]},'/opportunities/detected/3':{...detail,status:'active'},
+ '/opportunities/detected/3/workflow':{...detail,status:'draft',workflow_summary:{label:'Deaktiviert'}}});
  render(<ThemenPage clientId={1}/>);
- fireEvent.click(await screen.findByRole('button',{name:'Thema aktivieren'}));
- await waitFor(()=>expect(document.getElementById('thema-developed-7').classList.contains('themen-card--active')).toBe(true));
- expect(JSON.parse(calls.find(c=>c.url.endsWith('/activate')).body)).toMatchObject({revision:2,storyline:detail.storylines[0],contact_ids:[]});
- const card=document.getElementById('thema-developed-7');
- expect(card.querySelector('a[href="/client/1/assets?kind=developed&context=7"]')).toBeTruthy();
+ expect(await screen.findAllByRole('link',{name:'Thema erkunden →'})).toHaveLength(2);
+ expect(screen.queryByRole('button',{name:'Thema aktivieren'})).toBeNull();
+ expect(calls.some(c=>c.url.endsWith('/activate'))).toBe(false);
+ const card=document.getElementById('thema-detected-3');
+ expect(card.classList.contains('themen-card--active')).toBe(true);
+ expect(card.querySelector('a[href="/client/1/assets?kind=detected&context=3"]')).toBeTruthy();
  fireEvent.click([...card.querySelectorAll('button')].find(b=>b.textContent==='Thema deaktivieren'));
  await waitFor(()=>expect(card.classList.contains('themen-card--active')).toBe(false));
  expect(JSON.parse(calls.find(c=>c.url.endsWith('/workflow')).body).action).toBe('deactivate');

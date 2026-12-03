@@ -143,14 +143,28 @@ def deep_dive(session: Session, workspace_id: int, *, invoke=None) -> Angle | No
     # Captured with the prompt, as every generator does (see angles.suggest):
     # the Deep Dive is model prose a consultant acts on.
     written_under = brain.version(session)
+    article_title = article.title
     try:
-        found = _parse((invoke or invoke_with_fallback)(_prompt(client, article), timeout=_TIMEOUT))
+        prompt = _prompt(client, article)
+        # Do not hold the initial workspace snapshot while the model runs.
+        # A user can save notes, choose an angle or activate the topic meanwhile.
+        session.commit()
+        found = _parse((invoke or invoke_with_fallback)(prompt, timeout=_TIMEOUT))
     except Exception as exc:  # noqa: BLE001 - the Thema stays usable without it
-        _log.warning("Deep Dive for Thema %s failed: %s", row.id, exc)
-        row.data = {**row.data, "deep_dive": "failed"}
+        _log.warning("Deep Dive for Thema %s failed: %s", workspace_id, exc)
+        found = None
+    session.expire_all()
+    row = session.get(OpportunityWorkspace, workspace_id, populate_existing=True)
+    if row is None:
+        return
+    if found is None:
+        row.data = {**(row.data or {}), "deep_dive": "failed"}
         session.commit()
         return
-    row.data = {**row.data, "deep_dive": "ready", "situation": found["situation"] or article.title,
+    angle = session.get(Angle, row.context_id, populate_existing=True)
+    if angle is None:
+        return
+    row.data = {**(row.data or {}), "deep_dive": "ready", "situation": found["situation"] or article_title,
                 "relevance": found["relevance"], "storylines": [s for s in [found["pitch"], *found["storylines"]] if s]}
     angle.message = found["pitch"]
     angle.thesis = found["pitch"]

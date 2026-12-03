@@ -10,22 +10,30 @@ const letterLabels={entwurf:'Entwurf',raus:'Versendet',antwort:'Antwort erhalten
 const formatLabels={statement:'Statement',pressemitteilung:'Pressemitteilung',kundenmail:'Kundenmail',linkedin:'LinkedIn-Post',gastbeitrag:'Gastbeitrag'};
 const readStep=()=>{const value=new URLSearchParams(window.location.search).get('step');return TOPIC_STEPS.some(([id])=>id===value)?value:'anlass';};
 const choices=(d,changes={})=>({revision:d.revision,storyline:d.storyline||'',speaker_statement_id:d.speaker_statement_id||null,speaker_person_id:d.speaker_person_id||null,contact_ids:d.contact_ids||[],...changes});
+const explorationOf=d=>({storyline:d.storyline||d.storylines?.[0]||'',selected_storylines:d.selected_storylines||[],development_notes:d.development_notes||''});
 
 function Empty({title,children}){return <div className="topic-empty"><h2>{title}</h2>{children}</div>;}
 function Sources({items=[]}){return items.length?<ul className="topic-sources">{items.map((s,i)=><li key={s.url||i}><a href={s.url} target="_blank" rel="noreferrer">{s.title||s.source||'Quelle'} ↗</a>{s.published_at&&<small> · {date(s.published_at)}</small>}</li>)}</ul>:<p className="themen-empty">Noch keine Quellen hinterlegt.</p>;}
 
-function Angles({detail,busy,save,closed}){
- const [selected,setSelected]=useState(detail.selected_storylines||[]),[story,setStory]=useState(detail.storyline||detail.storylines?.[0]||'');
+function TopicInput({value,onChange,disabled}){
+ return <label>Dein Input zum Thema<textarea rows={5} maxLength={10000} value={value} disabled={disabled} onChange={e=>onChange(e.target.value)} placeholder="Was sollen wir berücksichtigen? Ergänze zum Beispiel die Zielgruppe, Hintergründe, offene Fragen oder deine Einschätzung."/></label>;
+}
+
+function Angles({detail,draft,changeDraft,busy,save,closed,active}){
+ const selected=draft.selected_storylines,story=draft.storyline;
  const suggestions=[...new Set([...(detail.storylines||[]),...(detail.selected_storylines||[])])].filter(s=>typeof s==='string'&&s.trim());
- function toggle(value){setSelected(old=>old.includes(value)?old.filter(s=>s!==value):old.length<2?[...old,value]:old);}
+ function toggle(value){changeDraft({selected_storylines:selected.includes(value)?selected.filter(s=>s!==value):selected.length<2?[...selected,value]:selected});}
  return <section className="topic-section"><div className="topic-section-head"><div><p className="topic-kicker">DIE GESCHICHTE SCHÄRFEN</p><h2>Welchen Blickwinkel verfolgen wir?</h2><p>Vergleiche bis zu zwei Vorschläge und formuliere daraus den Pitch für dieses Thema.</p></div><span className="themen-tag">{selected.length} / 2 ausgewählt</span></div>
   {suggestions.length?<div className="topic-angles">{suggestions.map((s,i)=><button key={s} className="topic-angle" aria-pressed={selected.includes(s)} disabled={closed||busy||selected.length===2&&!selected.includes(s)} onClick={()=>toggle(s)}><span>Vorschlag {i+1} <b>{selected.includes(s)?'✓':'+'}</b></span><strong>{s}</strong></button>)}</div>:<p className="themen-empty">Noch keine weiteren Blickwinkel hinterlegt. Formuliere einen eigenen Pitch.</p>}
   {selected.length===2&&<div className="topic-comparison" aria-label="Blickwinkel im Vergleich">{selected.map((s,i)=><div key={s}><h3>Blickwinkel {i+1}</h3><p>{s}</p></div>)}</div>}
   <div className="topic-two"><section className="topic-card"><h3>Belege für das Thema</h3><Sources items={detail.sources}/></section><section className="topic-card"><h3>Risiken & offene Punkte</h3>{detail.risks?.length?<ul>{detail.risks.map((r,i)=><li key={i}>{r}</li>)}</ul>:<p className="themen-empty">Noch keine Risiken dokumentiert. Belege und Aussagen vor Verwendung prüfen.</p>}</section></div>
-  <form className="topic-form" onSubmit={e=>{e.preventDefault();save(choices(detail,{storyline:story,selected_storylines:selected}),true,'assets');}}>
-   <label>Unser Pitch<textarea required maxLength={5000} rows={4} value={story} disabled={closed} onChange={e=>setStory(e.target.value)} placeholder="Welche Geschichte soll das Thema erzählen?"/></label>
-   <p className="themen-hint">Dieser Pitch und die ausgewählten Blickwinkel fließen in neue Entwürfe ein.</p>
-   <button className="btn btn--go" disabled={busy||closed||!story.trim()}>Blickwinkel übernehmen & Assets entwickeln →</button>
+  <form className="topic-form" onSubmit={e=>{e.preventDefault();save(choices(detail,draft),!active,'assets');}}>
+   <TopicInput value={draft.development_notes} onChange={development_notes=>changeDraft({development_notes})} disabled={closed||busy}/>
+   <label>Unser Pitch<textarea required maxLength={5000} rows={4} value={story} disabled={closed||busy} onChange={e=>changeDraft({storyline:e.target.value})} placeholder="Welche Geschichte soll das Thema erzählen?"/></label>
+   <p className="themen-hint">Dein Input, dieser Pitch und die ausgewählten Blickwinkel fließen in neue Entwürfe ein.</p>
+   <p>{active?'Speichere die Weiterentwicklung und arbeite an den Assets weiter.':'Gefällt dir die Richtung? Aktiviere das Thema, um anschließend Assets zu erstellen. Deine Entwicklung wird dabei gespeichert.'}</p>
+   <div className="topic-actions"><button type="button" className="btn btn--quiet" disabled={busy||closed} onClick={()=>save(choices(detail,draft))}>Entwicklung speichern</button>
+    <button className="btn btn--go" disabled={busy||closed||!story.trim()}>{busy?'Wird gespeichert…':active?'Speichern & zu Assets →':'Thema aktivieren & weiter →'}</button></div>
   </form>
  </section>;
 }
@@ -132,9 +140,11 @@ function PitchPlan({detail,record,busy,closed}){
 export function ThemenWorkflow({clientId,kind,identity}){
  const base=`clients/${clientId}/opportunities/${kind}/${identity}`;
  const [detail,setDetail]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[step,setStep]=useState(readStep);
+ const [draft,setDraft]=useState({storyline:'',selected_storylines:[],development_notes:''});
+ const changeDraft=changes=>setDraft(current=>({...current,...changes}));
  const [visited,setVisited]=useState(()=>new Set([readStep()])),[assetText,setAssetText]=useState(''),[followupInstruction,setFollowupInstruction]=useState(''),[followupContact,setFollowupContact]=useState('');
  const reload=useCallback(()=>request(base).then(setDetail).catch(e=>setError(e.message)),[base]);
- useEffect(()=>{let alive=true;request(base).then(d=>{if(alive)setDetail(d);}).catch(e=>{if(alive)setError(e.message);});return()=>{alive=false;};},[base]);
+ useEffect(()=>{let alive=true;request(base).then(d=>{if(alive){setDetail(d);setDraft(explorationOf(d));}}).catch(e=>{if(alive)setError(e.message);});return()=>{alive=false;};},[base]);
  useEffect(()=>{const back=()=>{const s=readStep();setStep(s);setVisited(v=>new Set([...v,s]));};window.addEventListener('popstate',back);return()=>window.removeEventListener('popstate',back);},[]);
  function go(value){setStep(value);setVisited(v=>new Set([...v,value]));setNotice('');const url=new URL(window.location.href);url.searchParams.set('step',value);history.pushState(null,'',url);}
  async function save(body,activate=false,next){setBusy(true);setError('');setNotice('');try{const d=await request(base+(activate?'/activate':''),{method:activate?'POST':'PUT',body:JSON.stringify(body)});setDetail(d);if(next)go(next);else setNotice('Auswahl gespeichert.');}catch(e){setError(e.message);}finally{setBusy(false);}}
@@ -150,7 +160,7 @@ export function ThemenWorkflow({clientId,kind,identity}){
   {notice&&<p role="status" className="topic-notice">{notice}</p>}
   {!detail&&!error&&<p role="status">Thema wird geladen…</p>}
   {detail&&<>
-   <nav className="topic-steps" aria-label="Themenworkflow">{TOPIC_STEPS.map(([key,label],i)=><button key={key} aria-current={step===key?'step':undefined} onClick={()=>go(key)}><span className={completed[i]?'is-done':''}>{completed[i]?'✓':i+1}</span>{label}</button>)}</nav>
+   <nav className="topic-steps" aria-label="Themenworkflow">{TOPIC_STEPS.map(([key,label],i)=><button key={key} disabled={busy||(!active&&!closed&&i>1)} title={!active&&!closed&&i>1?'Aktiviere zuerst das Thema unter Blickwinkel.':undefined} aria-current={step===key?'step':undefined} onClick={()=>go(key)}><span className={completed[i]?'is-done':''}>{completed[i]?'✓':i+1}</span>{label}</button>)}</nav>
    {closed&&step!=='ergebnis'&&<p className="topic-notice">Dieses Thema ist abgeschlossen. <button className="btn btn--quiet" onClick={()=>go('ergebnis')}>Ergebnis ansehen</button></p>}
    <div className="topic-workspace">
    {step==='anlass'&&<div className="topic-main-aside"><article className="themen-detail">
@@ -159,11 +169,11 @@ export function ThemenWorkflow({clientId,kind,identity}){
     {detail.why_now&&<section><h2>Warum jetzt?</h2><p>{detail.why_now}</p></section>}
     <section className="themen-detail__pitch"><h2>Pitch</h2><p>{detail.storyline||detail.storylines?.[0]||'Noch kein Pitch formuliert.'}</p></section>
     <section><h2>Quellen</h2><Sources items={detail.sources}/></section>
-   </article><aside className="topic-card topic-next"><p className="topic-kicker">NÄCHSTER SCHRITT</p><h2>Aus dem Anlass eine Geschichte machen</h2><p>Wähle einen Blickwinkel und entwickle daraus die passenden Assets.</p>{detail.window_ends_at&&<p className="themen-tag">Zeitfenster bis {date(detail.window_ends_at)}</p>}<button className="btn btn--go" onClick={()=>go('blickwinkel')}>Blickwinkel entwickeln →</button></aside></div>}
-   {visited.has('blickwinkel')&&<div hidden={step!=='blickwinkel'}><Angles detail={detail} busy={busy} closed={closed} save={save}/></div>}
-   {step==='assets'&&!active&&<Empty title="Zuerst den Blickwinkel festlegen"><p>Speichere den Pitch, um das Thema zu aktivieren.</p><button className="btn btn--go" onClick={()=>go('blickwinkel')}>Blickwinkel wählen →</button></Empty>}
+    <section className="topic-form"><h2>Das Thema weiterentwickeln</h2><TopicInput value={draft.development_notes} onChange={development_notes=>changeDraft({development_notes})} disabled={closed||busy}/><p className="themen-hint">Deine Ergänzungen bleiben am Thema und werden bei der Erstellung von Assets berücksichtigt.</p><button className="btn btn--quiet" disabled={busy||closed} onClick={()=>save(choices(detail,draft))}>Entwicklung speichern</button></section>
+   </article><aside className="topic-card topic-next"><p className="topic-kicker">NÄCHSTER SCHRITT</p><h2>Aus dem Anlass eine Geschichte machen</h2><p>Ergänze deinen Input und entwickle unter Blickwinkel die Richtung. Danach entscheidest du, ob du das Thema aktivieren möchtest.</p>{detail.window_ends_at&&<p className="themen-tag">Zeitfenster bis {date(detail.window_ends_at)}</p>}<button className="btn btn--go" disabled={busy||closed} onClick={()=>save(choices(detail,draft),false,'blickwinkel')}>{busy?'Wird gespeichert…':'Input speichern & Blickwinkel entwickeln →'}</button></aside></div>}
+   {step==='blickwinkel'&&<Angles detail={detail} draft={draft} changeDraft={changeDraft} busy={busy} closed={closed} active={active} save={save}/>}
+   {step==='assets'&&!active&&<Empty title="Zuerst das Thema erkunden und aktivieren"><p>Entwickle den Blickwinkel und aktiviere das Thema, um Assets zu erstellen.</p><button className="btn btn--go" onClick={()=>go('blickwinkel')}>Blickwinkel entwickeln →</button></Empty>}
    {visited.has('assets')&&active&&!closed&&<div hidden={step!=='assets'}><div className="topic-section-head"><div><p className="topic-kicker">AUS DEM THEMA WIRD KOMMUNIKATION</p><h2>Assets entwickeln</h2></div><button className="btn" onClick={()=>go('freigabe')}>Zur Freigabe →</button></div>
-    <label className="topic-speaker">Ansprechperson (optional)<select value={detail.speaker_person_id||''} disabled={busy} onChange={e=>save(choices(detail,{speaker_person_id:e.target.value?Number(e.target.value):null,speaker_statement_id:null}))}><option value="">Keine Ansprechperson</option>{(detail.people||[]).map(p=><option value={p.id} key={p.id}>{p.label}</option>)}</select></label>
     <Workspace key={`${base}-${assetText}`} clientId={clientId} kind={kind} identity={identity} embedded visible={step==='assets'} contextRevision={detail.revision} initialText={assetText} allowedKinds={['kundenmail','statement','pressemitteilung','gastbeitrag','linkedin','custom']} onCompleted={reload}/></div>}
    {step==='assets'&&closed&&<section className="topic-card"><h2>Assets zu diesem Thema</h2>{assets.map(a=><p key={a.id}><a href={`/client/${clientId}/assets?kind=${kind}&context=${identity}&text=asset-${a.id}`}>{a.title||a.kind}</a></p>)}</section>}
    {visited.has('freigabe')&&<div hidden={step!=='freigabe'} className="topic-section"><div className="topic-section-head"><div><p className="topic-kicker">ABSTIMMUNG MIT DEM KUNDEN</p><h2>Freigaben je Fassung</h2><p>Erfasse die tatsächliche Abstimmung. Eine Textänderung macht die bisherige Freigabe ungültig.</p></div><button className="btn" onClick={()=>go('journalisten')}>Journalisten auswählen →</button></div>

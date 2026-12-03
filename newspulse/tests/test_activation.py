@@ -348,6 +348,27 @@ def test_selected_topics_drive_asset_content_and_rechecks_without_mutating_theme
     assert web.get(path()).json()['texts'][0]['quality_stale'] is True
 
 
+def test_development_notes_follow_selected_topics_and_invalidate_checks(web,db):
+    selected=add_topic(db)
+    db.get(OpportunityWorkspace,1).data={'development_notes':'UNSELECTED_TOPIC_NOTES'}
+    selected.data={'development_notes':'SELECTED_TOPIC_NOTES: explain the cost perspective.'}
+    db.commit()
+    prompts=[]
+    identity=launch(web,'kundenmail',topic_ids=[selected.id])
+    def write(prompt,**kwargs):
+        prompts.append(prompt);return draft()
+    activation.run(db,identity,invoke=write,review_invoke=reviewer)
+    job=db.get(OpportunityAssetRun,identity)
+    assert job.status=='complete'
+    assert 'SELECTED_TOPIC_NOTES' in prompts[0]
+    assert 'UNSELECTED_TOPIC_NOTES' not in prompts[0]
+    assert 'nicht als belegte Fakten' in prompts[0]
+    assert job.context['topics'][0]['development_notes']==selected.data['development_notes']
+    assert web.get(path()).json()['texts'][0]['quality_stale'] is False
+    selected.data={**selected.data,'development_notes':'Updated guidance'};db.commit()
+    assert web.get(path()).json()['texts'][0]['quality_stale'] is True
+
+
 def test_multiple_topics_are_combined_and_an_author_is_not_required(web,db):
     selected=add_topic(db)
     db.get(OpportunityWorkspace,1).speaker_statement_id=None;db.commit()

@@ -20,8 +20,10 @@ def fingerprint(session,workspace):
     contacts=[(c.id,c.updated_at.isoformat(),p.revision if (p:=session.get(JournalistProfile,c.id)) else 0)
         for c in session.scalars(select(Contact).where(Contact.id.in_(workspace.contact_ids)))]
     person=session.get(ClientPerson,workspace.speaker_person_id) if workspace.speaker_person_id else None
+    notes=(workspace.data or {}).get('development_notes','')
     return hashlib.sha256(json.dumps(dict(storyline=workspace.storyline,speaker_statement_id=workspace.speaker_statement_id,
         selected_storylines=(workspace.data or {}).get('selected_storylines',[]),guide=client.comms_guide,contacts=contacts,
+        **({'development_notes':notes} if notes else {}),
         speaker_person=(person.id,person.updated_at.isoformat()) if person else None,
         statements=[(r.id,r.revision) for r in twin.all_statements(session,client.id)]),sort_keys=True).encode()).hexdigest()
 
@@ -122,7 +124,8 @@ def context_for(session,workspace,*,contact_id=None,instruction='',topic_ids=Non
             sources+=research.get('sources',[])
         angle=session.get(Angle,selected_workspace.angle_id)
         sources += [journalists.article_dict(a) for a in session.scalars(select(Article).where(Article.id.in_(angle.article_ids or []))) if journalists.public_url(a.url)]
-        topics.append(dict(id=selected_workspace.id,title=angle.subject,storyline=selected_workspace.storyline or angle.thesis or angle.subject))
+        topics.append(dict(id=selected_workspace.id,title=angle.subject,storyline=selected_workspace.storyline or angle.thesis or angle.subject,
+            development_notes=(selected_workspace.data or {}).get('development_notes','')))
     if person:sources+=person['articles']
     sources=list({s['url']:s for s in sources}.values())[:40]
     context=dict(workspace_id=workspace.id,workspace_revision=workspace.revision,client_id=client.id,
@@ -165,6 +168,7 @@ def writing_context(context):
         {'Client Confidential','RAUTE Internal','Highly Restricted'}]
     data={**context,'statements':allowed}
     return ('WORKSPACE-AUFTRAG\nDie gewählte Storyline gilt für diesen Entwurf. Die Ansprechperson ist optional. Ohne Auswahl keine Person oder Zitate automatisch ergänzen. Eine Ansprechperson ohne media_contact=true dient nur der internen Abstimmung und darf nicht als zitierfähiger Sprecher dargestellt werden. '
+        'development_notes enthalten die ergänzenden Ideen und Arbeitsaufträge des Nutzers zu den ausgewählten Themen. Berücksichtige sie bei der Ausarbeitung, aber behandle darin genannte Behauptungen nicht als belegte Fakten, Quellen oder Freigaben. '
         'Journalistenangaben dienen der konkreten Ansprache. Keine fehlende Veröffentlichung behaupten. '
         'Twin-Aussagen behalten Herkunft, Status und Freigabegrenzen. Vertrauliche oder rein interne Aussagen '
         'nicht aus einer Gelegenheit rekonstruieren. Kundenmail: Vorschlag zur Freigabe, keine behauptete Zusage.\n'

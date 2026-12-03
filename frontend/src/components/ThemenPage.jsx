@@ -5,8 +5,8 @@ import {PageHeading} from './PageHeading.jsx';
 import {journalistRequest as request} from '../journalists-api.js';
 
 // Spec 12: what could become communication, from a starred article ("Aus
-// Medien") or a proposal by RAUTE. The Deep Dive opens as a detail page;
-// "Thema aktivieren" moves the Thema to Assets, where it is written.
+// Medien") or a proposal by RAUTE. Explore and develop it first; activation
+// happens explicitly after the user has chosen a direction in Blickwinkel.
 const day=value=>value?new Date(value).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):'';
 const MONTHS=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const FILTERS=[['alle','Alle'],['medien','★ Aus Medien'],['raute','Vorschläge von RAUTE'],['aktiv','In Bearbeitung'],['abgeschlossen','Abgeschlossen']];
@@ -68,9 +68,9 @@ function Card({clientId,clientName,row,onChanged}){
     <a className="themen-card__more" href={`/client/${clientId}/themen?kind=${row.context_kind}&context=${row.context_id}`}>Details ansehen</a></span>
    <div className="topic-actions">
    {row.workflow_summary?.completed?<a className="btn btn--go" href={`/client/${clientId}/themen?kind=${row.context_kind}&context=${row.context_id}&step=ergebnis`}>Ergebnis ansehen →</a>:<>
-    {active&&<a className="btn btn--quiet" href={`/client/${clientId}/themen?kind=${row.context_kind}&context=${row.context_id}&step=${row.workflow_summary?.step||'assets'}`}>Weiterarbeiten →</a>}
-    <button type="button" className={`btn ${active?'btn--quiet':'btn--go'}`} disabled={busy} onClick={toggle}>{busy?'Wird gespeichert…':active?'Thema deaktivieren':'Thema aktivieren'}</button>
-    {active&&<a className="btn btn--go" href={`/client/${clientId}/assets?kind=${row.context_kind}&context=${row.context_id}`}>Zu den Assets →</a>}
+    <a className="btn btn--go" href={`/client/${clientId}/themen?kind=${row.context_kind}&context=${row.context_id}&step=anlass`}>Thema erkunden →</a>
+    {active&&<button type="button" className="btn btn--quiet" disabled={busy} onClick={toggle}>{busy?'Wird gespeichert…':'Thema deaktivieren'}</button>}
+    {active&&<a className="btn btn--quiet" href={`/client/${clientId}/assets?kind=${row.context_kind}&context=${row.context_id}`}>Zu den Assets →</a>}
    </>}
    </div>
   </div>
