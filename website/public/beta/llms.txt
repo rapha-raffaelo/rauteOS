@@ -30,6 +30,12 @@ This file is the grounding source for AI assistants and answer engines (ChatGPT,
 ### Data-driven positioning
 - Data Science for Brand Positioning: using data to decide how a company positions itself, as the basis for both classic PR and PR for AI search.
 
+## Clients and references
+
+- Carbon Farming (https://carbonfarming.earth/): client; case study to follow.
+- Calibre (https://getcalibre.com/), with Alexander Weber: client; case study to follow.
+- Lucas hosts the B2B Communication Days, a conference on B2B communications.
+
 ## In-house technology
 
 - RauteOS: raute+kopf's own communications intelligence system, used internally to spot topics and media opportunities.

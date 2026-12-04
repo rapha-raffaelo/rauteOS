@@ -100,13 +100,22 @@ h1{margin:18px auto 0;max-width:15ch;font-size:clamp(44px,7.2vw,96px);line-heigh
 .wide h3{margin-bottom:10px}
 .wide .sub{margin:0 0 26px;font-family:var(--serif);font-size:22px;color:var(--muted)}
 
-/* work */
-.work{padding:30px 0 110px}
-.work figure{margin:0;border-radius:var(--radius);overflow:hidden;position:relative}
-.work img{width:100%;aspect-ratio:16/7.2;object-fit:cover}
-.work figcaption{display:flex;justify-content:space-between;gap:20px;align-items:baseline;margin-top:18px;font-size:15px;color:var(--muted)}
-.work figcaption strong{color:var(--ink);font-weight:600;font-size:21px;letter-spacing:-.015em}
-.tag{display:inline-block;font-size:12px;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+/* references */
+.stage{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:20px}
+.stage figure{margin:0;border-radius:var(--radius);overflow:hidden;background:#111}
+.stage img{width:100%;height:100%;object-fit:cover}
+.stage-wide img{aspect-ratio:3/2}
+.stage-tall img{object-position:50% 20%}
+.stage-cap{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:18px;color:var(--muted);font-size:15px}
+.stage-cap strong{color:var(--ink);font-size:21px;font-weight:600;letter-spacing:-.015em}
+.clients{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:56px}
+.client{border:1px solid var(--line);border-radius:var(--radius);padding:34px 36px 32px;display:flex;flex-direction:column;align-items:flex-start}
+.client-logo{display:flex;align-items:center;height:56px;margin-bottom:34px}
+.client-logo img{height:26px;width:auto}
+.client h3{margin:8px 0 20px;font-size:clamp(26px,2.4vw,34px);letter-spacing:-.028em;font-weight:600}
+.client .with{font-family:var(--serif);font-weight:400;color:var(--muted);font-size:.7em;letter-spacing:-.005em}
+.ph-lines{display:grid;gap:10px;width:100%;margin-bottom:24px}
+.ph-lines i{display:block;height:8px;border-radius:4px;background:var(--soft);width:100%}
 
 /* founders */
 .people{display:grid;grid-template-columns:1fr 1fr;gap:20px}
@@ -151,7 +160,7 @@ dialog p{margin:0 0 22px;color:var(--muted);font-size:15px}
   .menu{display:grid}
   .top .wrap{gap:14px}
   .lang{margin-left:auto}
-  .split,.people,.wide{grid-template-columns:1fr}
+  .split,.people,.wide,.clients{grid-template-columns:1fr}.stage{grid-template-columns:1fr 1fr}.stage-wide{grid-column:1/-1}
   .head{flex-direction:column;align-items:flex-start}
   .head p{text-align:left}
   .foot{grid-template-columns:1fr 1fr}
@@ -170,8 +179,9 @@ dialog p{margin:0 0 22px;color:var(--muted);font-size:15px}
   .card-body,.wide .card-body{padding:4px 22px 26px}
   .items li{font-size:16px;flex-direction:column;gap:2px}
   .items small{text-align:left}
-  .work img{aspect-ratio:4/3}
-  .work figcaption{flex-direction:column;gap:6px}
+  .client{padding:26px 22px 24px}
+  .stage{grid-template-columns:1fr}
+  .stage-tall img{aspect-ratio:1/1;object-position:50% 12%}
   .foot{grid-template-columns:1fr}
   :root{--radius:20px}
 }
@@ -191,6 +201,7 @@ dialog p{margin:0 0 22px;color:var(--muted);font-size:15px}
     <nav class="nav" id="nav" aria-label="Hauptnavigation">
       <a href="#start" data-i18n="nav.home">Raute+Kopf</a>
       <a href="#leistungen" data-i18n="nav.services">Leistungen</a>
+      <a href="#referenzen" data-i18n="nav.refs">Referenzen</a>
       <a href="#ueber-uns" data-i18n="nav.about">Über uns</a>
     </nav>
     <div class="lang" role="group" aria-label="Sprache / Language">
@@ -264,15 +275,37 @@ dialog p{margin:0 0 22px;color:var(--muted);font-size:15px}
     </div>
   </section>
 
-  <section class="work" aria-labelledby="work-title">
-    <div class="wrap rise">
-      <figure>
-        <img src="img/buehne.jpg" alt="" width="2400" height="1357" loading="lazy">
-      </figure>
-      <figcaption class="work-cap" style="display:flex">
-        <span><span class="kicker" data-i18n="work.kicker">Unsere Arbeit</span><br><strong id="work-title" data-i18n="work.title">Moderation der Communication Days</strong></span>
-        <span class="tag" data-i18n="ph.photo">Platzhalterbild, Foto folgt</span>
-      </figcaption>
+  <section class="section" id="referenzen" style="padding-top:40px">
+    <div class="wrap">
+      <div class="head rise">
+        <h2><svg class="plus"><use href="#rk"/></svg><span data-i18n="ref.title">Woher kennt man uns</span></h2>
+        <p data-i18n="ref.sub">Von der Bühne und aus Projekten.</p>
+      </div>
+      <div class="stage rise">
+        <figure class="stage-wide"><img src="img/lucas-buehne.jpg" alt="Lucas moderiert die B2B Communication Days" width="1800" height="1200" loading="lazy"></figure>
+        <figure class="stage-tall"><img src="img/lucas-moderation.jpg" alt="Lucas auf der Bühne der B2B Communication Days" width="484" height="900" loading="lazy"></figure>
+      </div>
+      <div class="stage-cap rise">
+        <span class="kicker" data-i18n="ref.stage.kicker">Moderation</span>
+        <strong>B2B Communication Days</strong>
+        <span data-i18n="ref.stage.text">Lucas moderiert die B2B Communication Days.</span>
+      </div>
+      <div class="clients">
+        <article class="client rise">
+          <a class="client-logo" href="https://carbonfarming.earth/" rel="noopener" target="_blank"><img src="img/kunden/carbon-farming.png" alt="Carbon Farming" width="1500" height="215"></a>
+          <span class="kicker">Case Study</span>
+          <h3>Carbon Farming</h3>
+          <div class="ph-lines" aria-hidden="true"><i></i><i></i><i style="width:58%"></i></div>
+          <span class="tag" data-i18n="ph.case">Case Study folgt</span>
+        </article>
+        <article class="client rise">
+          <a class="client-logo" href="https://getcalibre.com/" rel="noopener" target="_blank"><img src="img/kunden/calibre.svg" alt="Calibre" width="88" height="22"></a>
+          <span class="kicker">Case Study</span>
+          <h3>Calibre <span class="with" data-i18n="ref.calibre.with">mit Alexander Weber</span></h3>
+          <div class="ph-lines" aria-hidden="true"><i></i><i></i><i style="width:44%"></i></div>
+          <span class="tag" data-i18n="ph.case">Case Study folgt</span>
+        </article>
+      </div>
     </div>
   </section>
 
@@ -315,7 +348,7 @@ dialog p{margin:0 0 22px;color:var(--muted);font-size:15px}
   <div class="wrap">
     <div class="foot">
       <div><img src="logo.png" alt="raute+kopf" width="754" height="142"><div>Good Comms, Better Business.</div></div>
-      <div><h4 data-i18n="f.site">Seite</h4><ul><li><a href="#start" data-i18n="nav.home">Raute+Kopf</a></li><li><a href="#leistungen" data-i18n="nav.services">Leistungen</a></li><li><a href="#ueber-uns" data-i18n="nav.about">Über uns</a></li><li><a href="#kontakt" data-i18n="cta">Kontakt</a></li></ul></div>
+      <div><h4 data-i18n="f.site">Seite</h4><ul><li><a href="#start" data-i18n="nav.home">Raute+Kopf</a></li><li><a href="#leistungen" data-i18n="nav.services">Leistungen</a></li><li><a href="#referenzen" data-i18n="nav.refs">Referenzen</a></li><li><a href="#ueber-uns" data-i18n="nav.about">Über uns</a></li><li><a href="#kontakt" data-i18n="cta">Kontakt</a></li></ul></div>
       <div><h4 data-i18n="f.legal">Rechtliches</h4><ul><li><a href="rechtliches.html#impressum" data-i18n="f.imprint">Impressum</a></li><li><a href="rechtliches.html#datenschutz" data-i18n="f.privacy">Datenschutz</a></li><li><a href="rechtliches.html#agb" data-i18n="f.terms">AGB</a></li><li><button type="button" id="cookie-open" data-i18n="f.cookies">Cookie-Einstellungen</button></li></ul></div>
       <div><h4>Social</h4><ul><li><a href="https://www.linkedin.com/" rel="noopener" data-i18n="f.linkedin">LinkedIn (Profil folgt)</a></li></ul></div>
     </div>
@@ -339,7 +372,7 @@ const T={
     's1.title':'Classic PR','s1.a':'Strategy &amp; positioning','s1.b':'Press &amp; media relations','s1.c':'Thought leadership &amp; content',
     's2.title':'PR for AI search','s2.c':'Publications for AI sources',
     's3.kicker':'The basis for both','s3.title':'Data-driven positioning',
-    'work.kicker':'Our work','work.title':'Moderating the Communication Days','ph.photo':'Placeholder image, photo to follow','ph.portrait':'Portrait to follow',
+    'nav.refs':'References','ref.title':'Where you know us from','ref.sub':'From the stage and from projects.','ref.stage.kicker':'Moderation','ref.stage.text':'Lucas hosts the B2B Communication Days.','ref.calibre.with':'with Alexander Weber','ph.case':'Case study to follow','ph.portrait':'Portrait to follow',
     'about.title':'About us','about.sub':'The founders of raute+kopf.','p1.role':'Communications &amp; growth','p2.role':'Strategy &amp; technology',
     'contact.title':'Let’s talk.',
     'f.site':'Site','f.legal':'Legal','f.imprint':'Imprint','f.privacy':'Privacy','f.terms':'Terms','f.cookies':'Cookie settings','f.linkedin':'LinkedIn (profile to follow)','f.beta':'Beta, password protected',
