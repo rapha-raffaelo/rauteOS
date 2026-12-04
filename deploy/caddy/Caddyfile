@@ -22,12 +22,10 @@
 		Referrer-Policy strict-origin-when-cross-origin
 		-Server
 	}
-	# The next website stays behind a password until launch day; the
-	# plaintext is kept outside the repository.
+	# The next website sits unlinked at /beta until launch day. Nothing there
+	# should reach a search index, images and llms.txt included.
 	@beta path /beta /beta/*
-	basic_auth @beta {
-		raute $2y$12$rRQnCuD.9yIoCYPkfBnnPO.EEsmmR5Bq88gnhtB9DkeTU6ntMZmHm
-	}
+	header @beta X-Robots-Tag "noindex, nofollow"
 	@onboarding path /onboarding /onboarding/* /api/onboarding /api/onboarding/* /static/react/* /static/brand/*
 	handle @onboarding {
 		reverse_proxy app:8000 {
