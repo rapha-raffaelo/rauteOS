@@ -40,3 +40,6 @@ deploy/.env
 .wrangler/
 tmp/
 output/
+
+# Local note with the plaintext /beta password; only its bcrypt hash is in the Caddyfile.
+website/.beta-zugang.txt

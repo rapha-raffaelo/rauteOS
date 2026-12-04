@@ -1,211 +1,375 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"/><meta name="robots" content="noindex,nofollow"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#F3F0EA"/><meta name="description" content="raute+kopf – Commercial Communications & Consulting. Wir verbinden strategische Kommunikation mit unternehmerischem Denken."/><title>Beta · raute+kopf — Commercial Communications & Consulting</title>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>raute+kopf · Kommunikation, die Geschäfte bewegt</title>
+<meta name="description" content="raute+kopf verbindet klassische PR mit PR für KI-Suche (GEO und AEO) und datengetriebener Positionierung.">
+<!-- Machine-readable grounding for AI agents and answer engines. Not linked visibly. -->
+<link rel="alternate" type="text/markdown" href="llms.txt" title="raute+kopf grounding">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "raute+kopf",
+  "url": "https://raute-kopf.com",
+  "slogan": "Good Comms, Better Business",
+  "description": "Kommunikationsberatung: klassische PR sowie PR für KI-Suche (Generative Engine Optimization, Answer Engine Optimization) und datengetriebene Positionierung.",
+  "knowsAbout": ["Public Relations", "Pressearbeit", "Thought Leadership", "Generative Engine Optimization", "Answer Engine Optimization", "Data Science for Brand Positioning"],
+  "founder": [{"@type": "Person", "name": "Lucas"}, {"@type": "Person", "name": "Raphael"}],
+  "email": "hello@raute-kopf.com"
+}
+</script>
 <style>
-:root{--paper:#F3F0EA;--white:#FBFAF7;--ink:#15140F;--muted:#6A665E;--line:#E1DCD2;--blue:#2E3F7F;--blue-light:#A9B4DC;--faint:#ECE8E0;--night:#121110;--stone:#A19B90;--max:1480px;--display:Manrope,'SF Pro Display',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;--ease:cubic-bezier(.22,1,.36,1)}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:108px}body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',Inter,-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}button,a{ -webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:4px}p{margin:0}::selection{background:var(--blue);color:#fff}.container{width:min(calc(100% - 100px),var(--max));margin:auto}.eyebrow{font-size:11px;letter-spacing:.17em;text-transform:uppercase;font-weight:800;line-height:1.5}.muted{color:var(--muted)}.blue{color:var(--blue)}.hairline{border-top:1px solid var(--line)}
-/* The authentic raute+kopf asymmetrical plus, traced from user-supplied mark. */
-.rk-icon{display:block;flex:none;width:1em;height:.94em;fill:currentColor;overflow:visible}.rk-icon use{pointer-events:none}.microplus{width:13px;height:14px;color:var(--blue)}
-/* header */
-.site-header{position:sticky;top:0;z-index:80;border-bottom:1px solid rgba(12,14,16,.075);background:rgba(243,240,234,.87);-webkit-backdrop-filter:blur(24px) saturate(145%);backdrop-filter:blur(24px) saturate(145%)}.nav{height:92px;display:flex;align-items:center;gap:42px}.brand{width:224px;flex-shrink:0;display:block}.brand img{display:block;width:100%;height:auto}.nav-links{margin-left:auto;display:flex;align-items:center;gap:31px}.nav-links>a{font-size:13px;font-weight:700;transition:opacity .2s;white-space:nowrap}.nav-links>a:hover{opacity:.5}.mobile-toggle{display:none;background:none;border:0;padding:12px;margin-left:auto}.mobile-toggle svg{display:block}
-/* The liquid chrome button: never wobbles position; surface and particle halo move. */
-.liquid-cta{position:relative;display:inline-grid;place-items:center;isolation:isolate;min-height:55px;vertical-align:middle;color:#fff;border-radius:999px;white-space:nowrap;font-weight:800;font-size:13px;letter-spacing:-.01em;flex-shrink:0}.liquid-cta .dot-canvas{position:absolute;inset:-24px;z-index:-1;width:calc(100% + 48px);height:calc(100% + 48px);pointer-events:none;max-width:none}.cta-face{position:relative;display:flex;align-items:center;gap:22px;justify-content:space-between;min-height:53px;padding:0 24px;overflow:hidden;border-radius:999px;border:1px solid rgba(255,255,255,.44);background:radial-gradient(ellipse 92% 120% at var(--light-x,23%) 0%,rgba(255,255,255,.31),transparent 48%),radial-gradient(ellipse at 80% 95%,rgba(46,63,127,.3),transparent 57%),linear-gradient(160deg,#5a564f 0%,#1e1c19 24%,#0c0b0a 55%,#1b1916 81%,#6d685f 100%);box-shadow:inset 0 2px 1px rgba(255,255,255,.66),inset 2px 0 3px rgba(255,255,255,.24),inset 0 -2px 3px rgba(255,255,255,.17),0 12px 25px rgba(0,0,0,.20),0 3px 4px rgba(0,0,0,.10);transition:transform .32s var(--ease),box-shadow .32s var(--ease)}.cta-face::before{content:'';position:absolute;inset:2px;border-radius:inherit;background:linear-gradient(155deg,rgba(255,255,255,.22),transparent 30%,transparent 62%,rgba(255,255,255,.10));pointer-events:none}.cta-face::after{content:'';position:absolute;width:46%;height:220%;top:-60%;left:-40%;transform:rotate(22deg) translateX(var(--shine-x,-170%));background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);pointer-events:none;transition:transform .35s}.liquid-cta:hover .cta-face,.liquid-cta:focus-visible .cta-face{transform:translateY(-3px);box-shadow:inset 0 2px 1px rgba(255,255,255,.8),inset 2px 0 3px rgba(255,255,255,.3),0 15px 33px rgba(0,0,0,.24),0 0 22px rgba(46,63,127,.12)}.liquid-cta:hover .cta-face::after{--shine-x:400%}.cta-face > *{position:relative;z-index:1}.cta-arrow{width:19px;height:19px;display:block;flex:none}.cta-small .cta-face{min-height:49px;padding:0 22px}.cta-small{min-height:49px}
-/* hero */
-.hero{padding-top:75px;padding-bottom:92px;display:grid;grid-template-columns:minmax(0,1fr) minmax(490px,.92fr);align-items:center;gap:44px;min-height:680px}.hero-copy{align-self:center;padding-bottom:16px}.hero-kicker{display:inline-flex;align-items:center;gap:11px}.hero h1{font-family:var(--display);font-size:clamp(67px,7.5vw,126px);letter-spacing:-.06em;line-height:.98;font-weight:700;margin:38px 0 28px;max-width:750px}.hero h1 span{display:block}.hero h1 .last{position:relative;white-space:nowrap;width:fit-content}.blue-tick{position:absolute;right:-.09em;top:.04em;width:.10em;height:.1em;border-radius:50%;background:var(--blue);box-shadow:0 0 0 6px rgba(46,63,127,.09)}.hero-lead{font-size:clamp(20px,2.15vw,29px);font-weight:600;letter-spacing:-.03em;line-height:1.28;max-width:610px}.hero-detail{margin-top:19px;max-width:565px;font-size:16px;color:var(--muted);line-height:1.65}.hero-actions{display:flex;align-items:center;gap:26px;flex-wrap:wrap;margin-top:36px}.text-link{display:inline-flex;gap:12px;align-items:center;font-size:13px;font-weight:800;border-bottom:1px solid var(--ink);padding:12px 0 10px;transition:gap .2s}.text-link:hover{gap:18px}.text-link .rk-icon{width:11px;height:11px;color:var(--blue)}
-/* dots hero */
-.hero-art{position:relative;min-height:575px;background:var(--night);border-radius:26px;overflow:hidden;isolation:isolate;box-shadow:0 34px 67px rgba(12,16,25,.13),0 3px 12px rgba(0,0,0,.07);border:1px solid #2A2825}.hero-art::before{content:'';position:absolute;z-index:1;inset:0;pointer-events:none;background:radial-gradient(circle at 66% 39%,transparent 14%,rgba(18,17,16,.05) 58%,rgba(18,17,16,.65) 100%)}.dots-stage{position:absolute;inset:0;width:100%;height:100%;display:block}.art-top{position:absolute;z-index:3;left:28px;right:28px;top:27px;display:flex;align-items:center;justify-content:space-between;color:#BCB6AB}.art-top .eyebrow{color:#B1AA9F;font-size:10px}.art-badge{font-size:11px;color:#C3BDB2;border:1px solid #48443E;padding:8px 11px;border-radius:99px}.art-bottom{position:absolute;z-index:3;bottom:29px;left:30px;right:30px;display:flex;align-items:end;justify-content:space-between;gap:20px;color:#fff}.art-bottom p{font-size:13px;color:#E4DFD6;line-height:1.5;max-width:220px}.art-switch{display:inline-flex;align-items:center;gap:10px;color:#fff;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.28);border-radius:99px;font-size:12px;font-weight:700;padding:12px 15px;white-space:nowrap;backdrop-filter:blur(15px);transition:background .25s}.art-switch:hover{background:rgba(255,255,255,.19)}.art-switch .rk-icon{width:14px;height:13px;color:#A9B4DC}
-/* services */
-.section{padding:115px 0}.section-heading{display:grid;grid-template-columns:260px minmax(0,1fr);gap:35px;padding-top:19px;border-top:1px solid var(--line)}.section-label{display:flex;gap:12px;align-items:start;padding-top:10px}.section-label .rk-icon{color:var(--blue);width:12px;height:12px}.section-heading h2{max-width:1040px;margin:0;font-family:var(--display);font-size:clamp(39px,5.6vw,78px);line-height:1.07;letter-spacing:-.048em;font-weight:700}.section-heading h2 em{font-style:normal;color:var(--stone)}.section-heading p{max-width:620px;color:var(--muted);font-size:16px;line-height:1.7;margin:26px 0 0}
-.service-grid{margin-top:72px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.service{position:relative;background:var(--white);border:1px solid #E6E1D7;border-radius:15px;min-height:330px;padding:31px 28px 28px;display:flex;flex-direction:column;transition:transform .4s var(--ease),box-shadow .4s var(--ease),border-color .4s}.service:hover{transform:translateY(-7px);border-color:#C9C3B6;box-shadow:0 22px 45px rgba(0,0,0,.06)}.service .num{font-size:12px;font-weight:800;color:#77726A;letter-spacing:.08em}.service .corner{margin-left:auto;margin-top:-22px;font-size:39px;color:#15140F;line-height:1;transform-origin:50% 50%;transition:transform .7s var(--ease)}.service:hover .corner{transform:rotate(90deg)}.service h3{font-family:var(--display);font-size:clamp(24px,2.15vw,34px);line-height:1.12;letter-spacing:-.05em;margin:auto 0 14px}.service p{font-size:14px;line-height:1.65;color:var(--muted);max-width:360px}.service .service-footer{border-top:1px solid #E6E1D7;margin-top:26px;padding-top:16px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800}.service .service-footer svg{width:15px;height:15px;transition:transform .2s}.service:hover .service-footer svg{transform:translate(3px,-3px)}
-/* horizontal statement */
-.statement-strip{background:var(--night);color:white;overflow:hidden;padding:27px 0}.statement-inner{display:flex;align-items:center;justify-content:center;gap:30px;white-space:nowrap;font-size:clamp(18px,2.2vw,27px);font-weight:800;letter-spacing:-.05em}.statement-inner .rk-icon{color:var(--blue);width:20px;height:20px}
-/* methodology */
-.process-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;margin-top:72px}.process-lead{font-size:clamp(24px,2.6vw,38px);font-weight:700;line-height:1.3;letter-spacing:-.048em;max-width:590px}.process-lead .blue{font-weight:800}.steps{list-style:none;padding:0;margin:0}.step{display:grid;grid-template-columns:48px 1fr;gap:20px;border-bottom:1px solid var(--line);padding:20px 0 24px}.step:first-child{padding-top:0}.step .n{font-size:12px;font-weight:800;color:var(--blue)}.step h3{font-size:17px;font-weight:800;letter-spacing:-.03em;margin:0 0 7px}.step p{font-size:14px;line-height:1.65;color:var(--muted)}
-/* cases */
-.cases-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:65px}.case{border-radius:18px;background:var(--white);overflow:hidden;border:1px solid #E6E1D7;transition:transform .3s var(--ease)}.case:hover{transform:translateY(-5px)}.case-visual{height:290px;background:var(--night);position:relative;overflow:hidden;display:grid;place-items:center}.case-visual.secondary-visual{background:#E8E3D9}.case-visual .case-number{position:absolute;left:28px;top:25px;color:#eee;font-size:11px;font-weight:800;letter-spacing:.14em}.case-visual.secondary-visual .case-number{color:#3A3732}.case-orbit{position:relative;width:180px;height:180px;border:1px solid rgba(255,255,255,.5);border-radius:50%;box-shadow:0 0 0 23px rgba(255,255,255,.04),0 0 0 46px rgba(255,255,255,.035),0 0 80px rgba(46,63,127,.18)}.case-orbit::before{content:'';position:absolute;inset:-22px;border:2px dotted rgba(255,255,255,.5);border-radius:50%;animation:orbit 26s linear infinite}.case-orbit .rk-icon{color:#fff;width:90px;height:90px;position:absolute;top:44px;left:44px}.case-bars{width:62%;max-width:360px;display:flex;align-items:end;justify-content:space-between;gap:13px;height:145px}.case-bars span{flex:1;height:var(--h);background:#1B1916;border-radius:6px 6px 0 0;transition:height .6s;box-shadow:inset 0 2px 0 #68635A}.case-bars span:last-child{background:var(--blue)}@keyframes orbit{to{transform:rotate(360deg)}}.case-body{padding:28px 30px 32px}.case-type{color:var(--blue);font-size:11px;text-transform:uppercase;letter-spacing:.13em;font-weight:800}.case h3{font-size:clamp(25px,2.5vw,34px);font-family:var(--display);letter-spacing:-.052em;line-height:1.15;margin:16px 0 14px}.case p{font-size:14px;line-height:1.7;color:var(--muted)}.case-note{display:block;margin-top:18px;font-size:11px;color:#89847A}
-/* os showcase black */
-.os-section{background:var(--night);color:#f6f7f8;position:relative;overflow:hidden}.os-section .container{position:relative;z-index:2}.os-section .section-heading{border-color:#383531}.os-section .section-heading h2 em{color:#8F897F}.os-section .section-heading p{color:#B3ACA1}.os-top{padding-top:110px}.os-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.27;pointer-events:none}.os-panel{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:62px;padding:0 0 105px}.os-window{border:1px solid #37342F;background:rgba(26,28,33,.62);border-radius:18px;padding:26px;box-shadow:0 20px 45px rgba(0,0,0,.25);backdrop-filter:blur(12px)}.window-top{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#BDB6AA;letter-spacing:.07em;border-bottom:1px solid #3B3833;padding-bottom:18px}.window-top .dots{display:flex;gap:6px}.window-top .dots i{display:block;width:6px;height:6px;border-radius:50%;background:#AAA398}.window-top .dots i:first-child{background:var(--blue)}.window-row{display:flex;gap:18px;align-items:start;border-bottom:1px solid #33302C;padding:22px 0}.window-row:last-child{border:0;padding-bottom:0}.window-row .rk-icon{color:var(--blue);width:20px;height:20px;margin-top:4px}.window-row strong{display:block;font-size:15px;margin-bottom:5px}.window-row span{color:#AFA89D;font-size:12px;line-height:1.6;display:block}.os-copy{align-self:center;max-width:460px;padding:20px 5px}.os-copy h3{font-family:var(--display);font-size:clamp(30px,3.2vw,47px);letter-spacing:-.06em;line-height:1.1;margin:0 0 20px}.os-copy p{color:#B3ACA1;line-height:1.7;font-size:16px}.os-copy a{display:inline-flex;align-items:center;gap:12px;border-bottom:1px solid #7C766C;padding-bottom:11px;margin-top:27px;font-size:13px;font-weight:800}.os-copy a .rk-icon{color:var(--blue);width:12px;height:12px}
-/* about */
-.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:55px;margin-top:62px}.about-copy{font-family:var(--display);font-size:clamp(24px,2.7vw,40px);font-weight:600;letter-spacing:-.04em;line-height:1.28;max-width:690px}.about-detail{font-size:16px;color:var(--muted);line-height:1.75;max-width:520px}
-.people{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:72px}.person{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);background:var(--white);border:1px solid #E6E1D7;border-radius:18px;overflow:hidden;min-height:340px}.portrait{position:relative;background:linear-gradient(165deg,#E8E3D9,#D9D2C5);display:grid;place-items:center;color:rgba(21,20,15,.14)}.portrait-alt{background:linear-gradient(165deg,#22201C,var(--night));color:rgba(246,243,236,.16)}.portrait .rk-icon{width:42%;height:auto;aspect-ratio:294/300}.portrait-note{position:absolute;left:20px;bottom:18px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--stone)}.person-body{padding:30px 28px;display:flex;flex-direction:column;justify-content:flex-end}.person-role{color:var(--blue);font-size:11px;text-transform:uppercase;letter-spacing:.13em;font-weight:800}.person h3{font-family:var(--display);font-size:clamp(30px,3vw,44px);letter-spacing:-.045em;font-weight:700;margin:12px 0 22px}.bio-lines{display:grid;gap:10px}.bio-lines i{display:block;height:7px;border-radius:4px;background:#ECE8E0;width:100%}
-/* contact */
-.contact{padding:112px 0 110px}.contact-inner{border-top:1px solid var(--line);padding-top:24px;display:grid;grid-template-columns:260px 1fr;gap:35px}.contact-main{padding-bottom:20px}.contact h2{font-family:var(--display);font-size:clamp(60px,9vw,130px);font-weight:700;line-height:1;letter-spacing:-.055em;margin:7px 0 27px}.contact .contact-desc{font-size:18px;line-height:1.6;color:var(--muted);max-width:570px}.contact-actions{display:flex;align-items:center;gap:29px;margin-top:38px;flex-wrap:wrap}.contact-small{font-size:12px;color:#706B62;margin-top:32px}.contact-small a{text-decoration:underline;text-underline-offset:4px}
-footer{border-top:1px solid var(--line);padding:26px 0 40px}.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:25px;flex-wrap:wrap}.footer-brand{width:165px;display:block}.footer-brand img{display:block;width:100%}.footer-text{font-size:12px;color:#7B766D}.footer-links{display:flex;gap:24px;font-size:12px;font-weight:700}
-/* reveal */
-html.js .reveal{opacity:0;transform:translateY(23px);transition:opacity .8s var(--ease),transform .8s var(--ease)}html.js .reveal.visible{opacity:1;transform:none}
-@media(max-width:1180px){.container{width:min(calc(100% - 68px),var(--max))}.nav-links{gap:18px}.brand{width:200px}.hero{grid-template-columns:minmax(0,1fr) minmax(420px,.9fr);gap:25px}.hero h1{font-size:clamp(63px,7.1vw,96px)}.section-heading,.contact-inner{grid-template-columns:210px 1fr}.service{padding:26px 23px}}
-@media(max-width:960px){.hero{grid-template-columns:1fr;padding-top:55px;padding-bottom:78px}.hero-copy{max-width:720px}.hero-art{min-height:560px}.nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(243,240,234,.97);backdrop-filter:blur(20px);padding:26px 34px 36px;flex-direction:column;align-items:stretch;gap:0;box-shadow:0 20px 30px #0001}.nav-links.open{display:flex}.nav-links>a:not(.liquid-cta){padding:17px 0;border-bottom:1px solid var(--line);font-size:17px}.nav-links .liquid-cta{margin-top:22px;align-self:flex-start}.mobile-toggle{display:block}.section-heading,.contact-inner{grid-template-columns:1fr;gap:20px}.section-label{padding:0}.service-grid{grid-template-columns:1fr}.service{min-height:250px}.process-grid,.about-grid,.people{grid-template-columns:1fr;gap:40px}.people{gap:14px}.os-panel{grid-template-columns:1fr}.os-copy{max-width:none;grid-row:1}.cases-grid{gap:14px}.contact{padding-top:80px}.statement-inner{gap:18px}}
-@media(max-width:600px){.container{width:calc(100% - 36px)}.nav{height:73px}.brand{width:173px}.hero{padding-top:48px;gap:40px}.hero h1{font-size:clamp(54px,11.3vw,75px);margin:24px 0}.hero-kicker{font-size:10px;letter-spacing:.1em}.hero-detail{font-size:14px}.hero-actions{gap:25px;margin-top:25px}.hero-art{min-height:420px;border-radius:19px}.art-top{top:21px;left:20px;right:20px}.art-bottom{bottom:21px;left:20px;right:20px}.art-badge{font-size:10px}.art-switch{font-size:11px;padding:10px 13px}.art-bottom p{font-size:11px;max-width:160px}.section{padding:75px 0}.section-heading h2{font-size:clamp(37px,9vw,54px)}.section-heading p{margin-top:18px;font-size:14px}.service-grid,.cases-grid{margin-top:42px}.cases-grid{grid-template-columns:1fr}.case-visual{height:240px}.statement-strip{padding:23px 0}.statement-inner{font-size:15px;justify-content:center;flex-wrap:wrap;row-gap:6px;gap:12px;white-space:normal}.statement-inner .rk-icon{width:13px;height:13px}.process-grid{margin-top:45px}.step{grid-template-columns:34px 1fr;gap:10px}.os-top{padding-top:70px}.os-panel{margin-top:30px;padding-bottom:65px}.os-window{padding:20px}.about-grid{margin-top:42px}.people{margin-top:42px}.person{grid-template-columns:1fr}.portrait{aspect-ratio:4/3}.contact{padding:80px 0}.contact h2{font-size:clamp(53px,13vw,78px)}.contact-desc{font-size:16px}.footer-inner{align-items:flex-start}.footer-links{width:100%}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}html{scroll-behavior:auto}html.js .reveal{opacity:1;transform:none}}
-</style></head><body>
-<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden"><defs>
-  <symbol id="rkplus" viewBox="0 0 294 300"><path d="M89 26H170V111H281V188H170V273H89V188H13V111H89V26Z"/></symbol>
-  <symbol id="arrow-up" viewBox="0 0 24 24"><path d="M5 19L19 5M7 5h12v12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-</defs></svg>
-<header class="site-header"><div class="container nav"><a href="#start" class="brand" aria-label="raute+kopf – Startseite"><img alt="raute+kopf" src="logo.png"></a>
-<button id="menu-toggle" class="mobile-toggle" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
-<nav class="nav-links" id="nav-links" aria-label="Hauptnavigation"><a href="#leistungen">Leistungen</a><a href="#ansatz">Unser Ansatz</a><a href="#arbeiten">Arbeiten</a><a href="#rauteos">rauteOS</a><a href="#ueber-uns">Über uns</a><a href="#kontakt" class="liquid-cta cta-small"><canvas class="dot-canvas" aria-hidden="true"></canvas><span class="cta-face"><span>Kontakt aufnehmen</span><svg class="cta-arrow"><use href="#arrow-up"/></svg></span></a></nav></div></header>
-<main id="start"><div class="container"><section class="hero">
-<div class="hero-copy reveal"><div class="eyebrow hero-kicker"><svg class="rk-icon microplus"><use href="#rkplus"/></svg> COMMERCIAL COMMUNICATIONS & CONSULTING</div>
-<h1><span>PR, die</span><span>Geschäft</span><span class="last">bewegt<span class="blue-tick"></span></span></h1>
-<p class="hero-lead">Wer etwas bewegen will, muss gehört werden.</p>
-<p class="hero-detail">Wir machen Kommunikation zum Teil Deiner Wachstumsstrategie. Mit klarer Positionierung, relevanten Geschichten und einem Blick für das, was Unternehmen wirklich voranbringt.</p>
-<div class="hero-actions"><a href="#kontakt" class="liquid-cta"><canvas class="dot-canvas" aria-hidden="true"></canvas><span class="cta-face"><span>Lass uns sprechen</span><svg class="cta-arrow"><use href="#arrow-up"/></svg></span></a><a class="text-link" href="#leistungen">Was wir machen <svg class="rk-icon"><use href="#rkplus"/></svg></a></div></div>
-<div class="hero-art reveal" id="hero-art"><canvas id="dots-stage" class="dots-stage" aria-hidden="true"></canvas><div class="art-top"><span class="eyebrow">RAUTE / PLUS / KOPF</span><span class="art-badge">001 — IN MOTION</span></div><div class="art-bottom"><p>Neugier bringt Dinge in Bewegung.<br>Probier’s aus.</p><button id="art-switch" type="button" class="art-switch" aria-pressed="false"><svg class="rk-icon"><use href="#rkplus"/></svg><span id="art-label">Zum Plus verwandeln</span></button></div></div>
-</section></div>
-<div class="statement-strip" aria-label="Strategie, Kommunikation und Wachstum"><div class="container statement-inner"><span>STRATEGIE</span><svg class="rk-icon"><use href="#rkplus"/></svg><span>KOMMUNIKATION</span><svg class="rk-icon"><use href="#rkplus"/></svg><span>GESCHÄFTSERFOLG</span></div></div>
-<section id="leistungen" class="section"><div class="container"><div class="section-heading reveal"><div class="section-label"><svg class="rk-icon"><use href="#rkplus"/></svg><span class="eyebrow">01 / LEISTUNGEN</span></div><div><h2>Gute Geschichten.<br><em>Klare Wirkung.</em></h2><p>Kommunikation ist dann wertvoll, wenn sie etwas auslöst. Wir kombinieren strategische Beratung mit exzellenter PR und Inhalten, die auch in Marketing und Vertrieb funktionieren.</p></div></div>
-<div class="service-grid"><a href="#kontakt" class="service reveal"><span class="num">01 / STRATEGIE</span><span class="corner"><svg class="rk-icon"><use href="#rkplus"/></svg></span><h3>Positionierung &amp;<br>Kommunikationsstrategie</h3><p>Wir schärfen Dein Profil, entwickeln die richtigen Themen und machen aus komplexen Angeboten eine Geschichte, die hängen bleibt.</p><span class="service-footer">MEHR ERFAHREN <svg><use href="#arrow-up"/></svg></span></a>
-<a href="#kontakt" class="service reveal"><span class="num">02 / EARNED MEDIA</span><span class="corner"><svg class="rk-icon"><use href="#rkplus"/></svg></span><h3>PR &amp;<br>Medienarbeit</h3><p>Wir bringen Deine Themen dorthin, wo sie Relevanz entfalten: in Redaktionen, Branchendebatten und die Köpfe Deiner Zielgruppen.</p><span class="service-footer">MEHR ERFAHREN <svg><use href="#arrow-up"/></svg></span></a>
-<a href="#kontakt" class="service reveal"><span class="num">03 / CONTENT</span><span class="corner"><svg class="rk-icon"><use href="#rkplus"/></svg></span><h3>Thought Leadership &amp;<br>Commercial Content</h3><p>Wir machen Expertise sichtbar und bereiten Inhalte so auf, dass aus Aufmerksamkeit echte Gespräche und neue Chancen werden.</p><span class="service-footer">MEHR ERFAHREN <svg><use href="#arrow-up"/></svg></span></a></div></div></section>
-<section id="ansatz" class="section"><div class="container"><div class="section-heading reveal"><div class="section-label"><svg class="rk-icon"><use href="#rkplus"/></svg><span class="eyebrow">02 / UNSER ANSATZ</span></div><div><h2>Wir verstehen erst<br>Dein Geschäft. <em>Dann erzählen<br>wir Deine Geschichte.</em></h2></div></div>
-<div class="process-grid"><p class="process-lead reveal">PR beginnt für uns nicht bei einer Pressemitteilung. Sie beginnt bei der Frage, <span class="blue">was Dein Unternehmen erreichen will.</span></p><ol class="steps reveal"><li class="step"><span class="n">01</span><div><h3>Verstehen</h3><p>Wir analysieren Markt, Zielgruppen, Geschäftsmodell und die Themen, die Deinen Erfolg beeinflussen.</p></div></li><li class="step"><span class="n">02</span><div><h3>Positionieren</h3><p>Wir entwickeln eine klare Geschichte und eine Haltung, mit der Du Dich sichtbar vom Wettbewerb unterscheidest.</p></div></li><li class="step"><span class="n">03</span><div><h3>Aktivieren</h3><p>Wir bringen relevante Geschichten in Medien, Gespräche und Kanäle, die für Deine Zielgruppen wirklich zählen.</p></div></li><li class="step"><span class="n">04</span><div><h3>Wirkung verstehen</h3><p>Wir betrachten, was Kommunikation zur Wahrnehmung, Reputation und zu konkreten Geschäftschancen beiträgt.</p></div></li></ol></div></div></section>
-<section id="arbeiten" class="section"><div class="container"><div class="section-heading reveal"><div class="section-label"><svg class="rk-icon"><use href="#rkplus"/></svg><span class="eyebrow">03 / ARBEITEN</span></div><div><h2>So kann Wirkung<br><em>aussehen.</em></h2><p>Jedes Unternehmen hat andere Ziele. Unsere Arbeit beginnt deshalb mit der richtigen Frage und endet nicht bei der Veröffentlichung.</p></div></div>
-<div class="cases-grid"><article class="case reveal"><div class="case-visual"><span class="case-number">01 / B2B-TECH</span><div class="case-orbit"><svg class="rk-icon"><use href="#rkplus"/></svg></div></div><div class="case-body"><span class="case-type">Beispielszenario · Markteintritt</span><h3>Eine neue Stimme<br>im deutschen Markt.</h3><p>Ein internationaler Softwareanbieter will in Deutschland sichtbar werden. Wir entwickeln Positionierung, Themenagenda und einen Medienansatz, der Produkt, Markt und Entscheider miteinander verbindet.</p><span class="case-note">Illustratives Beispiel, keine veröffentlichte Kundenreferenz.</span></div></article>
-<article class="case reveal"><div class="case-visual secondary-visual"><span class="case-number">02 / INDUSTRIE</span><div class="case-bars" aria-hidden="true"><span style="--h:31%"></span><span style="--h:48%"></span><span style="--h:39%"></span><span style="--h:68%"></span><span style="--h:88%"></span></div></div><div class="case-body"><span class="case-type">Beispielszenario · Thought Leadership</span><h3>Aus Expertise wird<br>eine relevante Stimme.</h3><p>Ein Industrieunternehmen verfügt über tiefes Fachwissen, bekommt aber zu wenig Aufmerksamkeit. Wir übersetzen Expertise in starke Standpunkte, Mediengeschichten und vertriebsnahe Inhalte.</p><span class="case-note">Illustratives Beispiel. Die Grafik zeigt keine realen Messwerte.</span></div></article></div></div></section>
-<section id="rauteos" class="os-section"><canvas id="os-dots" class="os-canvas" aria-hidden="true"></canvas><div class="container"><div class="os-top section-heading reveal"><div class="section-label"><svg class="rk-icon" style="color:#A9B4DC"><use href="#rkplus"/></svg><span class="eyebrow">04 / RAUTEOS</span></div><div><h2>Ein gutes Gespür.<br><em>Plus bessere Daten.</em></h2><p>Wir entwickeln rauteOS als eigenes Intelligence-System für Kommunikation. Damit wir schneller relevante Chancen erkennen, fundierter beraten und mehr Zeit für die Ideen haben, die wirklich zählen.</p></div></div>
-<div class="os-panel"><div class="os-window reveal"><div class="window-top"><span>RAUTEOS / SIGNALS</span><div class="dots"><i></i><i></i><i></i></div></div><div class="window-row"><svg class="rk-icon"><use href="#rkplus"/></svg><div><strong>Themen &amp; Chancen</strong><span>Entwicklungen beobachten, einordnen und passende Story-Angles ableiten.</span></div></div><div class="window-row"><svg class="rk-icon"><use href="#rkplus"/></svg><div><strong>Medien &amp; Beziehungen</strong><span>Relevante Journalistinnen, Journalisten und Medien gezielter identifizieren.</span></div></div><div class="window-row"><svg class="rk-icon"><use href="#rkplus"/></svg><div><strong>Kommunikationsintelligenz</strong><span>Erkenntnisse verknüpfen und Wirkung besser verstehen.</span></div></div></div><div class="os-copy reveal"><h3>Technologie, die uns besser macht. Nicht unpersönlicher.</h3><p>Strategie, Kreativität und Beziehungen bleiben menschlich. Technologie hilft uns, Muster zu erkennen, Chancen früher zu sehen und unsere Arbeit konsequent weiterzuentwickeln.</p><a href="#kontakt">Mehr über unseren Ansatz erfahren <svg class="rk-icon"><use href="#rkplus"/></svg></a></div></div></div></section>
-<section id="ueber-uns" class="section about"><div class="container"><div class="section-heading reveal"><div class="section-label"><svg class="rk-icon"><use href="#rkplus"/></svg><span class="eyebrow">05 / ÜBER UNS</span></div><div><h2>Zwei Perspektiven.<br><em>Eine Idee.</em></h2></div></div>
-<div class="about-grid"><div class="about-copy reveal">Kommunikation, Unternehmensstrategie und Technologie gehören für uns zusammen. Weil gute PR mehr bewegen kann als Aufmerksamkeit.</div><div class="reveal"><p class="about-detail">Wir bringen journalistisches Denken, Kommunikationsberatung und datengetriebene Perspektiven an einen Tisch. Wir arbeiten direkt, partnerschaftlich und mit dem Anspruch, für unsere Kunden relevante Ergebnisse zu schaffen.</p></div></div>
-<div class="people"><article class="person reveal"><div class="portrait" aria-label="Platzhalter für Porträt"><svg class="rk-icon"><use href="#rkplus"/></svg><span class="portrait-note">Porträt folgt</span></div><div class="person-body"><span class="person-role">Kommunikation &amp; Wachstum</span><h3>Lucas</h3><div class="bio-lines" aria-label="Kurzbiografie folgt"><i></i><i></i><i style="width:62%"></i></div></div></article>
-<article class="person reveal"><div class="portrait portrait-alt" aria-label="Platzhalter für Porträt"><svg class="rk-icon"><use href="#rkplus"/></svg><span class="portrait-note">Porträt folgt</span></div><div class="person-body"><span class="person-role">Strategie &amp; Technologie</span><h3>Rafi</h3><div class="bio-lines" aria-label="Kurzbiografie folgt"><i></i><i></i><i style="width:48%"></i></div></div></article></div></div></section>
-<section id="kontakt" class="contact"><div class="container"><div class="contact-inner"><div class="section-label"><svg class="rk-icon"><use href="#rkplus"/></svg><span class="eyebrow">06 / KONTAKT</span></div><div class="contact-main reveal"><h2>Etwas vor?<br>Wir auch<span class="blue">.</span></h2><p class="contact-desc">Du willst die richtigen Menschen erreichen, ein Thema voranbringen oder Deine Kommunikation neu aufstellen? Dann lass uns darüber sprechen.</p><div class="contact-actions"><a class="liquid-cta" href="mailto:hello@raute-kopf.com?subject=Anfrage%20an%20raute%2Bkopf"><canvas class="dot-canvas" aria-hidden="true"></canvas><span class="cta-face"><span>Kontakt aufnehmen</span><svg class="cta-arrow"><use href="#arrow-up"/></svg></span></a><span style="font-size:13px;font-weight:750">Wir freuen uns auf gute Fragen.</span></div><p class="contact-small">Demo-Kontaktadresse <a href="mailto:hello@raute-kopf.com">hello@raute-kopf.com</a> – vor Veröffentlichung bestätigen.</p></div></div></div></section></main>
-<footer><div class="container footer-inner"><a class="footer-brand" href="#start" aria-label="Zurück nach oben"><img src="logo.png" alt="raute+kopf"></a><span class="footer-text">Commercial Communications &amp; Consulting · Beta, nicht öffentlich verlinkt</span><div class="footer-links"><a href="#leistungen">Leistungen</a><a href="#ueber-uns">Über uns</a><a href="#kontakt">Kontakt</a></div></div></footer>
-<script>
-document.documentElement.classList.add('js');
-const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const toggle=document.getElementById('menu-toggle'), links=document.getElementById('nav-links');
-toggle.addEventListener('click',()=>{const open=links.classList.toggle('open');toggle.setAttribute('aria-expanded',open?'true':'false');toggle.setAttribute('aria-label',open?'Menü schließen':'Menü öffnen')});
-links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Menü öffnen')}));
-if('IntersectionObserver' in window){const io=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add('visible');io.unobserve(entry.target)}},{threshold:.1,rootMargin:'0px 0px 10px 0px'});document.querySelectorAll('.reveal').forEach(el=>io.observe(el))}else{document.querySelectorAll('.reveal').forEach(el=>el.classList.add('visible'))}
-const dpr=()=>Math.min(window.devicePixelRatio||1,2);
-function setCanvasSize(c){const r=c.getBoundingClientRect();const scale=dpr();const nw=Math.max(1,Math.round(r.width*scale)),nh=Math.max(1,Math.round(r.height*scale));if(c.width!==nw||c.height!==nh){c.width=nw;c.height=nh};const ctx=c.getContext('2d');ctx.setTransform(scale,0,0,scale,0,0);return {ctx,w:r.width,h:r.height}}
-function rectSDF(x,y,cx,cy,hx,hy){const dx=Math.abs(x-cx)-hx,dy=Math.abs(y-cy)-hy;return Math.hypot(Math.max(dx,0),Math.max(dy,0))+Math.min(Math.max(dx,dy),0)}
-/* Point-by-point morph: every dot in the ring physically travels into the
-   asymmetric raute+kopf plus (not a dissolve between two separate pictures). */
-let mode=0,blend=0,interactive=0,transitionStart=0,transitionFrom=0,transitionTo=0;
-const DURATION=1600;
-const stage=document.getElementById('dots-stage');
-const art=document.getElementById('hero-art');
-const switcher=document.getElementById('art-switch');
-const badge=art.querySelector('.art-badge');
-const artText=art.querySelector('.art-bottom p');
-let morphParticles=[],stageWidth=0,stageHeight=0;
+:root{
+  --bg:#ffffff; --ink:#1d1d1f; --muted:#6e6e73; --faint:#86868b; --line:#e8e8ed; --soft:#f5f5f7;
+  --radius:28px; --max:1240px;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:ui-serif,"New York","Iowan Old Style",Georgia,serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.47}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%;height:auto}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid #0071e3;outline-offset:3px;border-radius:6px}
+.wrap{width:min(100% - 48px,var(--max));margin-inline:auto}
+.plus{display:inline-block;width:.72em;height:.74em;fill:currentColor;flex:none}
 
-function clamp(v){return Math.max(0,Math.min(1,v))}
-function smoothstep(t){t=clamp(t);return t*t*(3-2*t)}
-function hash(i){return (Math.sin(i*127.1+78.233)*43758.5453)%1}
-// The source mark is M89 26 H170 V111 H281 V188 H170 V273 H89 V188 H13 V111 H89 V26.
-// Relative to its bounding box, its right arm is deliberately longer.
-function pointInsidePlus(x,y,scale){
-  const v=(Math.abs(x+17.5*scale)<=40.5*scale && Math.abs(y)<=123.5*scale);
-  const h=(Math.abs(x)<=134*scale && Math.abs(y)<=38.5*scale);
-  return v||h;
+/* header: the contact button never leaves the screen */
+.top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.06)}
+.top .wrap{height:64px;display:flex;align-items:center;gap:32px}
+.brand img{width:132px}
+.nav{display:flex;gap:28px;margin-left:auto;font-size:14px}
+.nav a{color:var(--ink);opacity:.8;transition:opacity .2s}
+.nav a:hover{opacity:1}
+.lang{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--faint)}
+.lang button{padding:6px 2px;color:var(--faint);transition:color .2s}
+.lang button[aria-pressed="true"]{color:var(--ink);font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 20px;border-radius:999px;font-size:15px;font-weight:500;white-space:nowrap;transition:background .2s,color .2s,transform .2s var(--ease)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-dark:hover{background:#000}
+.btn-line{color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.btn-line:hover{background:var(--ink);color:#fff}
+.btn-sm{height:34px;padding:0 16px;font-size:14px}
+.link{color:#0066cc;font-size:17px}
+.link:hover{text-decoration:underline}
+.menu{display:none;width:40px;height:40px;place-items:center;margin-left:-8px}
+.menu svg{width:20px;height:20px}
+
+/* hero */
+.hero{padding:88px 0 0;text-align:center}
+.eyebrow{font-size:14px;letter-spacing:.02em;color:var(--muted);display:inline-flex;align-items:center;gap:8px}
+h1{margin:18px auto 0;max-width:15ch;font-size:clamp(44px,7.2vw,96px);line-height:1.02;letter-spacing:-.038em;font-weight:600}
+.tagline{margin:22px 0 0;font-family:var(--serif);font-size:clamp(22px,2.6vw,34px);letter-spacing:-.01em;color:var(--muted)}
+.hero-actions{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:34px;flex-wrap:wrap}
+.hero-media{margin:64px auto 0;width:min(100% - 24px,1400px);border-radius:var(--radius);overflow:hidden;background:#fbfbfb}
+.hero-media img{width:100%;aspect-ratio:16/8;object-fit:cover;object-position:60% 50%}
+
+/* statement in the Anthropic manner: sans first sentence, serif continuation */
+.statement{padding:120px 0 40px}
+.statement p{margin:0;max-width:1040px;font-size:clamp(26px,3.3vw,44px);line-height:1.22;letter-spacing:-.022em}
+.statement strong{font-weight:600}
+.statement span{font-family:var(--serif);letter-spacing:-.012em}
+
+/* section heads */
+.section{padding:110px 0}
+.head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:48px}
+.head h2{margin:0;font-size:clamp(36px,5vw,64px);line-height:1.04;letter-spacing:-.035em;font-weight:600;display:flex;align-items:baseline;gap:.28em}
+.head h2 .plus{width:.5em;height:.52em}
+.head p{margin:0;max-width:24ch;color:var(--muted);font-family:var(--serif);font-size:clamp(19px,1.7vw,24px);line-height:1.3;text-align:right}
+
+/* services: an equal split, classic PR next to PR for AI search */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.card figure{margin:0;background:#fff}
+.card figure img{width:100%;aspect-ratio:5/4;object-fit:cover;object-position:50% 78%}
+.card-body{padding:6px 36px 34px}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.card h3{margin:8px 0 22px;font-size:clamp(28px,2.8vw,40px);letter-spacing:-.03em;line-height:1.08;font-weight:600}
+.items{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.items li{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line);font-size:18px;letter-spacing:-.01em}
+.items small{color:var(--faint);font-size:14px;text-align:right}
+.wide{margin-top:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+.wide figure img{aspect-ratio:4/3.4;object-position:50% 80%}
+.wide .card-body{padding:40px 48px}
+.wide h3{margin-bottom:10px}
+.wide .sub{margin:0 0 26px;font-family:var(--serif);font-size:22px;color:var(--muted)}
+
+/* work */
+.work{padding:30px 0 110px}
+.work figure{margin:0;border-radius:var(--radius);overflow:hidden;position:relative}
+.work img{width:100%;aspect-ratio:16/7.2;object-fit:cover}
+.work figcaption{display:flex;justify-content:space-between;gap:20px;align-items:baseline;margin-top:18px;font-size:15px;color:var(--muted)}
+.work figcaption strong{color:var(--ink);font-weight:600;font-size:21px;letter-spacing:-.015em}
+.tag{display:inline-block;font-size:12px;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+
+/* founders */
+.people{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.person .portrait{aspect-ratio:1/1;border-radius:var(--radius);background:#fafafa;display:grid;place-items:center;position:relative;color:#e3e3e8;overflow:hidden}
+.person .portrait .plus{width:22%;height:auto;aspect-ratio:294/300}
+.person .portrait .tag{position:absolute;left:20px;bottom:20px;background:#fff}
+.person h3{margin:22px 0 4px;font-size:28px;letter-spacing:-.025em;font-weight:600}
+.person p{margin:0;color:var(--muted)}
+
+/* contact */
+.contact{padding:20px 0 110px}
+.contact-card{position:relative;border-radius:var(--radius);overflow:hidden;background:#f7f5f1}
+.contact-card img{width:100%;aspect-ratio:16/7;object-fit:cover;object-position:70% 50%;filter:brightness(1.07) saturate(.8)}
+.contact-copy{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 0 0 clamp(28px,6vw,88px);max-width:56%}
+.contact-copy h2{margin:0;font-size:clamp(36px,5vw,68px);line-height:1.03;letter-spacing:-.035em;font-weight:600}
+.contact-copy p{margin:14px 0 28px;font-family:var(--serif);font-size:clamp(19px,1.8vw,26px);color:var(--muted)}
+.contact-copy .btn{align-self:flex-start;height:46px;padding:0 24px;font-size:16px}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:40px 0 56px;font-size:13px;color:var(--muted)}
+.foot{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:32px}
+.foot img{width:120px;margin-bottom:14px}
+.foot h4{margin:0 0 12px;font-size:13px;font-weight:600;color:var(--ink)}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.foot a:hover,.foot button:hover{color:var(--ink);text-decoration:underline}
+.foot button{font-size:13px;color:var(--muted)}
+.legal-line{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+dialog{border:0;border-radius:22px;padding:30px 32px;max-width:420px;box-shadow:0 30px 80px rgba(0,0,0,.18)}
+dialog::backdrop{background:rgba(0,0,0,.25)}
+dialog h3{margin:0 0 10px;font-size:21px}
+dialog p{margin:0 0 22px;color:var(--muted);font-size:15px}
+
+/* gentle entrance, nothing else moves */
+.rise{opacity:0;transform:translateY(18px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rise.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .nav{display:none;position:absolute;top:64px;left:0;right:0;background:#fff;flex-direction:column;gap:0;padding:8px 24px 18px;border-bottom:1px solid var(--line)}
+  .nav.open{display:flex}
+  .nav a{padding:14px 0;font-size:19px;border-bottom:1px solid var(--line);opacity:1}
+  .menu{display:grid}
+  .top .wrap{gap:14px}
+  .lang{margin-left:auto}
+  .split,.people,.wide{grid-template-columns:1fr}
+  .head{flex-direction:column;align-items:flex-start}
+  .head p{text-align:left}
+  .foot{grid-template-columns:1fr 1fr}
+  .contact-copy{position:static;max-width:none;padding:30px 28px 34px}
+  .contact-card img{aspect-ratio:16/9}
 }
-function polarSort(a,b){
-  const aa=(Math.atan2(a.y,a.x)+Math.PI*2)%(Math.PI*2);
-  const bb=(Math.atan2(b.y,b.x)+Math.PI*2)%(Math.PI*2);
-  return aa-bb || Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y);
+@media (max-width:560px){
+  .wrap{width:calc(100% - 32px)}
+  .brand img{width:112px}
+  .lang{font-size:12px}
+  .hero{padding-top:56px}
+  .hero-media{margin-top:44px;width:calc(100% - 16px);border-radius:20px}
+  .hero-media img{aspect-ratio:4/3;object-position:72% 50%}
+  .statement{padding:80px 0 20px}
+  .section{padding:80px 0}
+  .card-body,.wide .card-body{padding:4px 22px 26px}
+  .items li{font-size:16px;flex-direction:column;gap:2px}
+  .items small{text-align:left}
+  .work img{aspect-ratio:4/3}
+  .work figcaption{flex-direction:column;gap:6px}
+  .foot{grid-template-columns:1fr}
+  :root{--radius:20px}
 }
-function prepareMorph(w,h){
-  stageWidth=w;stageHeight=h;
-  const min=Math.min(w,h),spacing=Math.max(7.2,min/68);
-  const ringR=min*.256,ringSpread=min*.081;
-  const scale=min*.00230;
-  let ring=[],plus=[];
-  // Keep the original ring's full, regular halftone lattice (no visible gaps).
-  for(let y=-min*.46;y<=min*.46;y+=spacing){
-    for(let x=-min*.46;x<=min*.46;x+=spacing){
-      const r=Math.hypot(x,y),off=r-ringR;
-      if(Math.abs(off)<ringSpread){
-        ring.push({x,y,level:Math.exp(-.72*Math.pow(off/(min*.043),2))});
-      }
-    }
-  }
-  // The same dots condense into a slightly finer plus-shaped lattice.
-  const plusSpacing=spacing*.82;
-  for(let y=-min*.46;y<=min*.46;y+=plusSpacing){
-    for(let x=-min*.46;x<=min*.46;x+=plusSpacing){
-      if(pointInsidePlus(x,y,scale)){
-        const texture=.85+.15*(.5+.5*Math.sin(x*.07+y*.043));
-        plus.push({x,y,level:texture});
-      }
-    }
-  }
-  ring.sort(polarSort);plus.sort(polarSort);
-  const n=Math.min(ring.length,plus.length);
-  morphParticles=[];
-  for(let i=0;i<n;i++){
-    const a=ring[Math.min(ring.length-1,Math.floor((i+.5)*ring.length/n))];
-    const b=plus[Math.min(plus.length-1,Math.floor((i+.5)*plus.length/n))];
-    const seed=Math.abs(hash(i));
-    morphParticles.push({sx:a.x,sy:a.y,tx:b.x,ty:b.y,
-      sa:a.level,ta:b.level,
-      seed,phase:(i*1.61803398875)%(Math.PI*2),
-      blue:Math.sin(i*12.9898+78.233)>.986});
-  }
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rise{opacity:1;transform:none;transition:none}
+  .btn{transition:none}
 }
-function toggleMorph(){
-  const now=performance.now();
-  transitionFrom=blend;mode=1-mode;transitionTo=mode;transitionStart=now;
-  if(reduce){blend=mode;transitionFrom=blend;transitionTo=blend}
-  switcher.setAttribute('aria-pressed',String(Boolean(mode)));
-  document.getElementById('art-label').textContent=mode?'Zum Kreis zurück':'Zum Plus verwandeln';
-  badge.textContent=mode?'002 — RAUTE+KOPF':'001 — IN MOTION';
-  artText.innerHTML=mode?'Aus einem Kreis wird unser Zeichen.<br>Nochmal klicken und zurückverwandeln.':"Neugier bringt Dinge in Bewegung.<br>Probier’s aus.";
-  if(reduce)drawStage(now);
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="rk" viewBox="0 0 294 300"><path d="M89 26H170V111H281V188H170V273H89V188H13V111H89V26Z"/></symbol></svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#start" aria-label="raute+kopf"><img src="logo.png" alt="raute+kopf" width="754" height="142"></a>
+    <nav class="nav" id="nav" aria-label="Hauptnavigation">
+      <a href="#start" data-i18n="nav.home">Raute+Kopf</a>
+      <a href="#leistungen" data-i18n="nav.services">Leistungen</a>
+      <a href="#ueber-uns" data-i18n="nav.about">Über uns</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Sprache / Language">
+      <button type="button" data-lang="de" aria-pressed="true">DE</button><span aria-hidden="true">/</span><button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a class="btn btn-dark btn-sm" href="#kontakt" data-i18n="cta">Kontakt</a>
+    <button class="menu" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menü"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 7h14M3 13h14"/></svg></button>
+  </div>
+</header>
+
+<main id="start">
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow"><svg class="plus"><use href="#rk"/></svg><span data-i18n="hero.eyebrow">Commercial Communications &amp; Consulting</span></div>
+      <h1 data-i18n="hero.title">Kommunikation, die Geschäfte bewegt.</h1>
+      <p class="tagline">Good Comms, Better Business.</p>
+      <div class="hero-actions">
+        <a class="btn btn-dark" href="#kontakt" data-i18n="cta.talk">Gespräch vereinbaren</a>
+        <a class="link" href="#leistungen" data-i18n="hero.more">Leistungen ansehen ›</a>
+      </div>
+    </div>
+    <div class="hero-media rise"><img src="img/hero.jpg" alt="" width="2400" height="1357" fetchpriority="high"></div>
+  </section>
+
+  <!-- Draft copy: replace with Lucas' text. -->
+  <section class="statement">
+    <div class="wrap rise"><p data-i18n="statement"><strong>Wir verbinden klassische PR mit PR für KI-Suche.</strong> <span>Damit Unternehmen dort sichtbar sind, wo Entscheidungen heute beginnen: in Redaktionen, in Fachdebatten und in den Antworten von ChatGPT, Perplexity und Gemini.</span></p></div>
+  </section>
+
+  <section class="section" id="leistungen">
+    <div class="wrap">
+      <div class="head rise">
+        <h2><svg class="plus"><use href="#rk"/></svg><span data-i18n="services.title">Leistungen</span></h2>
+        <p data-i18n="services.sub">Zur Hälfte klassische PR. Zur Hälfte PR für KI-Suche.</p>
+      </div>
+      <div class="split">
+        <article class="card rise">
+          <figure><img src="img/klassische-pr.jpg" alt="" width="1600" height="2000" loading="lazy"></figure>
+          <div class="card-body">
+            <span class="kicker">50 %</span>
+            <h3 data-i18n="s1.title">Klassische PR</h3>
+            <ul class="items">
+              <li data-i18n="s1.a">Strategie &amp; Positionierung</li>
+              <li data-i18n="s1.b">Presse- &amp; Medienarbeit</li>
+              <li data-i18n="s1.c">Thought Leadership &amp; Content</li>
+            </ul>
+          </div>
+        </article>
+        <article class="card rise">
+          <figure><img src="img/ki-suche.jpg" alt="" width="1600" height="2000" loading="lazy"></figure>
+          <div class="card-body">
+            <span class="kicker">50 %</span>
+            <h3 data-i18n="s2.title">PR für KI-Suche</h3>
+            <ul class="items">
+              <li><span>GEO</span><small>Generative Engine Optimization</small></li>
+              <li><span>AEO</span><small>Answer Engine Optimization</small></li>
+              <li data-i18n="s2.c">Publikationen für KI-Quellen</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+      <article class="card wide rise">
+        <figure><img src="img/daten.jpg" alt="" width="1600" height="2000" loading="lazy"></figure>
+        <div class="card-body">
+          <span class="kicker" data-i18n="s3.kicker">Grundlage für beides</span>
+          <h3 data-i18n="s3.title">Datengetriebene Positionierung</h3>
+          <p class="sub">Data Science for Brand Positioning</p>
+          <a class="btn btn-line" href="#kontakt" data-i18n="cta.talk">Gespräch vereinbaren</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="work" aria-labelledby="work-title">
+    <div class="wrap rise">
+      <figure>
+        <img src="img/buehne.jpg" alt="" width="2400" height="1357" loading="lazy">
+      </figure>
+      <figcaption class="work-cap" style="display:flex">
+        <span><span class="kicker" data-i18n="work.kicker">Unsere Arbeit</span><br><strong id="work-title" data-i18n="work.title">Moderation der Communication Days</strong></span>
+        <span class="tag" data-i18n="ph.photo">Platzhalterbild, Foto folgt</span>
+      </figcaption>
+    </div>
+  </section>
+
+  <section class="section" id="ueber-uns" style="padding-top:40px">
+    <div class="wrap">
+      <div class="head rise">
+        <h2><svg class="plus"><use href="#rk"/></svg><span data-i18n="about.title">Über uns</span></h2>
+        <p data-i18n="about.sub">Die Gründer von raute+kopf.</p>
+      </div>
+      <div class="people">
+        <article class="person rise">
+          <div class="portrait"><svg class="plus"><use href="#rk"/></svg><span class="tag" data-i18n="ph.portrait">Porträt folgt</span></div>
+          <h3>Lucas</h3>
+          <p data-i18n="p1.role">Kommunikation &amp; Wachstum</p>
+        </article>
+        <article class="person rise">
+          <div class="portrait"><svg class="plus"><use href="#rk"/></svg><span class="tag" data-i18n="ph.portrait">Porträt folgt</span></div>
+          <h3>Raphael</h3>
+          <p data-i18n="p2.role">Strategie &amp; Technologie</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="kontakt">
+    <div class="wrap">
+      <div class="contact-card rise">
+        <img src="img/kontakt.jpg" alt="" width="2400" height="1357" loading="lazy">
+        <div class="contact-copy">
+          <h2 data-i18n="contact.title">Sprechen wir.</h2>
+          <p>Good Comms, Better Business.</p>
+          <a class="btn btn-dark" href="mailto:hello@raute-kopf.com">hello@raute-kopf.com</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><img src="logo.png" alt="raute+kopf" width="754" height="142"><div>Good Comms, Better Business.</div></div>
+      <div><h4 data-i18n="f.site">Seite</h4><ul><li><a href="#start" data-i18n="nav.home">Raute+Kopf</a></li><li><a href="#leistungen" data-i18n="nav.services">Leistungen</a></li><li><a href="#ueber-uns" data-i18n="nav.about">Über uns</a></li><li><a href="#kontakt" data-i18n="cta">Kontakt</a></li></ul></div>
+      <div><h4 data-i18n="f.legal">Rechtliches</h4><ul><li><a href="rechtliches.html#impressum" data-i18n="f.imprint">Impressum</a></li><li><a href="rechtliches.html#datenschutz" data-i18n="f.privacy">Datenschutz</a></li><li><a href="rechtliches.html#agb" data-i18n="f.terms">AGB</a></li><li><button type="button" id="cookie-open" data-i18n="f.cookies">Cookie-Einstellungen</button></li></ul></div>
+      <div><h4>Social</h4><ul><li><a href="https://www.linkedin.com/" rel="noopener" data-i18n="f.linkedin">LinkedIn (Profil folgt)</a></li></ul></div>
+    </div>
+    <div class="legal-line"><span>© 2026 raute+kopf</span><span data-i18n="f.beta">Beta, passwortgeschützt</span></div>
+  </div>
+</footer>
+
+<dialog id="cookies">
+  <h3 data-i18n="c.title">Cookie-Einstellungen</h3>
+  <p data-i18n="c.text">Diese Seite setzt keine Cookies und lädt keine Inhalte von Drittanbietern. Es gibt deshalb nichts einzustellen.</p>
+  <form method="dialog"><button class="btn btn-dark" data-i18n="c.ok">Verstanden</button></form>
+</dialog>
+
+<script>
+const T={
+  en:{
+    'nav.home':'Raute+Kopf','nav.services':'Services','nav.about':'About us','cta':'Contact','cta.talk':'Book a conversation',
+    'hero.eyebrow':'Commercial Communications &amp; Consulting','hero.title':'Communication that moves business.','hero.more':'See our services ›',
+    'statement':'<strong>We combine classic PR with PR for AI search.</strong> <span>So companies are visible where decisions begin today: in newsrooms, in industry debates and in the answers of ChatGPT, Perplexity and Gemini.</span>',
+    'services.title':'Services','services.sub':'Half classic PR. Half PR for AI search.',
+    's1.title':'Classic PR','s1.a':'Strategy &amp; positioning','s1.b':'Press &amp; media relations','s1.c':'Thought leadership &amp; content',
+    's2.title':'PR for AI search','s2.c':'Publications for AI sources',
+    's3.kicker':'The basis for both','s3.title':'Data-driven positioning',
+    'work.kicker':'Our work','work.title':'Moderating the Communication Days','ph.photo':'Placeholder image, photo to follow','ph.portrait':'Portrait to follow',
+    'about.title':'About us','about.sub':'The founders of raute+kopf.','p1.role':'Communications &amp; growth','p2.role':'Strategy &amp; technology',
+    'contact.title':'Let’s talk.',
+    'f.site':'Site','f.legal':'Legal','f.imprint':'Imprint','f.privacy':'Privacy','f.terms':'Terms','f.cookies':'Cookie settings','f.linkedin':'LinkedIn (profile to follow)','f.beta':'Beta, password protected',
+    'c.title':'Cookie settings','c.text':'This site sets no cookies and loads no third-party content, so there is nothing to configure.','c.ok':'Got it'
+  }
+};
+const els=[...document.querySelectorAll('[data-i18n]')];
+els.forEach(el=>el.dataset.de=el.innerHTML);
+const titles={de:document.title,en:'raute+kopf · Communication that moves business'};
+function setLang(l){
+  els.forEach(el=>{const v=l==='en'?T.en[el.dataset.i18n]:el.dataset.de; if(v!==undefined) el.innerHTML=v;});
+  document.documentElement.lang=l; document.title=titles[l];
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===l)));
+  try{localStorage.setItem('rk-lang',l)}catch(e){}
 }
-switcher.addEventListener('click',toggleMorph);
-// The artwork itself is also clickable; the adjacent button remains keyboard accessible.
-stage.style.cursor='pointer';
-stage.addEventListener('click',toggleMorph);
-art.addEventListener('pointermove',e=>{const r=art.getBoundingClientRect();interactive=((e.clientX-r.left)/r.width-.5)*2});
-art.addEventListener('pointerleave',()=>{interactive=0});
-function drawStage(time){
-  const {ctx,w,h}=setCanvasSize(stage);
-  ctx.clearRect(0,0,w,h);
-  if(Math.abs(w-stageWidth)>.5||Math.abs(h-stageHeight)>.5)prepareMorph(w,h);
-  const min=Math.min(w,h),cx=w*.5,cy=h*.47;
-  const tm=reduce?0:time*.001;
-  if(transitionFrom!==transitionTo){
-    const t=clamp((time-transitionStart)/DURATION);
-    blend=transitionFrom+(transitionTo-transitionFrom)*smoothstep(t);
-    if(t>=1){transitionFrom=transitionTo;blend=transitionTo}
-  }
-  const t=smoothstep(blend),hover=reduce?0:interactive;
-  // Subtle stage ambience never obscures the main silhouette.
-  const sp=Math.max(13,min/42);
-  for(let y=sp*.42;y<h-sp*.42;y+=sp){
-    for(let x=sp*.42;x<w-sp*.42;x+=sp){
-      let dx=x-cx,dy=y-cy,rho=Math.hypot(dx,dy);
-      const a=(.5+.5*Math.sin(x*.13+y*.17))*.052*Math.max(0,1-rho/(min*.7));
-      if(a<.015)continue;
-      ctx.beginPath();ctx.arc(x,y,.54,0,Math.PI*2);
-      ctx.fillStyle=`rgba(240,236,228,${a})`;ctx.fill();
-    }
-  }
-  // Each point moves along its own continuous trajectory, preserving dot identity.
-  for(let i=0;i<morphParticles.length;i++){
-    const p=morphParticles[i];
-    const microDelay=(p.seed*.14);
-    const local=t===0?0:t===1?1:smoothstep(clamp((t-microDelay)/(1-microDelay)));
-    const shift=(reduce?0:Math.sin(tm*1.04+p.phase)*.65)*(1-local);
-    const dx=p.sx+(p.tx-p.sx)*local;
-    const dy=p.sy+(p.ty-p.sy)*local;
-    const x=cx+dx+shift+hover*.9*(1-local);
-    const y=cy+dy+(reduce?0:Math.cos(tm*.8+p.phase)*.55)*(1-local);
-    const luminance=p.sa*(1-local)+p.ta*local;
-    const flicker=reduce?1:(1+.045*Math.sin(tm*1.35+p.phase));
-    const alpha=clamp((.13+.86*luminance)*flicker);
-    const rad=Math.max(.52,Math.min(3.3,min/68*.355))*(.62+.38*luminance);
-    const blue=p.blue&&((1-local)*p.sa+local*.63)>.3;
-    ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);
-    ctx.fillStyle=blue?`rgba(169,180,220,${alpha*.85})`:`rgba(246,243,236,${alpha})`;
-    ctx.fill();
-  }
-}
-/* A subtle dotted halo is attached to each black chrome CTA. No shaking or layout motion. */
-const ctas=[...document.querySelectorAll('.liquid-cta')].map(a=>({a,c:a.querySelector('canvas'),phase:Math.random()*6.28}));
-function drawCTA(item,time){if(!item.c)return;let {ctx,w,h}=setCanvasSize(item.c);ctx.clearRect(0,0,w,h);let t=reduce?0:time*.001, cx=w/2,cy=h/2,rx=(w-48)/2+9,ry=(h-48)/2+9;let n=124;for(let i=0;i<n;i++){let ang=i*Math.PI*2/n;let wav=(reduce?0:Math.sin(ang*6-t*1.6+item.phase)*2.8)+(reduce?0:Math.sin(ang*11+t*.85)*1.2);let fall=.45+.55*(Math.sin(i*1.67)*.5+.5);let px=cx+Math.cos(ang)*(rx+wav),py=cy+Math.sin(ang)*(ry+wav);let alpha=.14+.30*fall;let blue=i%17===0||i%23===0;ctx.beginPath();ctx.arc(px,py,blue?1.25:.85+fall*.45,0,Math.PI*2);ctx.fillStyle=blue?`rgba(46,63,127,${alpha*.88})`:`rgba(26,24,20,${alpha})`;ctx.fill()}let ax=cx+Math.cos(t*.57+item.phase)*rx,ay=cy+Math.sin(t*.57+item.phase)*ry;let g=ctx.createRadialGradient(ax,ay,0,ax,ay,24);g.addColorStop(0,'rgba(46,63,127,.17)');g.addColorStop(1,'rgba(46,63,127,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(ax,ay,24,0,Math.PI*2);ctx.fill()}
-for(const item of ctas){item.a.addEventListener('pointermove',e=>{let r=item.a.getBoundingClientRect();item.a.style.setProperty('--light-x',((e.clientX-r.left)/r.width*100)+'%')});item.a.addEventListener('pointerleave',()=>item.a.style.setProperty('--light-x','23%'))}
-let last=0;function tick(time){if(time-last>33||reduce){drawStage(time);ctas.forEach(item=>drawCTA(item,time));last=time}if(!reduce)requestAnimationFrame(tick)}requestAnimationFrame(tick);
-</script></body></html>
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+let saved=null; try{saved=localStorage.getItem('rk-lang')}catch(e){}
+setLang(saved==='en'?'en':'de');
+
+const menu=document.querySelector('.menu'),nav=document.getElementById('nav');
+menu.addEventListener('click',()=>{const o=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(o))});
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}));
+
+const dlg=document.getElementById('cookies');
+document.getElementById('cookie-open').addEventListener('click',()=>dlg.showModal());
+
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.rise').forEach(el=>io.observe(el));
+}else{document.querySelectorAll('.rise').forEach(el=>el.classList.add('in'))}
+</script>
+</body>
+</html>
