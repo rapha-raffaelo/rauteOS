@@ -159,7 +159,7 @@ export function Shell({ data, portals = true }) {
   };
   const params = new URLSearchParams(assistant);
   const current = new URLSearchParams(query);
-  if (/\/(opportunities|assets)$/.test(path) && current.get("context")) {
+  if (/\/(themen|opportunities|assets)$/.test(path) && current.get("context")) {
     params.set("scope", "opportunity");
     params.set("opportunity_kind", current.get("kind") || "developed");
     params.set("opportunity_id", current.get("context"));

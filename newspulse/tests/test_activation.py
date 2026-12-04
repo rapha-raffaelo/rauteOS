@@ -117,6 +117,34 @@ def test_edit_invalidates_check_and_stale_editor_cannot_overwrite(web,db):
     assert web.get(path()).json()['texts'][0]['quality_stale'] is False
 
 
+def test_claims_check_exposes_its_operation_without_generating_another_asset(web,db):
+    identity=launch(web)
+    assert web.get(path()).json()['latest']['operation']=='generate'
+    activation.run(db,identity,invoke=draft,review_invoke=reviewer)
+    asset=web.get(path()).json()['texts'][0]
+    response=web.post(path()+f"/asset/{asset['id']}/check")
+    assert response.status_code==202 and response.json()['operation']=='check'
+    assert web.get(path()).json()['latest']['operation']=='check'
+    activation.run(db,response.json()['id'],invoke=lambda *a,**kw:pytest.fail('Check must not write a new draft'),review_invoke=reviewer)
+    assert db.scalar(select(func.count()).select_from(Asset))==1
+
+
+def test_asset_read_exposes_current_and_stale_approvals_for_assets_and_pitches(web,db):
+    asset=Asset(client_id=1,angle_id=1,kind='statement',title='Statement',body='Original')
+    pitch=Outreach(client_id=1,angle_id=1,subject='Pitch',message='Original pitch')
+    db.add_all([asset,pitch]);db.flush()
+    workspace=db.scalar(select(OpportunityWorkspace))
+    workspace.data={'workflow':{
+        'approvals':{f'asset-{asset.id}':{'status':'approved','digest':asset_evidence.digest(asset.title,asset.body),'reviewer':'Client'}},
+        'pitch_approvals':{str(pitch.id):{'digest':asset_evidence.digest(pitch.subject,pitch.message),'reviewer':'Client'}}}}
+    db.commit()
+    rows=web.get(path()).json()['texts']
+    assert len(rows)==2
+    assert all(row['approval']['status']=='approved' and not row['approval']['stale'] for row in rows)
+    asset.body='Changed asset';pitch.message='Changed pitch';db.commit()
+    assert all(row['approval']['stale'] for row in web.get(path()).json()['texts'])
+
+
 def test_twin_change_invalidates_existing_check(web,db):
     identity=launch(web);activation.run(db,identity,invoke=draft,review_invoke=reviewer)
     db.get(ClientFact,2).value='Correction';db.commit()

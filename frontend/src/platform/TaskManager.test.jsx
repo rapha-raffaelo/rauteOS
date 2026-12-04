@@ -1,8 +1,8 @@
 import React from 'react';
 import {render,screen,within,cleanup,fireEvent} from '@testing-library/react';
-import {afterEach,expect,it} from 'vitest';
+import {afterEach,expect,it,vi} from 'vitest';
 import {TasksPage} from './TaskManager.jsx';
-afterEach(()=>{cleanup();window.history.replaceState(null,'','/aufgaben');});
+afterEach(()=>{cleanup();vi.restoreAllMocks();window.history.replaceState(null,'','/aufgaben');});
 const today=new Date().toLocaleDateString('en-CA');
 const base={team:[{key:'raphael',name:'Raphael'},{key:'lucas',name:'Lucas'}],me:'lucas',
   clients:[{id:1,name:'Qonto'}],priorities:[['hoch','Hoch'],['mittel','Mittel'],['niedrig','Niedrig']],decisions:[],
@@ -59,6 +59,26 @@ it('retains list mode and edits assignments and review status in the drawer',()=
   expect(within(detail).getByLabelText('@Lucas').checked).toBe(false);
   fireEvent.change(within(detail).getByLabelText('Status'),{target:{value:'review'}});
   expect(new FormData(within(detail).getByRole('button',{name:'Speichern'}).closest('form')).get('status')).toBe('review');
+});
+
+it('explains recoverable task deletion and honors cancellation',()=>{
+  window.history.replaceState(null,'','/aufgaben?aufgabe=2');
+  const confirm=vi.spyOn(window,'confirm').mockReturnValue(false);
+  render(<TasksPage data={base}/>);
+  const detail=screen.getByRole('complementary',{name:'Aufgabe bearbeiten'});
+  const form=within(detail).getByRole('button',{name:'Aufgabe löschen'}).closest('form');
+  expect(fireEvent.submit(form)).toBe(false);
+  expect(confirm).toHaveBeenCalledWith('Aufgabe in den Papierkorb verschieben? Sie kann dort bis zu 12 Wochen wiederhergestellt werden.');
+});
+
+it('names dated topic reminders and directs edits to their workflow',()=>{
+  window.history.replaceState(null,'','/aufgaben?aufgabe=1');
+  render(<TasksPage data={{...base,tasks:[{...base.tasks[0],source_key:'topic-followup:1:2',source_kind:'followup',source_open:true,context_href:'/client/1/themen?kind=developed&context=1&step=followup'}]}}/>);
+  const detail=screen.getByRole('complementary',{name:'Aufgabe bearbeiten'});
+  expect(within(detail).getByText('Follow-up')).toBeTruthy();
+  expect(within(detail).getByText('Termin und nächsten Schritt im verknüpften Thema bearbeiten')).toBeTruthy();
+  expect(within(detail).getByLabelText(/Fällig am/).readOnly).toBe(true);
+  expect(within(detail).getByRole('link',{name:'Zum Ursprung →'}).getAttribute('href')).toContain('step=followup');
 });
 
 it('combines person, area and customer filters and keeps them in task links',()=>{

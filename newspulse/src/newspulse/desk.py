@@ -630,11 +630,13 @@ def _open_tasks(session: Session, *, member: str | None = None) -> list[TaskItem
     """Open tasks, due first (spec 10): the same order as the Aufgaben page."""
     from . import worklists
 
+    worklists.sync_topic_reminders(session)
+    session.commit()
     names = {key: name for key, name, _ in worklists.TEAM}
     return [TaskItem(id=t.id, client=t.client, title=t.title, priority=t.priority, due_on=t.due_on, status=t.status,
                      href=t.context_href or f"/aufgaben?aufgabe={t.id}",
                      assignees=tuple(names.get(a, a) for a in (t.assignees or [])))
-            for t in worklists.open_tasks(session) if not t.source_key
+            for t in worklists.open_tasks(session) if (not t.source_key or t.source_kind in worklists.TOPIC_REMINDER_KINDS)
             and (member is None or member in (t.assignees or []))]
 
 

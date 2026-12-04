@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { DeskPage, briefing, firstName } from './DeskPage.jsx';
 
 vi.mock('./NewsRefresh.jsx',()=>({NewsRefresh:()=>null}));
@@ -167,4 +167,22 @@ it('keeps topics beyond the fifth item in a keyboard-accessible scrolling region
  expect(region.tabIndex).toBe(0);
  expect(region.querySelectorAll('a')).toHaveLength(12);
  expect(region.querySelector('time').dateTime).toBe('2026-11-18T12:00:00Z');
+});
+
+it('expands all waiting replies rather than routing the count to only one item', async()=>{
+ const in_flight=[
+  {client:{id:7,name:'Qonto'},title:'Antwort zum Pitch',state:'raus',href:'/client/7/themen?kind=developed&context=1&step=pitches'},
+  {client:{id:9,name:'Zenchef'},title:'Antwort zum Interview',state:'raus',href:'/client/9/themen?kind=developed&context=2&step=pitches'},
+  {client:{id:7,name:'Qonto'},title:'Noch ein Entwurf',state:'entwurf',href:'/client/7/assets'}];
+ vi.stubGlobal('fetch',vi.fn().mockResolvedValue(reply({...empty,in_flight})));
+ render(<DeskPage/>);
+ const title=await screen.findByText('Warten auf Antwort');
+ const summary=title.closest('summary');
+ expect(summary.textContent).toContain('2 Vorgänge');
+ expect(summary.closest('a')).toBeNull();
+ fireEvent.click(summary);
+ expect(summary.parentElement.open).toBe(true);
+ const links=within(screen.getByRole('region',{name:'Offene Rückmeldungen'})).getAllByRole('link');
+ expect(links.map(link=>link.getAttribute('href'))).toEqual(in_flight.slice(0,2).map(item=>item.href));
+ expect(screen.queryByText('Noch ein Entwurf')).toBeNull();
 });

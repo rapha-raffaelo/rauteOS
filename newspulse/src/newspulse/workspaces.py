@@ -30,18 +30,18 @@ def advice_href(client_id,angle_id,anchor=''):
 
 
 def text_href(session,row,kind='asset'):
-    """Where a stored text or letter is read: in its chance if it has one, else
-    on its occasion's advice page, and a crisis text in the crisis."""
+    """Open a workspace's exact text; legacy topics first need their workspace."""
     if not row.angle_id:
         return f'/client/{row.client_id}/krise'
-    if kind=='asset':
-        workspace=session.scalar(select(OpportunityWorkspace).where(OpportunityWorkspace.client_id==row.client_id,
-            OpportunityWorkspace.angle_id==row.angle_id))
-        if workspace:
-            return (f'/client/{row.client_id}/assets?kind={workspace.context_kind}&context={workspace.context_id}'
-                    f'&text=asset-{row.id}')
-        return advice_href(row.client_id,row.angle_id,f'asset-text-{row.id}')
-    return advice_href(row.client_id,row.angle_id,f'letter-text-{row.id}')
+    workspace=session.scalar(select(OpportunityWorkspace).where(OpportunityWorkspace.client_id==row.client_id,
+        OpportunityWorkspace.angle_id==row.angle_id))
+    angle=session.get(Angle,row.angle_id)
+    context_kind=workspace.context_kind if workspace else 'detected' if angle and angle.newsjack_id else 'developed'
+    context_id=workspace.context_id if workspace else angle.newsjack_id if angle and angle.newsjack_id else row.angle_id
+    if workspace is None:
+        return f'/client/{row.client_id}/themen?kind={context_kind}&context={context_id}&step=anlass'
+    text_kind='asset' if kind=='asset' else 'outreach'
+    return f'/client/{row.client_id}/assets?kind={context_kind}&context={context_id}&text={text_kind}-{row.id}'
 
 
 def stored(session,client_id,kind,identity):
@@ -73,6 +73,20 @@ def ended(row,kind,now,*,active=False):
     return bool(row.dismissed_at or (kind=='detected' and row.window_ends_at<=now and not active))
 
 
+def ongoing(workspace):
+    """A paused topic has already started and can resume after its news window."""
+    if workspace is None:
+        return False
+    flow=(workspace.data or {}).get('workflow',{})
+    return not flow.get('completed_at') and bool(workspace.status=='active' or flow.get('deactivated_at'))
+
+
+def status_of(row,kind,workspace,now):
+    if (workspace and (workspace.data or {}).get('workflow',{}).get('completed_at')) or ended(row,kind,now,active=ongoing(workspace)):
+        return 'closed'
+    return workspace.status if workspace else 'draft'
+
+
 def read(session: Session,client_id,kind,identity):
     row=anchor(session,client_id,kind,identity)
     if row is None:
@@ -97,7 +111,7 @@ def read(session: Session,client_id,kind,identity):
     storyline=saved.storyline if saved else angle.thesis if angle else ''
     about=' '.join([storyline,row.message if kind=='developed' else row.reason,info.get('situation','')])
     people_offered,proposed=speaker_people(session,client_id,title,about,saved)
-    status='closed' if ended(row,kind,now,active=bool(saved and saved.status=='active')) else saved.status if saved else 'draft'
+    status=status_of(row,kind,saved,now)
     from . import contacts as contact_book
     recipients_by_letter={o.id:(session.get(Contact,o.contact_id) if o.contact_id else contact_book.find(session,o.journalist,o.outlet)) for o in letters}
     return dict(client_id=client_id,context_kind=kind,context_id=identity,id=saved.id if saved else None,
@@ -179,7 +193,7 @@ def listings(session,client_id):
             # first market report an impulse cites. Shown on the card's hover.
             occasion=article or (session.get(Article,row.article_ids[0]) if kind=='developed' and row.article_ids else None)
             result.append(dict(context_kind=kind,context_id=row.id,title=article.title if article else row.reason if kind=='detected' else row.subject,
-                status='closed' if ended(row,kind,dt.datetime.now(dt.UTC),active=bool(workspace and workspace.status=='active')) else workspace.status if workspace else 'draft',
+                status=status_of(row,kind,workspace,dt.datetime.now(dt.UTC)),
                 workflow_summary=topic_workflow.summary(session,workspace,assets=assets_by_angle[workspace.angle_id] if workspace else [],letters=letters_by_angle[workspace.angle_id] if workspace else []),
                 created_at=row.created_at if kind=='detected' else row.generated_at,
                 origin=_origin(kind,row,workspace),

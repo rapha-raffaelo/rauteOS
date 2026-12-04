@@ -22,7 +22,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from ... import plan, themen, worklists
-from ...models import Analysis, Article, HookState, TopicHit
+from ...models import Analysis, Article, HookState, OpportunityWorkspace, TopicHit
 from ..spawn import start_or_release
 from .. import frontend
 from ..app import get_db, templates
@@ -57,13 +57,12 @@ def assets_page(client_id: int, request: Request, session: Session = Depends(get
 
 @router.get("/client/{client_id}/opportunities")
 def opportunities_moved(client_id: int, request: Request, session: Session = Depends(get_db)):
-    """Aktivitäten became Themen and Assets. A link to one opportunity opens it
-    under Assets, every other link lands on the Themen."""
+    """Preserve the requested topic and step without skipping exploration."""
     mandate_or_404(session, client_id)
     query = dict(request.query_params)
-    if query.get("context"):
-        return RedirectResponse(f"/client/{client_id}/assets?{urlencode(query)}", status_code=_SEE_OTHER)
-    return RedirectResponse(f"/client/{client_id}/themen", status_code=_SEE_OTHER)
+    page = "assets" if query.get("context") and (query.get("text") or query.get("step") == "assets") else "themen"
+    suffix = f"?{urlencode(query)}" if query else ""
+    return RedirectResponse(f"/client/{client_id}/{page}{suffix}", status_code=_SEE_OTHER)
 
 
 @router.get("/api/v1/clients/{client_id}/agenda")
@@ -145,6 +144,14 @@ def _deep_dive_worker(factory, workspace_id: int) -> None:
         themen.deep_dive(session, workspace_id)
 
 
+def _deep_dive_failed(factory, workspace_id: int) -> None:
+    with factory() as session:
+        row = session.get(OpportunityWorkspace, workspace_id)
+        if row is not None and (row.data or {}).get("deep_dive") == "pending":
+            row.data = {**row.data, "deep_dive": "failed"}
+            session.commit()
+
+
 @router.get("/api/v1/clients/{client_id}/themen/starred")
 def starred(client_id: int, response: Response, session: Session = Depends(get_db)):
     mandate_or_404(session, client_id)
@@ -162,11 +169,11 @@ def star(client_id: int, body: StarInput, request: Request, session: Session = D
         factory = sessionmaker(bind=session.get_bind(), expire_on_commit=False)
         try:
             start_or_release(_deep_dive_worker, args=(factory, row.id), name=f"themen-deep-dive-{row.id}",
-                             release=lambda: None)
+                             release=lambda: _deep_dive_failed(factory, row.id))
         except RuntimeError:
-            pass  # the Thema stands without its Deep Dive; the page says so
+            pass  # The failure callback marks it failed; the Thema remains usable.
     return dict(kind="developed", context=row.context_id, status=row.status,
-                href=f"/client/{client_id}/themen")
+                href=f"/client/{client_id}/themen?kind=developed&context={row.context_id}&step=anlass")
 
 
 @router.delete("/api/v1/clients/{client_id}/themen/{article_id}")

@@ -27,7 +27,7 @@ export function Recipients({list}){
 }
 
 const details=new Map();
-function loadDetail(path){if(!details.has(path))details.set(path,request(path).catch(e=>{details.delete(path);throw e;}));return details.get(path);}
+function loadDetail(path){if(!details.has(path))details.set(path,request(path).then(value=>{if(['pending','failed'].includes(value.deep_dive))details.delete(path);return value;}).catch(e=>{details.delete(path);throw e;}));return details.get(path);}
 
 // The Deep Dive on the card, as in the mockup: it opens while the pointer or
 // the keyboard focus is on "Deep Dive", and is read once.
@@ -35,8 +35,13 @@ export function DeepDive({clientId,clientName,row}){
  const path=`clients/${clientId}/opportunities/${row.context_kind}/${row.context_id}`;
  const [open,setOpen]=useState(false),[detail,setDetail]=useState(null),[error,setError]=useState('');
  const timer=useRef(0);
- function show(){clearTimeout(timer.current);setOpen(true);if(!detail)loadDetail(path).then(setDetail).catch(e=>setError(e.message));}
+ function show(){clearTimeout(timer.current);setOpen(true);if(!detail||['pending','failed'].includes(detail.deep_dive))loadDetail(path).then(d=>{setDetail(d);setError('');}).catch(e=>setError(e.message));}
  function hide(){clearTimeout(timer.current);timer.current=setTimeout(()=>setOpen(false),150);}
+ useEffect(()=>()=>clearTimeout(timer.current),[]);
+ useEffect(()=>{if(!open||detail?.deep_dive!=='pending')return;let alive=true,refresh;
+  async function poll(){try{const next=await loadDetail(path);if(!alive)return;setDetail(next);setError('');if(next.deep_dive!=='pending')return;}catch(e){if(!alive)return;setError(e.message);}refresh=setTimeout(poll,3000);}
+  refresh=setTimeout(poll,3000);return()=>{alive=false;clearTimeout(refresh);};
+ },[open,path,detail?.deep_dive]);
  const missing=<span className="themen-empty">bitte ergänzen</span>;
  return <div className="themen-dive" onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={hide}>
   <button type="button" className="btn btn--quiet themen-dive__trigger" aria-expanded={open} onClick={()=>open?setOpen(false):show()}>Deep Dive</button>
@@ -106,7 +111,7 @@ export function ThemenPage({clientId}){
 
 function ThemenList({clientId}){
  const [board,setBoard]=useState(null),[error,setError]=useState(''),[filter,setFilter]=useState('alle');
- const [developing,setDeveloping]=useState(false),[focus,setFocus]=useState('');
+ const [developing,setDeveloping]=useState(()=>new URLSearchParams(window.location.search).get('develop')==='1'),[focus,setFocus]=useState('');
  const path=`clients/${clientId}/opportunities`;
  const [suggestion,setSuggestion]=useState(null);
  useEffect(()=>{let active=true;let timer;

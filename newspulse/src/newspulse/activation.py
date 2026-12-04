@@ -301,12 +301,17 @@ def read(session,workspace):
                     quality={},quality_stale=True,contact_id=getattr(row,'contact_id',None),
                     evidence_sources=[],evidence_statements=[],href=workspaces.text_href(session,row,text_type)))
     from . import worklists
+    flow=(workspace.data or {}).get('workflow',{})
     for item in texts:
         row = session.get(Asset if item['type']=='asset' else Outreach,item['id'])
         task = worklists.asset_task(session,row,item['type'])
         item['stage'] = task.status if task else 'offen'
         item['task_id'] = task.id if task else None
+        approval=(flow.get('approvals',{}).get(f"asset-{item['id']}") if item['type']=='asset'
+                  else flow.get('pitch_approvals',{}).get(str(item['id'])))
+        item['approval']=({**approval,'status':approval.get('status','approved'),
+                           'stale':approval.get('digest')!=item['digest']} if approval else None)
     session.commit()
     return dict(formats=[dict(key=k,label=v) for k,v in FORMATS],texts=texts,
         topics=topic_choices(session,workspace),default_topic_id=workspace.id,
-        latest=dict(id=jobs[0].id,status=jobs[0].status,kind=jobs[0].kind,note=jobs[0].note,started_at=jobs[0].started_at) if jobs else None)
+        latest=dict(id=jobs[0].id,status=jobs[0].status,kind=jobs[0].kind,operation=jobs[0].context.get('operation','generate'),note=jobs[0].note,started_at=jobs[0].started_at) if jobs else None)

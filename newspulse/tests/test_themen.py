@@ -69,6 +69,19 @@ def test_an_empty_agenda_is_an_empty_list(web, mandate):
     assert web.get(f"/api/v1/clients/{mandate.id}/agenda").json()["items"] == []
 
 
+@pytest.mark.parametrize('query,target',[
+    ('kind=developed&context=7','themen?kind=developed&context=7'),
+    ('develop=1','themen?develop=1'),
+    ('kind=detected&context=2&step=blickwinkel','themen?kind=detected&context=2&step=blickwinkel'),
+    ('kind=developed&context=7&step=assets','assets?kind=developed&context=7&step=assets'),
+    ('kind=developed&context=7&text=asset-5','assets?kind=developed&context=7&text=asset-5'),
+])
+def test_legacy_topic_links_preserve_the_requested_workflow_step(web,mandate,query,target):
+    reply=web.get(f'/client/{mandate.id}/opportunities?{query}',follow_redirects=False)
+    assert reply.status_code==303
+    assert reply.headers['location']==f'/client/{mandate.id}/{target}'
+
+
 # --- Medien: both halves and the star -------------------------------------------
 
 import datetime as dt
@@ -125,6 +138,7 @@ def test_the_star_makes_one_thema_and_takes_it_back(web, session, mandate, monke
     again = web.post(f"/api/v1/clients/{mandate.id}/themen", json={"article_id": article.id})
     assert first.status_code == again.status_code == 201
     assert first.json()["context"] == again.json()["context"]
+    assert first.json()["href"] == f'/client/{mandate.id}/themen?kind=developed&context={first.json()["context"]}&step=anlass'
     assert len(started) == 1, "the Deep Dive is written once"
 
     row = next(r for r in web.get(f"/api/v1/clients/{mandate.id}/opportunities").json()["opportunities"]
@@ -172,6 +186,20 @@ def test_a_failed_deep_dive_leaves_the_thema_usable(session, mandate):
     themen.deep_dive(session, row.id, invoke=invoke)
     session.refresh(row)
     assert row.data["deep_dive"] == "failed" and row.data["situation"] == article.title
+
+
+def test_a_deep_dive_that_cannot_start_is_not_left_pending(web,session,mandate,monkeypatch):
+    from newspulse.web.routes import themen_view
+    def cannot_start(*args,release,**kwargs):
+        release()
+        raise RuntimeError('cannot start new thread')
+    monkeypatch.setattr(themen_view,'start_or_release',cannot_start)
+    article=_article(session,'New regulation','https://ex.de/spawn-failed',radar=mandate)
+    reply=web.post(f'/api/v1/clients/{mandate.id}/themen',json={'article_id':article.id})
+    assert reply.status_code==201
+    detail=web.get(f'/api/v1/clients/{mandate.id}/opportunities/developed/{reply.json()["context"]}').json()
+    assert detail['deep_dive']=='failed'
+    assert detail['status']=='draft'
 
 
 @pytest.mark.parametrize('fails',[False,True])

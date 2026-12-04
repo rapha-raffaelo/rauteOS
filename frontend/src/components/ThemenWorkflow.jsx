@@ -1,4 +1,4 @@
-import React,{useCallback,useEffect,useState} from 'react';
+import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {PageHeading} from './PageHeading.jsx';
 import {Workspace,ExportBox} from './AssetsPage.jsx';
 import {journalistRequest as request} from '../journalists-api.js';
@@ -82,17 +82,18 @@ function Result({detail,busy,record,clientId,kind,identity}){
  </section>;
 }
 
-function PitchDispatch({letter,approval,record,busy,closed,flow={}}){
+function PitchDispatch({letter,approval,record,busy,closed,flow={},chooseContacts}){
  const [email,setEmail]=useState(''),[sendConfirmed,setSendConfirmed]=useState(false);
  const held=flow.exclusive?.text_id&& !flow.exclusive.released_at&&flow.exclusive.text_id!==letter.id;
  const sending=flow.sending?.[letter.id];
  const [reviewer,setReviewer]=useState(''),[evidence,setEvidence]=useState(''),[note,setNote]=useState(''),[confirmed,setConfirmed]=useState(false);
- const approved=approval?.digest===letter.digest;
+ const approved=Boolean(approval&&letter.digest&&approval.digest===letter.digest);
  return <article className="topic-card"><div className="topic-section-head"><div><p className="topic-kicker">{letter.outlet}</p><h3>{letter.journalist||'Redaktion'} · {letter.subject}</h3></div><span className="themen-tag">{letter.released_at?'Versand erfasst':approved?'Pitch freigegeben':'Pitch-Freigabe offen'}</span></div>
   <details className="topic-pitch-preview"><summary>Gespeicherte Pitch-Fassung ansehen</summary><p className="topic-pre">{letter.message}</p></details>
+  {!letter.released_at&&!letter.email&&!closed&&<p className="topic-notice">Diesem Entwurf fehlt eine Empfängeradresse. Wähle einen Kontakt mit E-Mail-Adresse und erstelle unter Pitches eine persönliche Fassung. <button className="btn btn--quiet" onClick={chooseContacts}>Journalisten auswählen →</button></p>}
   {held&&<p className="topic-notice">Während der Exklusivphase zurückgehalten.</p>}
   {sending&&!letter.released_at&&<div role="alert"><p>Versandstatus unklar oder noch in Bearbeitung. Bitte das verbundene Gmail-Postfach prüfen. Erneuter Versand ist gesperrt.</p><button className="btn" disabled={busy} onClick={()=>record({action:'send_reconcile',text_id:letter.id})}>Versandstatus mit Gmail abgleichen</button></div>}
-  {!letter.released_at&&!closed&&approved&&!held&&!sending&&<form className="topic-form" onSubmit={e=>{e.preventDefault();record({action:'send',text_id:letter.id,digest:letter.digest,note:email});}}>
+  {!letter.released_at&&letter.email&&!closed&&approved&&!held&&!sending&&<form className="topic-form" onSubmit={e=>{e.preventDefault();record({action:'send',text_id:letter.id,digest:letter.digest,note:email});}}>
    <h3>Über das verbundene Gmail-Postfach senden</h3><p>An: {letter.email||'Keine E-Mail-Adresse hinterlegt'}</p>
    <label>Empfängeradresse zur Bestätigung eingeben<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
    <label className="topic-confirm"><input type="checkbox" required checked={sendConfirmed} onChange={e=>setSendConfirmed(e.target.checked)}/>Ich habe Empfänger und vollständigen Pitch geprüft und möchte diese Fassung jetzt senden.</label>
@@ -113,15 +114,18 @@ function PitchDispatch({letter,approval,record,busy,closed,flow={}}){
 }
 
 function Exclusive({detail,record,busy,closed}){
- const [selected,setSelected]=useState(''),[note,setNote]=useState('');
+ const [selected,setSelected]=useState(detail.workflow?.exclusive?.text_id?String(detail.workflow.exclusive.text_id):''),[note,setNote]=useState('');
  const ex=detail.workflow?.exclusive, letters=detail.letters||[];
  const expired=ex?.until&&new Date(ex.until)<=new Date();
+ const canChange=!closed&&!ex?.until&&!letters.some(l=>l.released_at)&&!Object.keys(detail.workflow?.sending||{}).length;
  return <section className="topic-card topic-form"><h3>Versandstrategie</h3>{ex&&!ex.released_at?<>
   <p>Erst exklusiv an {letters.find(l=>l.id===ex.text_id)?.journalist||'gewählte Redaktion'}. Weitere Empfänger bleiben gesperrt.</p>
   <p>{ex.until?`Exklusivfrist ${expired?'abgelaufen':'läuft'}: ${new Date(ex.until).toLocaleString('de-DE')}`:'Die 24-Stunden-Frist beginnt mit dem Versand.'}</p>
   {ex.until&&!closed&&<button className="btn" disabled={busy} onClick={()=>record({action:'exclusive_extend'})}>Frist um 24 Stunden verlängern</button>}
   {expired&&!closed&&<form className="topic-form" onSubmit={e=>{e.preventDefault();record({action:'exclusive_release',note});}}><label>Rückmeldung geprüft / Grund für weitere Ansprache<input required value={note} onChange={e=>setNote(e.target.value)}/></label><button className="btn" disabled={busy}>Weitere Empfänger zur einzelnen Ansprache freigeben</button></form>}
- </>:<><p>{ex?.released_at?'Exklusivphase beendet.':'Direkte Einzelansprache oder zuerst 24 Stunden exklusiv.'} Jeder Pitch wird separat bestätigt.</p>{!closed&&!letters.some(l=>l.released_at)&&<form className="topic-form" onSubmit={e=>{e.preventDefault();record({action:'exclusive',text_id:Number(selected)});}}><label>Exklusiv an<select required value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Pitch auswählen</option>{letters.map(l=><option key={l.id} value={l.id}>{l.journalist} · {l.outlet}</option>)}</select></label><button className="btn" disabled={busy||!selected}>Exklusivphase festlegen</button></form>}</>}</section>;
+ </>:<p>{ex?.released_at?'Exklusivphase beendet.':'Direkte Einzelansprache oder zuerst 24 Stunden exklusiv.'} Jeder Pitch wird separat bestätigt.</p>}
+ {canChange&&letters.length>0&&<form className="topic-form" onSubmit={e=>{e.preventDefault();record({action:'exclusive',text_id:Number(selected)});}}><label>Exklusiv an<select required value={selected} disabled={busy} onChange={e=>setSelected(e.target.value)}><option value="">Pitch auswählen</option>{letters.map(l=><option key={l.id} value={l.id}>{l.journalist||'Allgemeiner Entwurf'} · {l.outlet||l.subject}</option>)}</select></label><div className="topic-actions"><button className="btn" disabled={busy||!selected}>{ex&&!ex.released_at?'Exklusiven Empfänger ändern':'Exklusivphase festlegen'}</button>{ex&&!ex.released_at&&<button type="button" className="btn btn--quiet" disabled={busy} onClick={()=>record({action:'exclusive',text_id:null})}>Auf direkte Einzelansprache wechseln</button>}</div></form>}
+ </section>;
 }
 
 function Research({research,letter,onDraft}){
@@ -141,23 +145,35 @@ export function ThemenWorkflow({clientId,kind,identity}){
  const base=`clients/${clientId}/opportunities/${kind}/${identity}`;
  const [detail,setDetail]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[step,setStep]=useState(readStep);
  const [draft,setDraft]=useState({storyline:'',selected_storylines:[],development_notes:''});
- const changeDraft=changes=>setDraft(current=>({...current,...changes}));
- const [visited,setVisited]=useState(()=>new Set([readStep()])),[assetText,setAssetText]=useState(''),[followupInstruction,setFollowupInstruction]=useState(''),[followupContact,setFollowupContact]=useState('');
+ const dirtyFields=useRef(new Set()),assetDirty=useRef(false),pitchDirty=useRef(false),latestDetail=useRef(detail),[refreshError,setRefreshError]=useState('');
+ latestDetail.current=detail;
+ const trackAssetDirty=useCallback(value=>{assetDirty.current=value;},[]);
+ const trackPitchDirty=useCallback(value=>{pitchDirty.current=value;},[]);
+ const changeDraft=changes=>{Object.keys(changes).forEach(key=>dirtyFields.current.add(key));setDraft(current=>({...current,...changes}));};
+ const [visited,setVisited]=useState(()=>new Set([readStep()])),[assetText,setAssetText]=useState(''),[assetRequest,setAssetRequest]=useState(0),[followupInstruction,setFollowupInstruction]=useState(''),[followupContact,setFollowupContact]=useState('');
  const reload=useCallback(()=>request(base).then(setDetail).catch(e=>setError(e.message)),[base]);
- useEffect(()=>{let alive=true;request(base).then(d=>{if(alive){setDetail(d);setDraft(explorationOf(d));}}).catch(e=>{if(alive)setError(e.message);});return()=>{alive=false;};},[base]);
+ useEffect(()=>{let alive=true;dirtyFields.current.clear();request(base).then(d=>{if(alive){setDetail(d);setDraft(explorationOf(d));}}).catch(e=>{if(alive)setError(e.message);});return()=>{alive=false;};},[base]);
+ useEffect(()=>{if(detail?.deep_dive!=='pending')return;let alive=true,timer;
+  async function poll(){try{const next=await request(base);if(!alive)return;setRefreshError('');
+   if(next.revision>=latestDetail.current.revision){setDetail(next);setDraft(current=>{const fresh=explorationOf(next);return Object.fromEntries(Object.entries(fresh).map(([key,value])=>[key,dirtyFields.current.has(key)?current[key]:value]));});}
+   if(next.deep_dive!=='pending')return;
+  }catch(e){if(!alive)return;setRefreshError('Der Deep Dive konnte noch nicht aktualisiert werden. Wir versuchen es erneut.');}timer=setTimeout(poll,3000);}
+  timer=setTimeout(poll,3000);return()=>{alive=false;clearTimeout(timer);};
+ },[base,detail?.deep_dive]);
  useEffect(()=>{const back=()=>{const s=readStep();setStep(s);setVisited(v=>new Set([...v,s]));};window.addEventListener('popstate',back);return()=>window.removeEventListener('popstate',back);},[]);
  function go(value){setStep(value);setVisited(v=>new Set([...v,value]));setNotice('');const url=new URL(window.location.href);url.searchParams.set('step',value);history.pushState(null,'',url);}
  async function save(body,activate=false,next){setBusy(true);setError('');setNotice('');try{const d=await request(base+(activate?'/activate':''),{method:activate?'POST':'PUT',body:JSON.stringify(body)});setDetail(d);if(next)go(next);else setNotice('Auswahl gespeichert.');}catch(e){setError(e.message);}finally{setBusy(false);}}
- async function record(body){setBusy(true);setError('');setNotice('');try{setDetail(await request(`${base}/workflow`,{method:'PUT',body:JSON.stringify({revision:detail.revision,...body})}));setNotice('Gespeichert.');}catch(e){setError(e.message);}finally{setBusy(false);}}
+ async function record(body){if(body.action==='complete'&&(assetDirty.current||pitchDirty.current)&&!window.confirm('Es gibt ungespeicherte Textänderungen. Thema trotzdem abschließen und diese Änderungen verwerfen?'))return;setBusy(true);setError('');setNotice('');try{setDetail(await request(`${base}/workflow`,{method:'PUT',body:JSON.stringify({revision:detail.revision,...body})}));setNotice('Gespeichert.');}catch(e){setError(e.message);}finally{setBusy(false);}}
  const closed=Boolean(detail?.workflow?.completed_at)||detail?.status==='closed',active=detail?.status==='active';
  const flow=detail?.workflow||{},assets=detail?.assets||[],letters=detail?.letters||[],sent=letters.filter(l=>l.released_at);
  const completed=[Boolean(detail?.storyline),Boolean(active),assets.length>0,Object.values(flow.approvals||{}).some(a=>a.status==='approved'&&!a.stale),Boolean(detail?.contact_ids?.length),sent.length>0,Boolean(flow.completed_at),Boolean(flow.completed_at)];
- const changeText=a=>{setAssetText(`asset-${a.id}`);go('assets');};
+ const changeText=a=>{if(assetDirty.current&&!window.confirm('Du hast ungespeicherte Änderungen. Trotzdem einen anderen Text öffnen?'))return;setAssetText(`asset-${a.id}`);setAssetRequest(value=>value+1);go('assets');};
  return <section className="themen-workflow">
   <a className="topic-back" href={`/client/${clientId}/themen`}>← Zurück zu den Themen</a>
   <PageHeading eyebrow="Themenworkflow" title={detail?.title||'Thema'}><span className="themen-tag">{detail?.workflow_summary?.label||'In Entwicklung'}</span></PageHeading>
   {error&&<div className="topic-error" role="alert">{error} <button className="btn btn--quiet" onClick={()=>window.location.reload()}>Neu laden</button></div>}
   {notice&&<p role="status" className="topic-notice">{notice}</p>}
+  {refreshError&&<p role="status" className="topic-notice">{refreshError}</p>}
   {!detail&&!error&&<p role="status">Thema wird geladen…</p>}
   {detail&&<>
    <nav className="topic-steps" aria-label="Themenworkflow">{TOPIC_STEPS.map(([key,label],i)=><button key={key} disabled={busy||(!active&&!closed&&i>1)} title={!active&&!closed&&i>1?'Aktiviere zuerst das Thema unter Blickwinkel.':undefined} aria-current={step===key?'step':undefined} onClick={()=>go(key)}><span className={completed[i]?'is-done':''}>{completed[i]?'✓':i+1}</span>{label}</button>)}</nav>
@@ -172,19 +188,19 @@ export function ThemenWorkflow({clientId,kind,identity}){
     <section className="topic-form"><h2>Das Thema weiterentwickeln</h2><TopicInput value={draft.development_notes} onChange={development_notes=>changeDraft({development_notes})} disabled={closed||busy}/><p className="themen-hint">Deine Ergänzungen bleiben am Thema und werden bei der Erstellung von Assets berücksichtigt.</p><button className="btn btn--quiet" disabled={busy||closed} onClick={()=>save(choices(detail,draft))}>Entwicklung speichern</button></section>
    </article><aside className="topic-card topic-next"><p className="topic-kicker">NÄCHSTER SCHRITT</p><h2>Aus dem Anlass eine Geschichte machen</h2><p>Ergänze deinen Input und entwickle unter Blickwinkel die Richtung. Danach entscheidest du, ob du das Thema aktivieren möchtest.</p>{detail.window_ends_at&&<p className="themen-tag">Zeitfenster bis {date(detail.window_ends_at)}</p>}<button className="btn btn--go" disabled={busy||closed} onClick={()=>save(choices(detail,draft),false,'blickwinkel')}>{busy?'Wird gespeichert…':'Weiter zu Blickwinkel →'}</button></aside></div>}
    {step==='blickwinkel'&&<Angles detail={detail} draft={draft} changeDraft={changeDraft} busy={busy} closed={closed} active={active} save={save}/>}
-   {step==='assets'&&!active&&<Empty title="Zuerst das Thema erkunden und aktivieren"><p>Entwickle den Blickwinkel und aktiviere das Thema, um Assets zu erstellen.</p><button className="btn btn--go" onClick={()=>go('blickwinkel')}>Blickwinkel entwickeln →</button></Empty>}
+   {step==='assets'&&!active&&!closed&&<Empty title="Zuerst das Thema erkunden und aktivieren"><p>Entwickle den Blickwinkel und aktiviere das Thema, um Assets zu erstellen.</p><button className="btn btn--go" onClick={()=>go('blickwinkel')}>Blickwinkel entwickeln →</button></Empty>}
    {visited.has('assets')&&active&&!closed&&<div hidden={step!=='assets'}><div className="topic-section-head"><div><p className="topic-kicker">AUS DEM THEMA WIRD KOMMUNIKATION</p><h2>Assets entwickeln</h2></div><button className="btn" onClick={()=>go('freigabe')}>Zur Freigabe →</button></div>
-    <Workspace key={`${base}-${assetText}`} clientId={clientId} kind={kind} identity={identity} embedded visible={step==='assets'} contextRevision={detail.revision} initialText={assetText} allowedKinds={['kundenmail','statement','pressemitteilung','gastbeitrag','linkedin','custom']} onCompleted={reload}/></div>}
+    <Workspace key={`${base}-${assetRequest}`} clientId={clientId} kind={kind} identity={identity} embedded visible={step==='assets'} contextRevision={detail.revision} initialText={assetText} allowedKinds={['kundenmail','statement','pressemitteilung','gastbeitrag','linkedin','custom']} onDirtyChange={trackAssetDirty} onCompleted={reload}/></div>}
    {step==='assets'&&closed&&<section className="topic-card"><h2>Assets zu diesem Thema</h2>{assets.map(a=><p key={a.id}><a href={`/client/${clientId}/assets?kind=${kind}&context=${identity}&text=asset-${a.id}`}>{a.title||a.kind}</a></p>)}</section>}
    {visited.has('freigabe')&&<div hidden={step!=='freigabe'} className="topic-section"><div className="topic-section-head"><div><p className="topic-kicker">ABSTIMMUNG MIT DEM KUNDEN</p><h2>Freigaben je Fassung</h2><p>Erfasse die tatsächliche Abstimmung. Eine Textänderung macht die bisherige Freigabe ungültig.</p></div><button className="btn" onClick={()=>go('journalisten')}>Journalisten auswählen →</button></div>
     {assets.length?assets.map(a=><Approval key={`${a.id}-${a.digest}-${flow.approvals?.[`asset-${a.id}`]?.updated_at||''}`} asset={a} saved={flow.approvals?.[`asset-${a.id}`]} busy={busy} closed={closed} record={record} edit={changeText}/>):<Empty title="Noch keine Assets zur Freigabe"><button className="btn" onClick={()=>go('assets')}>Assets entwickeln →</button></Empty>}
    </div>}
    {visited.has('journalisten')&&<div hidden={step!=='journalisten'}><Contacts detail={detail} busy={busy} closed={closed} save={save}/></div>}
    {visited.has('pitches')&&<div hidden={step!=='pitches'} className="topic-section"><div className="topic-section-head"><div><p className="topic-kicker">PERSÖNLICH ANSPRECHEN</p><h2>Vom Master-Pitch zum individuellen Entwurf</h2><p>Die Entwürfe berücksichtigen den gewählten Kontakt, seine Artikel und das Kundenprofil.</p></div><button className="btn" onClick={()=>go('followup')}>Zum Follow-up →</button></div>
-    {!active?<Empty title="Thema noch nicht aktiviert"><button className="btn" onClick={()=>go('blickwinkel')}>Blickwinkel festlegen →</button></Empty>:<><Exclusive detail={detail} record={record} busy={busy} closed={closed}/><PitchPlan detail={detail} record={record} busy={busy} closed={closed}/>
-    {letters.map(l=><PitchDispatch key={`${l.id}-${l.digest}`} letter={l} approval={flow.pitch_approvals?.[l.id]} flow={flow} record={record} busy={busy} closed={closed}/>)}
+    {!active&&!closed?<Empty title="Thema noch nicht aktiviert"><button className="btn" onClick={()=>go('blickwinkel')}>Blickwinkel festlegen →</button></Empty>:<><Exclusive detail={detail} record={record} busy={busy} closed={closed}/><PitchPlan detail={detail} record={record} busy={busy} closed={closed}/>
+    {letters.map(l=><PitchDispatch key={`${l.id}-${l.digest}`} letter={l} approval={flow.pitch_approvals?.[l.id]} flow={flow} record={record} busy={busy} closed={closed} chooseContacts={()=>go('journalisten')}/>)}
     {!closed&&!detail.contact_ids?.length&&<p className="topic-notice">Noch keine Journalisten ausgewählt. Einen Pitch kannst du trotzdem schreiben lassen; für Interviewangebot und Briefing braucht es eine Person. <button className="btn btn--quiet" onClick={()=>go('journalisten')}>Journalisten auswählen →</button></p>}
-    {!closed&&<Workspace key={`${base}-pitch`} clientId={clientId} kind={kind} identity={identity} embedded visible={step==='pitches'} contextRevision={detail.revision} allowedKinds={['pitch','interviewangebot','interview_briefing']} initialInstruction={followupInstruction||flow.master_pitch||''} initialContact={followupContact} onCompleted={reload}/>}
+    {!closed&&<Workspace key={`${base}-pitch`} clientId={clientId} kind={kind} identity={identity} embedded visible={step==='pitches'} contextRevision={detail.revision} allowedKinds={['pitch','interviewangebot','interview_briefing']} initialInstruction={followupInstruction||flow.master_pitch||''} initialContact={followupContact} onDirtyChange={trackPitchDirty} onCompleted={reload}/>}
     <p className="topic-notice">Freigegebene Pitches kannst du nach Prüfung direkt über Gmail senden oder einen bereits extern erfolgten Versand dokumentieren. Recherche läuft automatisch; Versand erfolgt nur nach deiner Bestätigung.</p></>}
    </div>}
    {visited.has('followup')&&<div hidden={step!=='followup'} className="topic-section"><div className="topic-section-head"><div><p className="topic-kicker">DRANBLEIBEN MIT NEUEM ANLASS</p><h2>Bei wem liegt der Pitch?</h2><p>Versand und Antworten stammen aus den gespeicherten Anschreiben. Nächste Schritte werden bewusst erfasst.</p></div><button className="btn" onClick={()=>go('ergebnis')}>Ergebnis festhalten →</button></div>

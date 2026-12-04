@@ -3,7 +3,7 @@ import {ClientTitle} from './ClientLogo.jsx';
 import './communication.css';
 
 const statusNames={draft:'Entwurf',active:'Aktiviert',closed:'Abgeschlossen'};
-const eventNames={idea_developed:'Idee entwickelt',activated:'Opportunity aktiviert',choices_saved:'Auswahl gespeichert',text_created:'Text erstellt',text_checked:'Aussagen geprüft',text_edited:'Text bearbeitet'};
+const eventNames={idea_developed:'Thema entwickelt',activated:'Thema aktiviert',choices_saved:'Auswahl gespeichert',text_created:'Text erstellt',text_checked:'Aussagen geprüft',text_edited:'Text bearbeitet'};
 const formatNames={kundenmail:'Kundenmail',pitch:'Pitch',statement:'Statement',pressemitteilung:'Pressemitteilung',linkedin:'LinkedIn',qa:'Q&A'};
 // An opportunity can be months old, so its date names the year when it is not this one.
 const longDate=value=>{const d=new Date(value);return d.toLocaleDateString('de-DE',{day:'numeric',month:'long',...(d.getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})});};
@@ -22,6 +22,7 @@ export function ClientOverview({data,clientId}){
  const company=data.company||{};
  const steps=data.next_steps||[];
  const running=opportunities.filter(o=>o.status!=='closed');
+ const topicHref=o=>`${base}/${o.status==='active'?'assets':'themen'}?${new URLSearchParams({kind:o.context_kind,context:o.context_id,...(o.status==='active'?{}:{step:'anlass'})})}`;
  const quarter=summary?.actions_quarter;
  const promised=summary?.promised_quarter;
  const bar=(label,value,of)=><div className="co-deliv" key={label}><span>{label}</span><span className="co-bar"><span style={{width:`${of?Math.min(100,Math.round(100*value/of)):0}%`}}/></span><strong>{value}{of!=null?`/${of}`:''}</strong></div>;
@@ -29,7 +30,7 @@ export function ClientOverview({data,clientId}){
  const stepNames={aufgabe:'Aufgabe',kundenfreigabe:'Kundenfreigabe',freigabe:'Freigabe',impuls:'Thema',profil:'Profil'};
  return <section className="client-overview">
   <header className="co-header"><div><p className="co-eyebrow">CLIENT WORKSPACE</p><h1><ClientTitle client={data.client}/></h1><p className="co-subtitle">{company.legal_name&&<>Unternehmen dahinter: {company.legal_name}{company.tags?.length?' · ':''}</>}{company.tags?.length?company.tags.join(' · '):company.legal_name?'':'Chancen, Wissen und Ergebnisse für dieses Mandat.'}</p></div>
-   <div className="co-actions"><a className="btn btn--ghost" href={`/ask?client_id=${clientId}`}>Zu {data.client.name} fragen</a><a className="btn btn--go" href={`${base}/opportunities?develop=1`}>+ Opportunity entwickeln</a></div></header>
+   <div className="co-actions"><a className="btn btn--ghost" href={`/ask?client_id=${clientId}`}>Zu {data.client.name} fragen</a><a className="btn btn--go" href={`${base}/themen?develop=1`}>+ Eigenes Thema</a></div></header>
   <div className="co-layout"><div className="co-main">
    <News news={data.today_news} base={base}/>
    <section className="co-panel co-company"><header className="co-panel-head"><h2>Das Unternehmen</h2><span className="badge">Client Intelligence</span></header>
@@ -39,17 +40,17 @@ export function ClientOverview({data,clientId}){
      {company.goal?<p className="co-goal">{company.goal}</p>:<p className="co-quiet">Hat der Kunde noch nicht beantwortet (Kundenfrage 2). <a href={`${base}/twin`}>Zum Fragebogen →</a></p>}
      {!!company.tags?.length&&<div className="co-tags">{company.tags.map(t=><span className="badge" key={t}>{t}</span>)}</div>}
     </div></section>
-   <section className="co-panel"><header className="co-panel-head"><h2>Laufende Stories <span className="co-count">{running.length}</span></h2><a href={`${base}/opportunities`}>Alle Stories →</a></header>
-    <div className="co-opportunities">{running.length?running.slice(0,6).map(o=><a className="co-opportunity" key={`${o.context_kind}-${o.context_id}`} href={`${base}/opportunities?kind=${o.context_kind}&context=${o.context_id}`}><div className="co-card-meta"><span>{o.context_kind==='detected'?'Erkannte Chance':'Entwickelte Chance'}{o.created_at&&<> · <time dateTime={o.created_at}>{longDate(o.created_at)}</time></>}</span><span className={`co-status co-status--${o.status}`}>{statusNames[o.status]||o.status}</span></div><h3>{o.title}</h3></a>):<div className="co-empty"><span className="co-empty-icon" aria-hidden="true">↗</span><h3>Raum für die nächste gute Idee</h3><p>Entwickle eine Kommunikationschance aus dem Profil und aktueller Recherche.</p></div>}</div>
+   <section className="co-panel"><header className="co-panel-head"><h2>Laufende Themen <span className="co-count">{running.length}</span></h2><a href={`${base}/themen`}>Alle Themen →</a></header>
+    <div className="co-opportunities">{running.length?running.slice(0,6).map(o=><a className="co-opportunity" key={`${o.context_kind}-${o.context_id}`} href={topicHref(o)}><div className="co-card-meta"><span>{o.context_kind==='detected'?'Anlass aus dem Radar':'Themenvorschlag'}{o.created_at&&<> · <time dateTime={o.created_at}>{longDate(o.created_at)}</time></>}</span><span className={`co-status co-status--${o.status}`}>{statusNames[o.status]||o.status}</span></div><h3>{o.title}</h3><span>{o.status==='active'?'Zu den Assets →':'Thema erkunden →'}</span></a>):<div className="co-empty"><span className="co-empty-icon" aria-hidden="true">↗</span><h3>Raum für die nächste gute Idee</h3><p>Entwickle ein Thema aus dem Profil und aktueller Recherche.</p><a href={`${base}/themen`}>Themen erkunden →</a></div>}</div>
    </section>
    <section className="co-panel"><header className="co-panel-head"><h2>Aktuelle Texte</h2></header>
-    {texts.length?<div className="co-texts">{texts.map(t=><a className="co-text" key={`${t.type}-${t.id}`} href={t.href}><span className="co-document" aria-hidden="true">≡</span><div><small>{t.format_name||formatNames[t.format]||t.format} · {date(t.generated_at)}</small><h3>{t.title||'Ohne Titel'}</h3></div><span className="co-status">{t.released_at?'Freigegeben':'Entwurf'}</span><span aria-hidden="true">↗</span></a>)}</div>:<div className="co-empty co-empty--text"><span className="co-empty-icon" aria-hidden="true">≡</span><div><h3>Noch keine Texte erstellt</h3><p>Öffne eine Opportunity und beginne mit einem Vorschlag für den Kunden. Deine Entwürfe erscheinen anschließend hier.</p></div></div>}
+    {texts.length?<div className="co-texts">{texts.map(t=><a className="co-text" key={`${t.type}-${t.id}`} href={t.href}><span className="co-document" aria-hidden="true">≡</span><div><small>{t.format_name||formatNames[t.format]||t.format} · {date(t.generated_at)}</small><h3>{t.title||'Ohne Titel'}</h3></div><span className="co-status">{t.released_at?'Freigegeben':'Entwurf'}</span><span aria-hidden="true">↗</span></a>)}</div>:<div className="co-empty co-empty--text"><span className="co-empty-icon" aria-hidden="true">≡</span><div><h3>Noch keine Texte erstellt</h3><p>Erkunde ein Thema und entwickle einen Blickwinkel. Nach der Aktivierung kannst du dazu Assets erstellen. Deine Entwürfe erscheinen anschließend hier.</p><a href={`${base}/themen`}>Zu den Themen →</a></div></div>}
    </section>
   </div><aside className="co-aside">
    <section className="co-panel co-delivery"><header className="co-panel-head"><h2>Leistungen · Quartal</h2><a href={`${base}/actions`}>Nachweis →</a></header>
     <div className="co-delivery-body">{quarter?<>{bar('Actions gesamt',quarter.total,promised)}{bar('Aus RauteOS',quarter.released,promised)}{bar('Nachgetragen',quarter.logged,promised)}</>:<p className="co-quiet">Noch keine Leistungen erfasst.</p>}
      {promised==null&&<p className="co-quiet">Noch keine Zusage hinterlegt.</p>}</div></section>
-   <section className="co-panel"><header className="co-panel-head"><h2>Monitoring im Überblick</h2><a href={`${base}/kpis`}>Alle KPIs →</a></header>
+   <section className="co-panel"><header className="co-panel-head"><h2>Monitoring im Überblick</h2><a href={`${base}/ki`}>KI-Sichtbarkeit ansehen →</a></header>
     <div className="co-impact">{impact.map(([label,value])=><div className="co-tile" key={label}><small>{label}</small><strong>{value}</strong></div>)}</div></section>
    <section className="co-panel co-steps"><header className="co-panel-head"><h2>Nächste Schritte</h2></header>
     {steps.length?<div className="co-step-list">{steps.map((d,i)=><a className="co-step" href={d.href} key={`${d.href}-${i}`}><span className="co-step-box" aria-hidden="true"/><div><h3>{d.title}</h3><small>{d.detail||stepNames[d.kind]}</small></div><span className="badge">{stepNames[d.kind]||d.kind}</span></a>)}</div>:<p className="co-quiet">Gerade wartet nichts auf eine Entscheidung.</p>}</section>

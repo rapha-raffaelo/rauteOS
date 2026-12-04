@@ -158,9 +158,12 @@ def record(session, workspace, body, actor):
                 raise ValueError('Ein Versand wurde bereits gestartet. Exklusivität kann nicht mehr geändert werden.')
             if any(r.released_at for r in letters):
                 raise ValueError('Exklusivität muss vor dem ersten Versand festgelegt werden.')
-            if body.text_id not in {r.id for r in letters}:
+            if body.text_id is not None and body.text_id not in {r.id for r in letters}:
                 raise ValueError('Bitte einen Pitch dieses Themas auswählen.')
-            flow['exclusive'] = dict(text_id=body.text_id, until=None)
+            if body.text_id is None:
+                flow.pop('exclusive', None)
+            else:
+                flow['exclusive'] = dict(text_id=body.text_id, until=None)
         else:
             exclusive = flow.get('exclusive', {})
             if not exclusive.get('text_id') or not exclusive.get('until'):
@@ -205,3 +208,6 @@ def record(session, workspace, body, actor):
     session.add(OpportunityEvent(workspace_id=workspace.id, kind=f'topic_{body.action}', actor=actor,
         detail=dict(text_id=body.text_id, digest=body.digest, status=body.status, note=body.note, reviewer=body.reviewer,
                     due_date=body.due_date.isoformat() if body.due_date else None)))
+    if body.action in {'followup', 'outcome', 'complete', 'reopen', 'deactivate'}:
+        from . import worklists
+        worklists.sync_topic_reminders(session)

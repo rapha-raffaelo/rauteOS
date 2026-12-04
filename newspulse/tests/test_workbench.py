@@ -42,7 +42,7 @@ def test_primary_reads_are_scoped_and_drafts_are_not_delivery(web,db):
     assert assets_response.status_code==200,assets_response.text
     assert assets_response.headers['cache-control']=='no-store'
     assert assets_response.json()['texts'][0]['title']=='Draft'
-    assert assets_response.json()['texts'][0]['href']=='/client/1/advice?eintrag=anlass-1#asset-text-1'
+    assert assets_response.json()['texts'][0]['href']=='/client/1/themen?kind=developed&context=1&step=anlass'
     assert db.scalar(select(func.count()).select_from(ClientAction))==0
 
 

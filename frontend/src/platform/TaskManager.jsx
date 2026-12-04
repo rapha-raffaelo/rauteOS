@@ -139,12 +139,13 @@ function AreaFields({ clients, clientId, customer = false }) {
 
 function Details({ task, d, list, onSubtasksChange }) {
   const back = href(list, task.id);
+  const topicReminder = ["followup", "wiedervorlage"].includes(task.source_kind);
   return (
     <aside className="tm-detail" aria-label={t("Aufgabe bearbeiten")}>
       <div className="tm-detail__head">
         <Check task={task} back={back} />
         <form method="post" action={`/aufgaben/${task.id}/delete`} style={{marginLeft: "auto"}}
-          onSubmit={e => { if (!window.confirm(task.source_key ? "Aufgabe löschen? Der verknüpfte Vorgang bleibt erhalten." : "Diese Aufgabe endgültig löschen?")) e.preventDefault(); }}>
+          onSubmit={e => { if (!window.confirm(`Aufgabe in den Papierkorb verschieben? Sie kann dort bis zu 12 Wochen wiederhergestellt werden.${task.source_key ? " Der verknüpfte Vorgang bleibt erhalten." : ""}`)) e.preventDefault(); }}>
           <input type="hidden" name="redirect_to" value={href(list)} />
           <button type="submit" className="btn btn--quiet tm-danger" aria-label="Aufgabe löschen" title="Aufgabe löschen">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" /></svg>
@@ -175,7 +176,8 @@ function Details({ task, d, list, onSubtasksChange }) {
         {task.source_key ? <p className="tm-source-client">{task.client?.name}</p> : <AreaFields clients={d.clients} clientId={task.client?.id} />}
         <small>{t("Einem Kunden zugeordnet, erscheint die Aufgabe auch auf seinem Dashboard.")}</small>
         <label className="tm-field"><span>{t("Fällig am")}</span>
-          <input type="date" name="due_on" defaultValue={task.due_on || ""} /></label>
+          <input type="date" name="due_on" defaultValue={task.due_on || ""} readOnly={topicReminder} />
+          {topicReminder && <small>Dieser Termin wird im verknüpften Thema gepflegt.</small>}</label>
         <label className="tm-field"><span>{t("Priorität")}</span>
           <select aria-label="Priorität" name="priority" defaultValue={task.priority}>
             {d.priorities.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}
@@ -186,7 +188,7 @@ function Details({ task, d, list, onSubtasksChange }) {
         {task.context_href && <div className="tm-task-source">
           {task.source_kind && <span className="tm-chip">{DECISION[task.source_kind] || task.source_kind}</span>}
           <a className="tm-link" href={task.context_href}>Zum Ursprung →</a>
-          {task.source_key && <small>{task.source_open === false ? "Im Ursprung abgeschlossen" : "Freigaben werden im verknüpften Vorgang erteilt"}</small>}
+          {task.source_key && <small>{task.source_open === false ? "Im Ursprung abgeschlossen" : topicReminder ? "Termin und nächsten Schritt im verknüpften Thema bearbeiten" : "Freigaben werden im verknüpften Vorgang erteilt"}</small>}
         </div>}
         <button type="submit" className="btn btn--go">{t("Speichern")}</button>
       </form>
@@ -197,7 +199,7 @@ function Details({ task, d, list, onSubtasksChange }) {
 
 // What the Desk counts as "Entscheidungen offen". They are settled where they
 // live (the letter, the impulse, the profile), so each row opens that place.
-const DECISION = { asset: "Asset", kundenfreigabe: "Kundenfreigabe", freigabe: "Freigabe", impuls: "Thema", profil: "Profil" };
+const DECISION = { asset: "Asset", kundenfreigabe: "Kundenfreigabe", freigabe: "Freigabe", impuls: "Thema", profil: "Profil", followup: "Follow-up", wiedervorlage: "Wiedervorlage" };
 
 const STATES = [["offen", "Offen"], ["in_arbeit", "In Arbeit"], ["review", "Review"], ["erledigt", "Done"]];
 

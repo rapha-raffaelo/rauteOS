@@ -29,6 +29,28 @@ def test_exclusive_enforces_first_recipient_and_expiry(web,db):
     assert write(web,r.json()['revision'],action='exclusive_release',note='No reply').status_code==422
 
 
+def test_exclusive_can_be_changed_or_cancelled_only_before_any_send(web,db):
+    d,a,b=letters(web,db)
+    first=write(web,d['revision'],action='exclusive',text_id=a.id).json()
+    changed=write(web,first['revision'],action='exclusive',text_id=b.id)
+    assert changed.status_code==200,changed.text
+    assert changed.json()['workflow']['exclusive']['text_id']==b.id
+    cancelled=write(web,changed.json()['revision'],action='exclusive',text_id=None)
+    assert cancelled.status_code==200,cancelled.text
+    assert 'exclusive' not in cancelled.json()['workflow']
+    automation.gate(db,a)
+    automation.gate(db,b)
+    chosen=write(web,cancelled.json()['revision'],action='exclusive',text_id=a.id).json()
+    workspace=db.get(OpportunityWorkspace,chosen['id'])
+    workspace.data={**workspace.data,'workflow':{**workspace.data['workflow'],'sending':{str(a.id):{'status':'uncertain'}}}}
+    db.commit()
+    assert write(web,workspace.revision,action='exclusive',text_id=None).status_code==422
+    workspace.data={**workspace.data,'workflow':{**workspace.data['workflow'],'sending':{}}}
+    a.released_at=dt.datetime.now(dt.UTC)
+    db.commit()
+    assert write(web,workspace.revision,action='exclusive',text_id=None).status_code==422
+
+
 def test_real_send_is_confirmed_once_and_stamped(web,db,monkeypatch):
     d,a,b=letters(web,db)
     d=write(web,d['revision'],action='pitch_approval',text_id=a.id,digest=topic_workflow.digest(a),reviewer='Client',note='Email').json()

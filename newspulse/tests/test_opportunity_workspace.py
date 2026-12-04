@@ -160,6 +160,32 @@ def test_detected_activation_reuses_angle_and_retains_active_theme_after_news_wi
     assert web.post(path,json=body).status_code==409
 
 
+def test_deactivated_detected_topic_can_resume_after_news_window_but_completed_topic_stays_closed(web,db):
+    now=dt.datetime.now(dt.UTC)
+    article=Article(title='A regulation',url='https://example.org/resume',source='Paper',published_at=now,title_hash='resume')
+    db.add(article);db.flush()
+    opp=NewsjackOpportunity(client_id=1,article_id=article.id,standing=Standing.BELEGT,reason='Relevant',window_ends_at=now+dt.timedelta(days=1))
+    db.add(opp);db.commit()
+    path=base()+f'/detected/{opp.id}'
+    active=web.post(path+'/activate',json=choice()).json()
+    opp.window_ends_at=now-dt.timedelta(days=1);db.commit()
+    reply=web.put(path+'/workflow',json={'revision':active['revision'],'action':'deactivate'})
+    assert reply.status_code==200,reply.text
+    paused=reply.json()
+    assert paused['status']=='draft' and paused['workflow_summary']['label']=='Deaktiviert'
+    assert web.get(path).json()['status']=='draft'
+    assert next(row for row in web.get(base()).json()['opportunities'] if row['context_kind']=='detected')['status']=='draft'
+    body=choice();body['revision']=paused['revision']
+    reply=web.post(path+'/activate',json=body)
+    assert reply.status_code==200,reply.text
+    active=reply.json()
+    reply=web.put(path+'/workflow',json={'revision':active['revision'],'action':'complete','note':'Story finished'})
+    assert reply.status_code==200,reply.text
+    assert reply.json()['status']=='closed'
+    assert web.get(path).json()['status']=='closed'
+    assert next(row for row in web.get(base()).json()['opportunities'] if row['context_kind']=='detected')['status']=='closed'
+
+
 def test_develops_without_any_news_and_preserves_twin_provenance(web,db,monkeypatch):
     identity=launch(web);prompts=[]
     from newspulse import default_content

@@ -189,3 +189,72 @@ it('lets a pitch be written before any journalist is selected',async()=>{
  await waitFor(()=>expect(calls.some(c=>c.method==='POST'&&c.url.endsWith('/activation'))).toBe(true));
  expect(JSON.parse(calls.find(c=>c.method==='POST'&&c.url.endsWith('/activation')).body)).toMatchObject({kind:'pitch',contact_id:null});
 });
+
+it('lets an exclusive choice be changed or cancelled before the first send',async()=>{
+ const calls=mount('pitches',{letters:[{id:9,journalist:'Anna',subject:'Erster Pitch'},{id:10,journalist:'Tom',subject:'Zweiter Pitch'}],workflow:{exclusive:{text_id:9,until:null}}});
+ const select=await screen.findByLabelText('Exklusiv an');
+ expect(select.value).toBe('9');
+ fireEvent.change(select,{target:{value:'10'}});
+ fireEvent.click(screen.getByRole('button',{name:'Exklusiven Empfänger ändern'}));
+ await screen.findByText('Gespeichert.');
+ expect(JSON.parse(calls.find(c=>c.url.endsWith('/workflow')).body)).toMatchObject({action:'exclusive',text_id:10});
+ fireEvent.click(screen.getByRole('button',{name:'Auf direkte Einzelansprache wechseln'}));
+ await waitFor(()=>expect(calls.filter(c=>c.url.endsWith('/workflow'))).toHaveLength(2));
+ expect(JSON.parse(calls.filter(c=>c.url.endsWith('/workflow'))[1].body)).toMatchObject({action:'exclusive',text_id:null});
+});
+
+it('locks the exclusive choice once a send has started',async()=>{
+ mount('pitches',{letters:[{id:9,journalist:'Anna',subject:'Pitch'}],workflow:{exclusive:{text_id:9,until:null},sending:{9:{status:'uncertain'}}}});
+ await screen.findByText('Die 24-Stunden-Frist beginnt mit dem Versand.');
+ expect(screen.queryByLabelText('Exklusiv an')).toBeNull();
+ expect(screen.queryByRole('button',{name:'Auf direkte Einzelansprache wechseln'})).toBeNull();
+});
+
+it('gives a generic pitch a route to contact selection instead of an unusable Gmail form',async()=>{
+ mount('pitches',{letters:[{id:9,subject:'Allgemeiner Pitch',digest:'abc'}],workflow:{pitch_approvals:{9:{digest:'abc'}}}});
+ const notice=await screen.findByText(/Diesem Entwurf fehlt eine Empfängeradresse/);
+ expect(screen.queryByRole('button',{name:'Jetzt verbindlich senden'})).toBeNull();
+ fireEvent.click(within(notice).getByRole('button',{name:'Journalisten auswählen →'}));
+ expect(screen.getByRole('heading',{name:'Wen sprechen wir an?'})).toBeTruthy();
+});
+
+it('keeps completed assets and pitch history accessible without asking for activation',async()=>{
+ mount('assets',{status:'closed',assets:[{id:4,title:'Freigegebenes Statement'}],letters:[{id:9,journalist:'Anna',subject:'Versendeter Pitch',message:'Gespeicherte Fassung',released_at:'2026-11-18',digest:'abc'}],workflow:{completed_at:'2026-11-19',result:'Abgeschlossen'}});
+ expect(await screen.findByRole('link',{name:'Freigegebenes Statement'})).toBeTruthy();
+ expect(screen.queryByRole('heading',{name:'Zuerst das Thema erkunden und aktivieren'})).toBeNull();
+ fireEvent.click(within(screen.getByRole('navigation')).getByRole('button',{name:/Pitches/}));
+ expect(screen.getByRole('heading',{name:'Anna · Versendeter Pitch'})).toBeTruthy();
+ expect(screen.queryByRole('heading',{name:'Thema noch nicht aktiviert'})).toBeNull();
+ expect(screen.queryByRole('button',{name:'Jetzt verbindlich senden'})).toBeNull();
+});
+
+it('protects unsaved asset edits when completing a topic from another step',async()=>{
+ vi.stubGlobal('confirm',vi.fn(()=>false));
+ const calls=mount('assets',{assets:[{id:4,title:'Statement',kind:'statement',digest:'d'}],activation:{texts:[{id:4,type:'asset',title:'Statement',body:'Gespeichert',kind:'statement',digest:'d'}],formats:[],latest:null}});
+ fireEvent.click(within(await screen.findByRole('region',{name:'Assets zu diesem Thema'})).getByRole('button',{pressed:false}));
+ fireEvent.change(screen.getByLabelText('Text'),{target:{value:'Nicht verlieren'}});
+ fireEvent.click(within(screen.getByRole('navigation')).getByRole('button',{name:/Ergebnis/}));
+ fireEvent.click(screen.getByRole('button',{name:'Auswertung speichern & Thema abschließen'}));
+ expect(window.confirm).toHaveBeenCalled();
+ expect(calls.some(c=>c.url.endsWith('/workflow'))).toBe(false);
+ fireEvent.click(within(screen.getByRole('navigation')).getByRole('button',{name:/Assets/}));
+ expect(screen.getByLabelText('Text').value).toBe('Nicht verlieren');
+});
+
+it('opens the exact asset requested from approval after an internal editor switch',async()=>{
+ vi.stubGlobal('confirm',vi.fn(()=>false));
+ const texts=[{id:4,type:'asset',title:'Asset A',body:'Fassung A',kind:'statement',digest:'a'},{id:5,type:'asset',title:'Asset B',body:'Fassung B',kind:'statement',digest:'b'}];
+ mount('freigabe',{assets:texts,activation:{texts,formats:[],latest:null}});
+ const editA=within((await screen.findByRole('heading',{name:'Asset A'})).closest('article')).getByRole('button',{name:'Text ansehen & bearbeiten →'});
+ fireEvent.click(editA);
+ expect((await screen.findByLabelText('Text')).value).toBe('Fassung A');
+ fireEvent.click(within(screen.getByRole('region',{name:'Assets zu diesem Thema'})).getByRole('button',{name:/Asset B/,pressed:false}));
+ fireEvent.change(screen.getByLabelText('Text'),{target:{value:'Ungespeicherte Fassung B'}});
+ fireEvent.click(within(screen.getByRole('navigation')).getByRole('button',{name:/Freigabe/}));
+ fireEvent.click(editA);
+ expect(window.confirm).toHaveBeenCalled();
+ expect(window.location.search).toContain('step=freigabe');
+ vi.mocked(window.confirm).mockReturnValue(true);
+ fireEvent.click(editA);
+ await waitFor(()=>expect(screen.getByLabelText('Text').value).toBe('Fassung A'));
+});

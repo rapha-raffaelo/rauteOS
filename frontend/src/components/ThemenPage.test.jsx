@@ -67,7 +67,7 @@ it('takes the chosen storyline over RAUTE proposals as the pitch',()=>{
  expect(pitchOf({storyline:'',storylines:[]})).toBe('');
 });
 
-it('offers the six asset kinds, drafts one and edits it with send locked',async()=>{
+it('offers asset kinds, drafts and edits one with a visible approval continuation',async()=>{
  const text={id:5,type:'asset',kind:'statement',title:'Statement',body:'Entwurf',digest:'d'.repeat(64),released_at:null};
  let texts=[];
  const calls=routes({'/opportunities':{...board,opportunities:[{...board.opportunities[1]}]},
@@ -85,7 +85,8 @@ it('offers the six asset kinds, drafts one and edits it with send locked',async(
  cleanup();texts=[text];
  render(<AssetsPage clientId={1} params={new URLSearchParams('kind=detected&context=3&text=asset-5')}/>);
  fireEvent.change(await screen.findByLabelText('Text'),{target:{value:'Geändert'}});
- expect(screen.getByRole('button',{name:'Senden · bald'}).disabled).toBe(true);
+ expect(screen.queryByRole('button',{name:'Senden · bald'})).toBeNull();
+ expect(screen.getByRole('link',{name:'Zur Freigabe →'}).getAttribute('href')).toBe('/client/1/themen?kind=detected&context=3&step=freigabe&text=asset-5');
  fireEvent.click(screen.getByRole('button',{name:'Speichern'}));
  await screen.findByText('Gespeichert.');
  expect(JSON.parse(calls.find(c=>c.method==='PUT').body)).toMatchObject({digest:'d'.repeat(64),body:'Geändert'});

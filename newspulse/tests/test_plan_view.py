@@ -1165,7 +1165,7 @@ def test_the_agenda_has_its_own_page_and_every_click_comes_back_there(
     old = web.get(f"/client/{mandate.id}/opportunities", follow_redirects=False)
     assert old.headers["location"] == f"/client/{mandate.id}/themen"
     one = web.get(f"/client/{mandate.id}/opportunities?kind=detected&context=1", follow_redirects=False)
-    assert one.headers["location"] == f"/client/{mandate.id}/assets?kind=detected&context=1"
+    assert one.headers["location"] == f"/client/{mandate.id}/themen?kind=detected&context=1"
 
     posted = web.post(f"/client/{mandate.id}/plan/{hook.id}/verwerfen", follow_redirects=False)
     assert posted.headers["location"] == (

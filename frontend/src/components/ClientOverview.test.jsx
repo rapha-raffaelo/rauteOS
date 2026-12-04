@@ -6,7 +6,7 @@ afterEach(cleanup);
 it('keeps the cockpit and integrates today company news',()=>{
  render(<ClientOverview clientId={9} data={{client:{id:9,name:'Zenchef'},today_news:{total:1,items:[{id:1,title:'Heutige Unternehmensnews',url:'https://example.com/news',source:'Zeitung',published_at:'2026-11-09T09:00:00Z',summary:'Neue Meldung'}]},opportunities:[{title:'Alte Story'}],texts:[]}}/>);
  expect(screen.getByText('Heutige Unternehmensnews ↗')).toBeTruthy();
- for(const title of ['Laufende Stories','Nächste Schritte','Das Unternehmen','Aktuelle Texte','Alte Story','Leistungen · Quartal','Monitoring im Überblick','Letzte Aktivität'])expect(screen.getByText(title)).toBeTruthy();
+ for(const title of ['Laufende Themen','Nächste Schritte','Das Unternehmen','Aktuelle Texte','Alte Story','Leistungen · Quartal','Monitoring im Überblick','Letzte Aktivität'])expect(screen.getByText(title)).toBeTruthy();
  expect(screen.getByRole('link',{name:'Alle Medien →'}).getAttribute('href')).toBe('/client/9/medien');
 });
 it('shows an empty state when there are no news today',()=>{
@@ -41,4 +41,18 @@ it('names the company behind the brand under its title', () => {
   company:{description:'',goal:'',tags:['Gastronomie'],legal_name:'Zenchef SAS'}};
  render(<ClientOverview data={data} clientId={9}/>);
  expect(screen.getByText(/Unternehmen dahinter: Zenchef SAS/)).toBeTruthy();
+});
+
+it('opens draft topics for exploration and activated topics in Assets', () => {
+ const data={client:{id:9,name:'Qonto'},opportunities:[
+  {context_kind:'developed',context_id:12,title:'Neues Thema',status:'draft'},
+  {context_kind:'detected',context_id:13,title:'Aktives Thema',status:'active'},
+  {context_kind:'developed',context_id:14,title:'Abgeschlossenes Thema',status:'closed'}]};
+ render(<ClientOverview data={data} clientId={9}/>);
+ expect(screen.getByRole('link',{name:/Neues Thema.*Thema erkunden/}).getAttribute('href')).toBe('/client/9/themen?kind=developed&context=12&step=anlass');
+ expect(screen.getByRole('link',{name:/Aktives Thema.*Zu den Assets/}).getAttribute('href')).toBe('/client/9/assets?kind=detected&context=13');
+ expect(screen.queryByText('Abgeschlossenes Thema')).toBeNull();
+ expect(screen.getByRole('link',{name:'+ Eigenes Thema'}).getAttribute('href')).toBe('/client/9/themen?develop=1');
+ expect(screen.getByRole('link',{name:'Alle Themen →'}).getAttribute('href')).toBe('/client/9/themen');
+ expect(screen.getByRole('link',{name:'KI-Sichtbarkeit ansehen →'}).getAttribute('href')).toBe('/client/9/ki');
 });

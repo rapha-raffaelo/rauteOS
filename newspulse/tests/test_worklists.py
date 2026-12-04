@@ -342,15 +342,19 @@ def test_a_mandates_next_steps_start_with_its_tasks(web, session):
     assert [(s["kind"], s["title"], s["detail"]) for s in steps] == [("aufgabe", "Statement abstimmen", "fällig 09.11.2026")]
 
 
-def test_a_text_link_names_its_occasion_and_an_anchor_that_exists(session):
+def test_a_text_link_explores_legacy_topics_and_opens_existing_workspace_editors(session):
     from newspulse import workspaces
+    from newspulse.models import OpportunityWorkspace
     asset = _linkedin_text(session)
     href = workspaces.text_href(session, asset)
-    assert href == f"/client/1/advice?eintrag=anlass-{asset.angle_id}#asset-text-{asset.id}"
-    from pathlib import Path
-    template = Path(workspaces.__file__).parent / "web/templates/advice.html"
-    assert 'id="asset-text-{{ asset.id }}"' in template.read_text()
-    assert 'id="letter-text-{{ msg.id }}"' in template.read_text()
+    assert href == f"/client/1/themen?kind=developed&context={asset.angle_id}&step=anlass"
+    assert session.scalar(select(OpportunityWorkspace)) is None
+    session.add(OpportunityWorkspace(client_id=1,context_kind='developed',context_id=asset.angle_id,angle_id=asset.angle_id,status='active'))
+    session.commit()
+    assert workspaces.text_href(session,asset) == f"/client/1/assets?kind=developed&context={asset.angle_id}&text=asset-{asset.id}"
+    letter=Outreach(client_id=1,angle_id=asset.angle_id,journalist='Example',message='Pitch')
+    session.add(letter);session.commit()
+    assert workspaces.text_href(session,letter,kind='letter') == f"/client/1/assets?kind=developed&context={asset.angle_id}&text=outreach-{letter.id}"
 
 
 def test_dragging_a_task_to_review_keeps_its_details(web, session):

@@ -1,6 +1,18 @@
 import React, { useState } from "react";
 import { PageHeading } from "../components/PageHeading.jsx";
 import { Action, Field, Panel, Source, date, dateTime, t } from "./shared.jsx";
+
+function archiveHref(base, filters, changes = {}) {
+  const values = { ...filters, q: filters.search, ...changes };
+  const query = new URLSearchParams();
+  for (const key of ["q", "client", "month", "tier", "source", "category", "date_from", "date_to", "quelle", "keyword", "page", "with_competitors"]) {
+    const value = values[key];
+    if (!value || (key === "quelle" && value === "all") || (key === "page" && Number(value) <= 1)) continue;
+    query.set(key, value === true ? "1" : String(value));
+  }
+  return `${base}${query.size ? `?${query}` : ""}`;
+}
+
 // Spec 12: the star makes an article a Thema of this mandate. Set and taken
 // back in place; an activated Thema keeps its star.
 export function Star({ clientId, articleId, thema }) {
@@ -43,7 +55,9 @@ export function Star({ clientId, articleId, thema }) {
       >
         {on ? "★" : "☆"}
       </button>
-      {on && <a href={`/client/${clientId}/themen`}>{t("In Themen →")}</a>}
+      {on && <a href={state.kind && state.context
+        ? `/client/${clientId}/themen?kind=${state.kind}&context=${state.context}&step=anlass`
+        : `/client/${clientId}/themen`}>{t("In Themen →")}</a>}
       {error && <span role="alert" className="medien-star__error">{error}</span>}
     </span>
   );
@@ -53,6 +67,7 @@ export function ArchivePage({ data: d }) {
     clientBase = client ? `/client/${client.id}` : "",
     base = client ? `${clientBase}/medien` : "/medien",
     f = d.filters,
+    returnTo = archiveHref(base, f, { page: d.pagination.page }),
     active = Boolean(
       f.search || f.client || f.month || f.tier || f.source || f.category || f.date_from || f.date_to,
     );
@@ -71,11 +86,11 @@ export function ArchivePage({ data: d }) {
       </PageHeading>
       {client && !client.is_competitor && d.counts && (
         <nav className="medien-views" aria-label={t("Quelle der Treffer")}>
-          <a href={base} aria-current={f.quelle === "all" ? "page" : undefined}>{t("Alle")} · {d.counts.all ?? d.counts.kunde+d.counts.keywords}</a>
-          <a href={`${base}?quelle=kunde`} aria-current={f.quelle === "kunde" ? "page" : undefined}>
+          <a href={archiveHref(base, f, { quelle: "all", keyword: "", page: "" })} aria-current={f.quelle === "all" ? "page" : undefined}>{t("Alle")} · {d.counts.all ?? d.counts.kunde+d.counts.keywords}</a>
+          <a href={archiveHref(base, f, { quelle: "kunde", keyword: "", page: "" })} aria-current={f.quelle === "kunde" ? "page" : undefined}>
             {t("Über")} {client.name} · {d.counts.kunde}
           </a>
-          <a href={`${base}?quelle=keywords`} aria-current={f.quelle === "keywords" ? "page" : undefined}>
+          <a href={archiveHref(base, f, { quelle: "keywords", page: "" })} aria-current={f.quelle === "keywords" ? "page" : undefined}>
             {t("Zu den Keywords")} · {d.counts.keywords}
           </a>
           {f.quelle === "keywords" &&
@@ -83,7 +98,7 @@ export function ArchivePage({ data: d }) {
               <a
                 key={k}
                 className="medien-views__keyword"
-                href={`${base}?${new URLSearchParams(f.keyword === k ? { quelle: "keywords" } : { quelle: "keywords", keyword: k })}`}
+                href={archiveHref(base, f, { quelle: "keywords", keyword: f.keyword === k ? "" : k, page: "" })}
                 aria-current={f.keyword === k ? "true" : undefined}
               >
                 {k}
@@ -103,6 +118,7 @@ export function ArchivePage({ data: d }) {
       >
         {f.quelle && <input type="hidden" name="quelle" value={f.quelle} />}
         {f.keyword && <input type="hidden" name="keyword" value={f.keyword} />}
+        {f.quelle === "keywords" && f.category && <input type="hidden" name="category" value={f.category} />}
         <label className="archive-search">
           <span className="sr-only">{t("Suche")}</span>
           <input
@@ -228,7 +244,7 @@ export function ArchivePage({ data: d }) {
                       <Action
                         action={`/coverage/${row.analysis_id}/dismiss`}
                         label="nicht relevant"
-                        values={{ redirect_to: base }}
+                        values={{ redirect_to: returnTo }}
                       />
                     )}
                   </div>
@@ -243,7 +259,7 @@ export function ArchivePage({ data: d }) {
               ? `Noch keine Berichterstattung über ${client.name} gespeichert.`
               : t("Keine Artikel für die gewählten Filter.")}</p>
             {client && f.quelle === 'kunde' && d.counts?.keywords > 0 &&
-              <p><a href={`${base}?quelle=keywords`}>{d.counts.keywords} Meldungen zu den Keywords ansehen →</a></p>}
+              <p><a href={archiveHref(base, f, { quelle: "keywords", page: "" })}>{d.counts.keywords} Meldungen zu den Keywords ansehen →</a></p>}
           </div>
         )}
         <nav className="pagination" aria-label="Medienseiten">

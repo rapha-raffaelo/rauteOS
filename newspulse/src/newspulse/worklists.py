@@ -202,11 +202,90 @@ def sync_decision_tasks(session: Session, decisions, boards: list[TaskBoard]) ->
             if task is not None:
                 active.add(task.source_key)
                 task.source_open = True
+    active.update(sync_topic_reminders(session, boards=boards))
     for key, task in by_key.items():
         if key not in active and task.source_open:
             task.source_open = False
             set_task_status(task, "erledigt")
     session.commit()
+
+
+TOPIC_REMINDER_KINDS = frozenset({"followup", "wiedervorlage"})
+
+
+def sync_topic_reminders(session: Session, boards: list[TaskBoard] | None = None) -> set[str]:
+    """Mirror dated human next steps, without sending or reopening completed tasks.
+
+    Stable source keys keep assignments and work stages intact on every refresh.
+    Source dates remain authoritative; deleted reminders stay dismissed. The caller
+    commits so a workflow record and its reminder can be saved atomically.
+    """
+    from .models import Angle, OpportunityWorkspace, Outreach, OutreachState
+
+    boards = boards or task_boards(session)
+    board_id = next(board.id for board in boards if board.system_key == "decisions")
+    existing = {task.source_key: task for task in session.scalars(
+        select(Task).where(Task.source_kind.in_(TOPIC_REMINDER_KINDS)))}
+    dismissed = set(session.scalars(select(DismissedTaskSource.source_key)))
+    active: set[str] = set()
+
+    def remember(workspace, kind, suffix, title, note, raw_date, step):
+        try:
+            due = dt.date.fromisoformat(raw_date or "")
+        except (ValueError, TypeError):
+            return
+        key = f"topic-{kind}:{workspace.id}{suffix}"
+        if key in dismissed:
+            return
+        active.add(key)
+        href = (f"/client/{workspace.client_id}/themen?kind={workspace.context_kind}"
+                f"&context={workspace.context_id}&step={step}")
+        task = existing.get(key)
+        if task is None:
+            session.execute(sqlite_insert(Task).values(
+                board_id=board_id, source_key=key, source_kind=kind, source_open=True,
+                client_id=workspace.client_id, title=title[:200], note=note or "",
+                priority="mittel", status="offen", owner="", assignees=[],
+                due_on=due, context_href=href, created_at=_now(),
+            ).on_conflict_do_nothing(index_elements=["source_key"]))
+        else:
+            # A refresh must not resurrect something the team already marked Done.
+            task.source_open = True
+            task.due_on = due
+            task.context_href = href
+
+    for workspace in session.scalars(select(OpportunityWorkspace).join(
+            Client, Client.id == OpportunityWorkspace.client_id).where(
+                Client.active.is_(True), Client.is_competitor.is_(False),
+                OpportunityWorkspace.status == "active")):
+        flow = (workspace.data or {}).get("workflow", {})
+        if flow.get("completed_at"):
+            angle = session.get(Angle, workspace.angle_id) if workspace.angle_id else None
+            title = workspace.storyline or (angle.subject if angle else f"Thema {workspace.context_id}")
+            remember(workspace, "wiedervorlage", "", f"Thema erneut prüfen: {title}",
+                     flow.get("result", ""), flow.get("review_date"), "ergebnis")
+            continue
+        for identity, followup in flow.get("followups", {}).items():
+            if followup.get("status") != "planned":
+                continue
+            try:
+                text_id = int(identity)
+            except (TypeError, ValueError):
+                continue
+            row = session.get(Outreach, text_id)
+            if (row is None or row.client_id != workspace.client_id
+                    or row.angle_id != workspace.angle_id or not row.released_at
+                    or row.state != OutreachState.RAUS):
+                continue
+            target = row.journalist or row.outlet or row.subject or "Pitch"
+            remember(workspace, "followup", f":{row.id}", f"Follow-up: {target}",
+                     followup.get("note", ""), followup.get("due_date"), "followup")
+
+    for key, task in existing.items():
+        if key not in active and task.source_open:
+            task.source_open = False
+            set_task_status(task, "erledigt")
+    return active
 
 
 def _assignees(form: Mapping) -> list[str]:

@@ -181,8 +181,18 @@ export function DeskPage({ translations = {}, language = 'de' }) {
           count={customer.length} unit={t('offen')} href="/aufgaben?workspace=decisions" />
         <Tile icon="clients" title={t('Profile mit Wissenslücken')} note={`${t('Schnitt')} ${board.twin_average} %`}
           count={board.twins_with_gaps} unit={t('Profile')} href="/clients" />
-        <Tile icon="media" title={t('Warten auf Antwort')} note={t('Offene Rückmeldungen')}
-          count={waiting.length} unit={t(waiting.length === 1 ? 'Vorgang' : 'Vorgänge')} href={waiting[0]?.href} />
+        {waiting.length ? <details className="desk-waiting">
+          <Tile as="summary" icon="media" title={t('Warten auf Antwort')} note={t('Alle offenen Rückmeldungen anzeigen')}
+            count={waiting.length} unit={t(waiting.length === 1 ? 'Vorgang' : 'Vorgänge')} />
+          <div className="dcard"><div className="dcard__b" role="region" aria-label={t('Offene Rückmeldungen')}>
+            {waiting.map((item,index)=><a className="task" href={item.href} key={`${item.href}-${index}`}>
+              <span className="task__b"><span className="task__t">{item.title}</span>
+                <span className="task__m">{item.client.name}{item.since&&` · ${t('seit')} ${date(item.since)}`}</span></span>
+              <span aria-hidden="true">→</span>
+            </a>)}
+          </div></div>
+        </details> : <Tile icon="media" title={t('Warten auf Antwort')} note={t('Keine offenen Rückmeldungen')}
+          count={0} unit={t('Vorgänge')} />}
       </div>
     </div>
 
@@ -228,9 +238,9 @@ function Card({ title, link, children, actions }) {
     <div className="dcard__b">{children}</div></section>;
 }
 
-function Tile({ icon, title, note, count, unit, href }) {
+function Tile({ icon, title, note, count, unit, href, as: Tag = 'div' }) {
   const body = <><span className="info-row__ico" aria-hidden="true"><svg className="ico"><use href={`#ico-${icon}`} /></svg></span>
     <span className="task__b"><span className="task__t">{title}</span><span className="task__m">{note}</span></span>
     <span className={`badge${count ? ' badge--kunde' : ''}`}>{count} {unit}</span></>;
-  return href ? <a className="mini-tile" href={href}>{body}</a> : <div className="mini-tile">{body}</div>;
+  return href ? <a className="mini-tile" href={href}>{body}</a> : <Tag className="mini-tile">{body}</Tag>;
 }

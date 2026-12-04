@@ -68,7 +68,7 @@ def launch(session,workspace,kind,context,*,asset_id=None,outreach_id=None):
     factory=sessionmaker(bind=session.get_bind(),expire_on_commit=False)
     try:start_or_release(worker,args=(factory,identity),name=f'opportunity-asset-{identity}',release=lambda:failed(factory,identity))
     except RuntimeError:raise HTTPException(503,'Arbeitsschritt konnte nicht gestartet werden.')
-    return {'id':identity,'status':'running'}
+    return {'id':identity,'status':'running','operation':context.get('operation','generate')}
 
 
 @router.get('')

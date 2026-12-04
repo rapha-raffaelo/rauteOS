@@ -146,3 +146,39 @@ def test_deactivation_preserves_assets_and_choices_then_reactivation_restores_ac
     assert active['status']=='active'
     assert 'deactivated_at' not in active['workflow']
     assert any(row['id']==asset.id for row in active['assets'])
+
+
+def test_followup_date_creates_a_task_and_reply_closes_it(web,db):
+    from newspulse import desk
+    from newspulse.models import Task
+    d,_=setup(web,db)
+    letter=Outreach(client_id=1,angle_id=1,journalist='Anna',message='Sent',
+                    released_at=dt.datetime.now(dt.UTC),state=OutreachState.RAUS)
+    db.add(letter);db.commit()
+    response=write(web,d['revision'],action='followup',text_id=letter.id,
+                   status='planned',due_date='2026-12-08',note='Neue Daten anbieten')
+    assert response.status_code==200,response.text
+    task=db.scalar(select(Task).where(Task.source_kind=='followup'))
+    assert task and task.due_on==dt.date(2026,12,8) and task.status=='offen'
+    assert task.context_href.endswith('&step=followup')
+    assert any(t.id==task.id for t in desk._open_tasks(db))
+    response=write(web,response.json()['revision'],action='outcome',text_id=letter.id,
+                   status='antwort',note='Redaktion hat geantwortet')
+    assert response.status_code==200,response.text
+    db.refresh(task)
+    assert not task.source_open and task.status=='erledigt'
+    assert not any(t.id==task.id for t in desk._open_tasks(db))
+
+
+def test_review_date_creates_an_actionable_task_until_topic_is_reopened(web,db):
+    from newspulse.models import Task
+    d,_=setup(web,db)
+    response=write(web,d['revision'],action='complete',note='Nach dem Jahreswechsel prüfen',due_date='2027-01-05')
+    assert response.status_code==200,response.text
+    task=db.scalar(select(Task).where(Task.source_kind=='wiedervorlage'))
+    assert task and task.due_on==dt.date(2027,1,5) and task.status=='offen'
+    assert task.context_href.endswith('&step=ergebnis')
+    response=write(web,response.json()['revision'],action='reopen')
+    assert response.status_code==200,response.text
+    db.refresh(task)
+    assert not task.source_open and task.status=='erledigt'

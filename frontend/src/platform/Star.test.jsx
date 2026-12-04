@@ -11,7 +11,7 @@ it('stars an article into the Themen and takes it back',async()=>{
  vi.stubGlobal('fetch',fetch);
  render(<Star clientId={1} articleId={42}/>);
  fireEvent.click(screen.getByRole('button',{name:'In Themen aufnehmen'}));
- expect(await screen.findByRole('link',{name:'In Themen →'})).toBeTruthy();
+ expect((await screen.findByRole('link',{name:'In Themen →'})).getAttribute('href')).toBe('/client/1/themen?kind=developed&context=7&step=anlass');
  expect(fetch.mock.calls[0][0]).toBe('/api/v1/clients/1/themen');
  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({article_id:42});
  fireEvent.click(screen.getByRole('button',{name:'Aus den Themen nehmen'}));
