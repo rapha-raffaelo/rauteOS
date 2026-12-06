@@ -27,7 +27,7 @@ def L(de, en=None):
 # Portraits: initials until photo files arrive in img/team/.
 PEOPLE = {
     "lucas": {"name": "Lucas Neurauter", "role": ("Gründer · Kommunikation &amp; Wachstum", "Founder · Communications &amp; growth"), "img": None, "initial": "L"},
-    "raphael": {"name": "Raphael Mankopf", "role": ("Gründer · Strategie &amp; Technologie", "Founder · Strategy &amp; technology"), "img": None, "initial": "R"},
+    "raphael": {"name": "Raphael Mankopf", "role": ("Gründer · Strategie &amp; Technologie", "Founder · Strategy &amp; technology"), "img": "team/raphael-mankopf.jpg", "initial": "R"},
 }
 
 # ---------------------------------------------------------------- the six business areas
@@ -68,7 +68,7 @@ FIELDS = [
         "eyebrow": ("Earned Media", "Earned media"),
         "title": ("Presse- &amp; Medienarbeit", "Press &amp; media relations"),
         "claim": ("Relevanz, wo sie entsteht.", "Relevance where it is made."),
-        "tile": "presse.jpg", "hero": "mikrofon.jpg", "person": "lucas",
+        "tile": "presse.jpg", "hero": "stock/mikrofon-buehne.jpg", "person": "lucas",
         "lead": ("Wir bringen Deine Themen dorthin, wo sie Relevanz entfalten: in Redaktionen, Branchendebatten und die Köpfe Deiner Zielgruppen.",
                  "We take your topics where they matter: into newsrooms, industry debates and the minds of your audiences."),
         "intro": ("Berichterstattung in relevanten Medien bleibt der stärkste Vertrauensbeweis, für Menschen und für KI-Systeme, die Medien als Quellen nutzen. Wir sorgen dafür, dass Deine Themen dort ankommen.",
@@ -99,7 +99,7 @@ FIELDS = [
         "eyebrow": ("Content", "Content"),
         "title": ("Thought Leadership &amp; Commercial Content", "Thought leadership &amp; commercial content"),
         "claim": ("Expertise, die Gespräche auslöst.", "Expertise that starts conversations."),
-        "tile": "content.jpg", "hero": "schreibtisch.jpg", "person": "lucas",
+        "tile": "content.jpg", "hero": "content.jpg", "person": "lucas",
         "lead": ("Wir machen Expertise sichtbar und bereiten Inhalte so auf, dass aus Aufmerksamkeit echte Gespräche und neue Chancen werden.",
                  "We make expertise visible and shape content so that attention turns into real conversations and new opportunities."),
         "intro": ("Expertise wirkt erst, wenn sie sichtbar wird. Wir übersetzen das Wissen in Deinem Unternehmen in Standpunkte und Inhalte, die Medien aufgreifen, Entscheider teilen und KI-Systeme als Quelle nutzen.",
@@ -249,15 +249,20 @@ def head(title_de, title_en, desc, base, extra=""):
 {SVG_DEFS}'''
 
 
-def nav(base, home):
+def nav(base, home, cur=""):
     a = "" if home else base
     return f'''<header class="gnav">
   <div class="wrap">
     <a class="logo" href="{a}#start" aria-label="raute+kopf"><img src="{base}logo.png" alt="raute+kopf" width="754" height="142"></a>
     <nav id="nav" aria-label="Hauptnavigation">
       <a href="{a}#raute-kopf">Raute+Kopf</a>
-      <a href="{a}#leistungen"{'' if home else ' aria-current="page"'}>{L("Leistungen", "Services")}</a>
+      <a href="{a}#leistungen"{' aria-current="page"' if cur == "leistungen" else ''}>{L("Leistungen", "Services")}</a>
+      <a href="{a}#ansatz">{L("Ansatz", "Approach")}</a>
+      <a href="{a}#rauteos">rauteOS</a>
+      <a href="{a}#referenzen">{L("Referenzen", "References")}</a>
+      <a href="{a}#insights">Insights</a>
       <a href="{a}#ueber-uns">{L("Über uns", "About us")}</a>
+      <a href="{base}karriere.html"{' aria-current="page"' if cur == "karriere" else ''}>{L("Karriere", "Careers")}</a>
     </nav>
     <div class="langs" role="group" aria-label="Sprache / Language">
       <button type="button" data-lang="de" aria-pressed="true" aria-label="Deutsch" title="Deutsch"><svg class="flag"><use href="#de"/></svg></button>
@@ -283,9 +288,9 @@ def footer(base, home):
       <div><h5>{L("Geschäftsfelder", "Business areas")}</h5><ul>{fl}</ul></div>
       <div><h5>raute+kopf</h5><ul>
         <li><a href="{a}#raute-kopf">Raute+Kopf</a></li><li><a href="{a}#leistungen">{L("Leistungen", "Services")}</a></li>
-        <li><a href="{a}#ansatz">{L("Unser Ansatz", "Our approach")}</a></li><li><a href="{a}#referenzen">{L("Unsere Arbeit", "Our work")}</a></li>
+        <li><a href="{a}#ansatz">{L("Unser Ansatz", "Our approach")}</a></li><li><a href="{a}#bekannt">{L("Woher kennt man uns", "Where you know us from")}</a></li><li><a href="{a}#referenzen">{L("Referenzen", "References")}</a></li>
         <li><a href="{a}#insights">Insights</a></li><li><a href="{a}#ueber-uns">{L("Über uns", "About us")}</a></li>
-        <li><a href="{a}#karriere">{L("Karriere", "Careers")}</a></li><li><a href="{a}#faq">FAQ</a></li></ul></div>
+        <li><a href="{base}karriere.html">{L("Karriere", "Careers")}</a></li><li><a href="{a}#faq">FAQ</a></li></ul></div>
       <div><h5>{L("Rechtliches", "Legal")}</h5><ul>
         <li><a href="{base}rechtliches.html#impressum">{L("Impressum", "Imprint")}</a></li><li><a href="{base}rechtliches.html#datenschutz">{L("Datenschutz", "Privacy")}</a></li>
         <li><a href="{base}rechtliches.html#agb">{L("AGB", "Terms")}</a></li><li><button id="cookie-open">{L("Cookie-Einstellungen", "Cookie settings")}</button></li></ul></div>
@@ -360,7 +365,7 @@ def contact_band(base):
 
 # ---------------------------------------------------------------- home page
 HOME_FAQ = [
-    (("Was macht raute+kopf?", "What does raute+kopf do?"), ("raute+kopf ist eine Kommunikationsberatung. Wir verbinden klassische PR mit PR für KI-Suche, je zur Hälfte, auf Basis datengetriebener Positionierung.", "raute+kopf is a communications consultancy. We combine classic PR with PR for AI search, half and half, based on data-driven positioning.")),
+    (("Was macht raute+kopf?", "What does raute+kopf do?"), ("raute+kopf ist eine Kommunikationsberatung. Wir verbinden klassische PR mit PR für KI-Suche auf Basis datengetriebener Positionierung.", "raute+kopf is a communications consultancy. We combine classic PR with PR for AI search, based on data-driven positioning.")),
     (("Was ist PR für KI-Suche?", "What is PR for AI search?"), ("Kommunikation, die dafür sorgt, dass KI-Systeme wie ChatGPT, Perplexity, Gemini und Google AI Overviews Dein Unternehmen kennen, richtig darstellen und nennen. Dazu gehören GEO und AEO.", "Communication that makes sure AI systems like ChatGPT, Perplexity, Gemini and Google AI Overviews know your company, represent it correctly and name it. It includes GEO and AEO.")),
     (("Was bedeuten GEO und AEO?", "What do GEO and AEO mean?"), ("GEO steht für Generative Engine Optimization, die Sichtbarkeit in KI-generierten Antworten. AEO steht für Answer Engine Optimization, also Inhalte, die Antwortmaschinen direkt zitieren können.", "GEO stands for Generative Engine Optimization, visibility in AI-generated answers. AEO stands for Answer Engine Optimization, content that answer engines can quote directly.")),
     (("Ersetzt KI-Suche die klassische Pressearbeit?", "Does AI search replace classic media relations?"), ("Nein, sie macht sie wichtiger. KI-Systeme stützen sich stark auf redaktionelle Quellen. Gute Pressearbeit ist deshalb die Grundlage für Sichtbarkeit in KI-Antworten.", "No, it makes it more important. AI systems rely heavily on editorial sources. Good media relations are the basis for visibility in AI answers.")),
@@ -376,7 +381,7 @@ def home():
     classic = "".join(field_tile(f, base) for f in FIELDS if f["group"] == "classic")
     ai = "".join(field_tile(f, base) for f in FIELDS if f["group"] == "ai")
     why = [
-        (("Zwei Welten, ein Team", "Two worlds, one team"), ("Klassische PR und PR für KI-Suche aus einer Hand, je zur Hälfte.", "Classic PR and PR for AI search from one team, half and half.")),
+        (("Zwei Welten, ein Team", "Two worlds, one team"), ("Klassische PR und PR für KI-Suche aus einer Hand.", "Classic PR and PR for AI search from one team.")),
         (("Journalistisch gedacht", "Journalistic thinking"), ("Wir denken wie Redaktionen: relevant, belegt, auf den Punkt.", "We think like newsrooms: relevant, sourced, to the point.")),
         (("Daten statt Bauchgefühl", "Data, not gut feeling"), ("Mit rauteOS erkennen wir Themen und Chancen früher.", "With rauteOS we spot topics and opportunities earlier.")),
         (("Direkter Draht", "Direct line"), ("Du arbeitest direkt mit den Gründern, ohne Umwege.", "You work directly with the founders, no detours.")),
@@ -386,14 +391,18 @@ def home():
                ("Health &amp; Life Sciences", "Health &amp; life sciences"), ("Start-ups &amp; Scale-ups", "Start-ups &amp; scale-ups")]
     sectors_html = "".join(f"<span>{L(*s)}</span>" for s in sectors)
     posts = [
-        ("schreibtisch.jpg", ("GEO", "GEO"), ("Was ist GEO, und warum betrifft es jede Kommunikationsabteilung?", "What is GEO, and why does it concern every communications team?"), ("Ein Überblick, wie KI-Antworten entstehen und wie Unternehmen darin vorkommen.", "An overview of how AI answers come about and how companies appear in them.")),
-        ("gespraech.jpg", ("Pressearbeit", "Media relations"), ("Pressearbeit im KI-Zeitalter: Warum Redaktionen wichtiger werden", "Media relations in the AI age: why newsrooms matter more"), ("Warum redaktionelle Quellen für KI-Sichtbarkeit zählen.", "Why editorial sources count for AI visibility.")),
+        ("stock/laptop.jpg", ("GEO", "GEO"), ("Was ist GEO, und warum betrifft es jede Kommunikationsabteilung?", "What is GEO, and why does it concern every communications team?"), ("Ein Überblick, wie KI-Antworten entstehen und wie Unternehmen darin vorkommen.", "An overview of how AI answers come about and how companies appear in them.")),
+        ("stock/zeitung.jpg", ("Pressearbeit", "Media relations"), ("Pressearbeit im KI-Zeitalter: Warum Redaktionen wichtiger werden", "Media relations in the AI age: why newsrooms matter more"), ("Warum redaktionelle Quellen für KI-Sichtbarkeit zählen.", "Why editorial sources count for AI visibility.")),
         ("lucas-buehne.jpg", ("Events", "Events"), ("Rückblick: B2B Communication Days", "Looking back: B2B Communication Days"), ("Eindrücke von der Bühne und aus den Gesprächen.", "Impressions from the stage and the conversations.")),
     ]
+    appear = [(("Vorträge &amp; Panels", "Talks &amp; panels"), ("Wo wir über PR, KI-Suche und Kommunikation sprechen.", "Where we speak about PR, AI search and communication.")),
+              (("Podcasts &amp; Interviews", "Podcasts &amp; interviews"), ("Gespräche, in denen wir unsere Sicht teilen.", "Conversations in which we share our view.")),
+              (("Presse über uns", "Press about us"), ("Was Medien über raute+kopf berichten.", "What media report about raute+kopf."))]
+    appear_html = "".join(f'<div class="tile appear rise"><h4>{L(*t)}</h4><p>{L(*d)}</p><span class="tag">{L("Folgt", "Coming soon")}</span></div>' for t, d in appear)
     posts_html = "".join(f'''<article class="tile post rise"><img src="img/{img}" alt="" loading="lazy"><div class="body"><span class="kicker">{L(*k)}</span><h4>{L(*t)}</h4><p>{L(*p)}</p><span class="tag">{L("Beitrag folgt", "Article to follow")}</span></div></article>''' for img, k, t, p in posts)
 
     page = head("raute+kopf · Kommunikation, die Geschäfte bewegt", "raute+kopf · Communication that moves business",
-                "raute+kopf – Commercial Communications &amp; Consulting. Klassische PR und PR für KI-Suche (GEO, AEO), je zur Hälfte, auf Basis datengetriebener Positionierung.",
+                "raute+kopf – Commercial Communications &amp; Consulting. Klassische PR und PR für KI-Suche (GEO, AEO) auf Basis datengetriebener Positionierung.",
                 base, faq_schema(HOME_FAQ))
     page += nav(base, True)
     page += f'''
@@ -408,7 +417,7 @@ def home():
         <a class="more" href="#leistungen">{L("Was wir machen ›", "What we do ›")}</a>
       </div>
     </div>
-    <div class="hero-img rise"><img src="img/hero-plus.jpg" alt="" width="2400" height="1357" fetchpriority="high"></div>
+    <div class="hero-img rise"><img src="img/hero-plus-crop.jpg" alt="" width="1600" height="1200" fetchpriority="high" data-nofield></div>
   </section>
   <div class="strip" role="note" aria-label="Strategie, Kommunikation, Umsetzung">{L("Strategie", "Strategy")}<svg aria-hidden="true"><use href="#rk"/></svg>{L("Kommunikation", "Communication")}<svg aria-hidden="true"><use href="#rk"/></svg>{L("Umsetzung", "Execution")}</div>
 
@@ -442,13 +451,9 @@ def home():
         <h2 class="h2">{L("Gute Geschichten. <span class=\"grey\">Klare Wirkung.</span>", "Good stories. <span class=\"grey\">Clear impact.</span>")}</h2>
         <p class="lead">{L("Kommunikation ist dann wertvoll, wenn sie etwas auslöst. Wir kombinieren strategische Beratung mit exzellenter PR und Inhalten, die in Marketing, Vertrieb und in KI-Antworten funktionieren.", "Communication is valuable when it sets something in motion. We combine strategic advice with excellent PR and content that works in marketing, sales and AI answers.")}</p>
       </div>
-      <div class="grid2 half">
-        <div class="tile rise"><div class="big-num">50 %</div><h3>{L("Klassische PR", "Classic PR")}</h3><p>{L("Gehört werden, wo es zählt: in Redaktionen, Branchendebatten und den Köpfen Deiner Zielgruppen.", "Heard where it matters: in newsrooms, industry debates and the minds of your audiences.")}</p></div>
-        <div class="tile rise"><div class="big-num">50 %</div><h3>{L("PR für KI-Suche", "PR for AI search")}</h3><p>{L("Gefunden werden, wo gefragt wird: in den Antworten von ChatGPT, Perplexity, Gemini und Google AI Overviews.", "Found where people ask: in the answers of ChatGPT, Perplexity, Gemini and Google AI Overviews.")}</p></div>
-      </div>
-      <div class="group rise"><h3>{L("Klassische PR", "Classic PR")}</h3><span>{L("Geschäftsfelder 01–03", "Business areas 01–03")}</span></div>
+      <div class="group rise"><h3>{L("Klassische PR", "Classic PR")}</h3><span>{L("Gehört werden, wo es zählt.", "Heard where it matters.")}</span></div>
       <div class="grid3">{classic}</div>
-      <div class="group rise"><h3>{L("PR für KI-Suche", "PR for AI search")}</h3><span>{L("Geschäftsfelder 04–06", "Business areas 04–06")}</span></div>
+      <div class="group rise"><h3>{L("PR für KI-Suche", "PR for AI search")}</h3><span>{L("Gefunden werden, wo gefragt wird.", "Found where people ask.")}</span></div>
       <div class="grid3">{ai}</div>
     </div>
   </section>
@@ -463,7 +468,7 @@ def home():
         <li><div class="n">03</div><h4>{L("Aktivieren", "Activate")}</h4><p>{L("Wir bringen relevante Geschichten in Medien, Gespräche, Kanäle und die Quellen, aus denen KI-Systeme lernen.", "We bring relevant stories into media, conversations, channels and the sources AI systems learn from.")}</p></li>
         <li><div class="n">04</div><h4>{L("Wirkung verstehen", "Understand impact")}</h4><p>{L("Wir betrachten, was Kommunikation zur Wahrnehmung, Reputation und zu konkreten Geschäftschancen beiträgt.", "We look at what communication contributes to perception, reputation and concrete business opportunities.")}</p></li>
       </ol></div>
-      <figure class="rise" style="margin:12px 0 0"><img src="img/haende.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/6.5;object-fit:cover;border-radius:var(--r)"></figure>
+      <figure class="rise" style="margin:12px 0 0"><img src="img/stock/team.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/6.5;object-fit:cover;object-position:50% 40%;border-radius:var(--r)"></figure>
     </div>
   </section>
 
@@ -494,15 +499,22 @@ def home():
     </div>
   </section>
 
-  <section class="sec tight" id="referenzen">
+  <section class="sec tight" id="bekannt">
     <div class="wrap">
-      <div class="head rise"><span class="eyebrow">{L("Unsere Arbeit", "Our work")}</span><h2 class="h2">{L("Woher kennt man uns.", "Where you know us from.")}</h2></div>
+      <div class="head rise"><span class="eyebrow">{L("Bühne &amp; Medien", "Stage &amp; media")}</span><h2 class="h2">{L("Woher kennt man uns.", "Where you know us from.")}</h2></div>
       <div class="stage rise">
         <div class="tile stage-cap"><span class="eyebrow" style="font-size:14px">{L("Moderation", "Hosting")}</span><strong>B2B Communication Days</strong><p>{L("Lucas moderiert die B2B Communication Days.", "Lucas hosts the B2B Communication Days.")}</p></div>
         <figure class="w-img"><img src="img/lucas-buehne.jpg" alt="Lucas moderiert die B2B Communication Days" width="1800" height="1200" loading="lazy"></figure>
         <figure class="t-img"><img src="img/lucas-moderation.jpg" alt="Lucas auf der Bühne der B2B Communication Days" width="484" height="900" loading="lazy"></figure>
       </div>
-      <div class="grid2" style="margin-top:12px">
+      <div class="grid3" style="margin-top:12px">{appear_html}</div>
+    </div>
+  </section>
+
+  <section class="sec tight" id="referenzen">
+    <div class="wrap">
+      <div class="head rise"><span class="eyebrow">{L("Referenzen", "References")}</span><h2 class="h2">{L("Unsere Arbeit.", "Our work.")}</h2><p class="lead">{L("Projekte, in denen wir Kommunikation und KI-Sichtbarkeit für unsere Kunden verbinden.", "Projects in which we combine communication and AI visibility for our clients.")}</p></div>
+      <div class="grid2">
         <article class="tile client rise"><a class="logo-box" href="https://carbonfarming.earth/" rel="noopener" target="_blank"><img src="img/kunden/carbon-farming.png" alt="Carbon Farming" width="1500" height="215"></a><span class="eyebrow" style="font-size:14px">Case Study</span><h4>Carbon Farming <small>{L("mit Marc Feldmann", "with Marc Feldmann")}</small></h4><div class="lines" aria-hidden="true"><i></i><i></i><i style="width:58%"></i></div><span class="tag">{L("Case Study folgt", "Case study to follow")}</span></article>
         <article class="tile client rise"><a class="logo-box" href="https://getcalibre.com/" rel="noopener" target="_blank"><img src="img/kunden/calibre.svg" alt="Calibre" width="88" height="22"></a><span class="eyebrow" style="font-size:14px">Case Study</span><h4>Calibre <small>{L("mit Alexander Weber", "with Alexander Weber")}</small></h4><div class="lines" aria-hidden="true"><i></i><i></i><i style="width:44%"></i></div><span class="tag">{L("Case Study folgt", "Case study to follow")}</span></article>
       </div>
@@ -533,10 +545,6 @@ def home():
         <article class="person rise">{portrait("raphael")}<h4>{PEOPLE["raphael"]["name"]}</h4><p>{L(*PEOPLE["raphael"]["role"])}</p></article>
         <article class="person rise"><div class="tile portrait"><b aria-hidden="true">A</b><span class="tag">{L("Name folgt", "Name to follow")}</span></div><h4>Advisor</h4><p>{L("Beratung &amp; Netzwerk", "Advice &amp; network")}</p></article>
       </div>
-      <div class="tile career rise" id="karriere">
-        <div class="copy"><span class="eyebrow">{L("Karriere", "Careers")}</span><h3 class="h3" style="margin-top:8px">{L("Werkstudent:in (m/w/d) Wirtschaftsinformatik oder Media Engineering", "Working student, business informatics or media engineering")}</h3><p>{L("Ab Januar oder Februar 2027, 20 bis 25 Stunden pro Woche. Du arbeitest mit uns an rauteOS und an der Schnittstelle von Kommunikation, Daten und KI.", "From January or February 2027, 20 to 25 hours a week. You work with us on rauteOS, at the intersection of communication, data and AI.")}</p><a class="pill pill-blue" href="mailto:hello@raute-kopf.com?subject=Werkstudent%3Ain">{L("Jetzt bewerben", "Apply now")}</a></div>
-        <img src="img/meetingraum.jpg" alt="" loading="lazy">
-      </div>
     </div>
   </section>
 
@@ -554,6 +562,49 @@ def home():
     return page
 
 
+def karriere():
+    base = ""
+    page = head("Karriere · raute+kopf", "Careers · raute+kopf", "Karriere bei raute+kopf: Werkstudent:in Wirtschaftsinformatik oder Media Engineering.", base)
+    page += nav(base, False, "karriere")
+    page += f'''
+<main id="start">
+  <section class="d-hero glow">
+    <div class="wrap"><div class="crumbs" style="grid-column:1/-1"><a href="./">raute+kopf</a> › {L("Karriere", "Careers")}</div></div>
+    <div class="wrap">
+      <div class="rise">
+        <span class="eyebrow">{L("Karriere", "Careers")}</span>
+        <h1 class="h1">{L("Arbeite an der Kommunikation von morgen.", "Work on tomorrow’s communication.")}</h1>
+        <p class="sub">{L("Zwischen Redaktion, Daten und KI.", "Between newsroom, data and AI.")}</p>
+        <div class="ctas"><a class="pill pill-blue" href="#stelle">{L("Offene Stelle ansehen", "See the open role")}</a></div>
+      </div>
+      <figure class="rise photo"><img src="img/meetingraum.jpg" alt="" width="1600" height="1559"></figure>
+    </div>
+  </section>
+
+  <section class="sec tight" id="stelle">
+    <div class="wrap narrow">
+      <div class="tile rise" style="padding:clamp(28px,4vw,52px)">
+        <span class="eyebrow" style="font-size:14px">{L("Offene Stelle", "Open role")}</span>
+        <h2 class="h2" style="font-size:clamp(28px,3.4vw,42px);margin:8px 0 18px">{L("Werkstudent:in (m/w/d) Wirtschaftsinformatik oder Media Engineering", "Working student, business informatics or media engineering")}</h2>
+        <ul class="facts">
+          <li><b>{L("Start", "Start")}</b><span>{L("Januar oder Februar 2027", "January or February 2027")}</span></li>
+          <li><b>{L("Umfang", "Hours")}</b><span>{L("20 bis 25 Stunden pro Woche", "20 to 25 hours a week")}</span></li>
+          <li><b>{L("Studium", "Studies")}</b><span>{L("Wirtschaftsinformatik, Media Engineering oder Vergleichbares", "Business informatics, media engineering or similar")}</span></li>
+        </ul>
+        <h3 class="h3" style="font-size:22px;margin:30px 0 10px">{L("Was Dich erwartet", "What to expect")}</h3>
+        <p class="lead" style="font-size:17px">{L("Du arbeitest mit uns an rauteOS, unserem eigenen Intelligence-System für Kommunikation, und an der Schnittstelle von PR, Daten und KI-Suche.", "You work with us on rauteOS, our own intelligence system for communication, at the intersection of PR, data and AI search.")}</p>
+        <div class="ctas" style="margin-top:28px"><a class="pill pill-blue" href="mailto:hello@raute-kopf.com?subject=Bewerbung%20Werkstudent%3Ain">{L("Jetzt bewerben", "Apply now")}</a><span class="small">{L("Kurzes Anschreiben und Lebenslauf an hello@raute-kopf.com", "Short note and CV to hello@raute-kopf.com")}</span></div>
+      </div>
+    </div>
+  </section>
+
+  {contact_band(base)}
+</main>
+'''
+    page += footer(base, False)
+    return page
+
+
 def detail(f):
     base = "../"
     p = PEOPLE[f["person"]]
@@ -566,7 +617,7 @@ def detail(f):
     t_de = f'{f["title"][0].replace("&amp;", "&")} · raute+kopf'
     t_en = f'{f["title"][1].replace("&amp;", "&")} · raute+kopf'
     page = head(t_de, t_en, f["lead"][0], base, faq_schema(f["faq"]))
-    page += nav(base, False)
+    page += nav(base, False, "leistungen")
     page += f'''
 <main id="start">
   <section class="d-hero glow">
@@ -642,6 +693,7 @@ def detail(f):
 def main():
     (OUT / "leistungen").mkdir(parents=True, exist_ok=True)
     (OUT / "index.html").write_text(home(), encoding="utf-8")
+    (OUT / "karriere.html").write_text(karriere(), encoding="utf-8")
     for f in FIELDS:
         (OUT / "leistungen" / f"{f['slug']}.html").write_text(detail(f), encoding="utf-8")
     print("built", 1 + len(FIELDS), "pages into", OUT)
