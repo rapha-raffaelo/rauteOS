@@ -24,9 +24,9 @@ def L(de, en=None):
 
 
 # ---------------------------------------------------------------- people
-# Surnames: Lucas' is still missing. Portraits: initials until photos arrive.
+# Portraits: initials until photo files arrive in img/team/.
 PEOPLE = {
-    "lucas": {"name": "Lucas", "role": ("Gründer · Kommunikation &amp; Wachstum", "Founder · Communications &amp; growth"), "img": None, "initial": "L"},
+    "lucas": {"name": "Lucas Neurauter", "role": ("Gründer · Kommunikation &amp; Wachstum", "Founder · Communications &amp; growth"), "img": None, "initial": "L"},
     "raphael": {"name": "Raphael Mankopf", "role": ("Gründer · Strategie &amp; Technologie", "Founder · Strategy &amp; technology"), "img": None, "initial": "R"},
 }
 

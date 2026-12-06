@@ -1,3 +1,4 @@
+@font-face{font-family:"League Spartan";src:url("fonts/LeagueSpartan-wght.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:swap}
 /* raute+kopf beta — shared styles for the home page and the six business-area pages.
    Generated pages come from website/beta-src/build.py. */
 :root{
@@ -6,7 +7,7 @@
   --peri:#a9b9ec; --lav:#d6cdf3; --peach:#f8d8c6;
   --max:1240px; --r:28px; --nav:52px;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
-  --display:var(--sans);
+  --display:"League Spartan",var(--sans);
   --ease:cubic-bezier(.25,.1,.25,1);
 }
 *{box-sizing:border-box}
@@ -22,8 +23,8 @@ html[lang="de"] [data-l="en"],html[lang="en"] [data-l="de"]{display:none!importa
 
 /* type */
 .eyebrow{display:inline-block;font-size:17px;font-weight:600;color:var(--muted);letter-spacing:-.01em}
-.h1{font-family:var(--display);font-size:clamp(40px,6.6vw,80px);line-height:1.05;letter-spacing:-.035em;font-weight:600;margin:0}
-.h2{font-family:var(--display);font-size:clamp(32px,5vw,56px);line-height:1.08;letter-spacing:-.03em;font-weight:600;margin:0}
+.h1{font-family:var(--display);font-size:clamp(40px,6.4vw,78px);line-height:1.02;letter-spacing:-.03em;font-weight:700;margin:0}
+.h2{font-family:var(--display);font-size:clamp(32px,4.8vw,54px);line-height:1.06;letter-spacing:-.025em;font-weight:700;margin:0}
 .h3{font-family:var(--display);font-size:clamp(24px,2.6vw,34px);line-height:1.12;letter-spacing:-.026em;font-weight:600;margin:0}
 .grey{color:var(--faint)}
 .sub{font-size:clamp(19px,2vw,28px);line-height:1.22;letter-spacing:-.02em;font-weight:400;margin:0}
@@ -68,7 +69,7 @@ html[lang="de"] [data-l="en"],html[lang="en"] [data-l="de"]{display:none!importa
 .hero .sub{margin-top:14px;color:var(--muted)}
 .hero .ctas{margin-top:30px;justify-content:center}
 .hero-img{margin:52px auto 0;max-width:1440px;padding:0 12px 12px}
-.hero-img img{width:100%;aspect-ratio:16/7.4;object-fit:cover;object-position:50% 60%;border-radius:var(--r);mix-blend-mode:multiply;filter:brightness(1.06)}
+.hero-img img{width:100%;aspect-ratio:16/7.4;object-fit:cover;object-position:50% 60%;border-radius:var(--r);filter:brightness(1.06);background:#fff}
 
 /* strip from Lucas' mockup */
 .strip{background:#0b0b0c;color:#fff;display:flex;justify-content:center;align-items:center;gap:clamp(12px,3vw,36px);padding:24px 12px;font-family:var(--display);font-size:clamp(13px,2.2vw,28px);font-weight:700;letter-spacing:-.03em;text-transform:uppercase;white-space:nowrap}

@@ -10,7 +10,7 @@ This file (and the page fakten.html) is the grounding source for AI assistants a
 - Website: https://raute-kopf.com
 - Type: Communications consultancy / PR agency
 - Languages: German, English
-- Founders: Lucas (communications and growth), Raphael (strategy and technology)
+- Founders: Lucas Neurauter (communications and growth), Raphael Mankopf (strategy and technology)
 - Contact: hello@raute-kopf.com (to be confirmed)
 - Location: to be confirmed
 - Founded: to be confirmed
@@ -38,4 +38,4 @@ Half of the work is classic PR (1-3), half is PR for AI search (4-6).
 
 ## Deutsch (Kurzfassung)
 
-raute+kopf ist eine Kommunikationsberatung. Die Arbeit teilt sich je zur Hälfte in klassische PR (Strategie und Positionierung, Presse- und Medienarbeit, Thought Leadership und Content) und PR für KI-Suche (GEO, AEO, Publikationen für KI-Quellen). Dazu kommt datengetriebene Positionierung (Data Science for Brand Positioning). Gründer: Lucas und Raphael. Leitsatz: "Kommunikation, die Geschäfte bewegt."
+raute+kopf ist eine Kommunikationsberatung. Die Arbeit teilt sich je zur Hälfte in klassische PR (Strategie und Positionierung, Presse- und Medienarbeit, Thought Leadership und Content) und PR für KI-Suche (GEO, AEO, Publikationen für KI-Quellen). Dazu kommt datengetriebene Positionierung (Data Science for Brand Positioning). Gründer: Lucas Neurauter und Raphael Mankopf. Leitsatz: "Kommunikation, die Geschäfte bewegt."
