@@ -26,8 +26,8 @@ def L(de, en=None):
 # ---------------------------------------------------------------- people
 # Portraits: initials until photo files arrive in img/team/.
 PEOPLE = {
-    "lucas": {"name": "Lucas Neurauter", "role": ("Gründer · Kommunikation &amp; Wachstum", "Founder · Communications &amp; growth"), "img": None, "initial": "L"},
-    "raphael": {"name": "Raphael Mankopf", "role": ("Gründer · Strategie &amp; Technologie", "Founder · Strategy &amp; technology"), "img": "team/raphael-mankopf.jpg", "initial": "R"},
+    "lucas": {"cv": [("Moderator der B2B Communication Days", "Host of the B2B Communication Days")], "name": "Lucas Neurauter", "role": ("Gründer · Kommunikation &amp; Wachstum", "Founder · Communications &amp; growth"), "img": None, "initial": "L"},
+    "raphael": {"cv": [], "name": "Raphael Mankopf", "role": ("Gründer · Strategie &amp; Technologie", "Founder · Strategy &amp; technology"), "img": "team/raphael-mankopf.jpg", "initial": "R"},
 }
 
 # ---------------------------------------------------------------- the six business areas
@@ -249,26 +249,25 @@ def head(title_de, title_en, desc, base, extra=""):
 {SVG_DEFS}'''
 
 
+NAV = [("leistungen", ("Leistungen", "Services")), ("ansatz", ("Ansatz", "Approach")), ("rauteos", ("rauteOS", "rauteOS")),
+       ("referenzen", ("Referenzen", "References")), ("insights", ("Insights", "Insights")), ("ueber-uns", ("Über uns", "About us")),
+       ("karriere", ("Karriere", "Careers"))]
+
+
 def nav(base, home, cur=""):
-    a = "" if home else base
+    links = "".join(f'<a href="{base}{k}.html"{" aria-current=\"page\"" if cur == k else ""}>{L(*t)}</a>' for k, t in NAV)
     return f'''<header class="gnav">
   <div class="wrap">
-    <a class="logo" href="{a}#start" aria-label="raute+kopf"><img src="{base}logo.png" alt="raute+kopf" width="754" height="142"></a>
+    <a class="logo" href="{base}./" aria-label="raute+kopf"><img src="{base}logo.png" alt="raute+kopf" width="754" height="142"></a>
     <nav id="nav" aria-label="Hauptnavigation">
-      <a href="{a}#raute-kopf">Raute+Kopf</a>
-      <a href="{a}#leistungen"{' aria-current="page"' if cur == "leistungen" else ''}>{L("Leistungen", "Services")}</a>
-      <a href="{a}#ansatz">{L("Ansatz", "Approach")}</a>
-      <a href="{a}#rauteos">rauteOS</a>
-      <a href="{a}#referenzen">{L("Referenzen", "References")}</a>
-      <a href="{a}#insights">Insights</a>
-      <a href="{a}#ueber-uns">{L("Über uns", "About us")}</a>
-      <a href="{base}karriere.html"{' aria-current="page"' if cur == "karriere" else ''}>{L("Karriere", "Careers")}</a>
+      <a href="{base}./"{" aria-current=\"page\"" if home else ""}>Raute+Kopf</a>
+      {links}
     </nav>
     <div class="langs" role="group" aria-label="Sprache / Language">
       <button type="button" data-lang="de" aria-pressed="true" aria-label="Deutsch" title="Deutsch"><svg class="flag"><use href="#de"/></svg></button>
       <button type="button" data-lang="en" aria-pressed="false" aria-label="English" title="English"><svg class="flag"><use href="#gb"/></svg></button>
     </div>
-    <a class="pill pill-blue pill-sm" href="{a}#kontakt">{L("Kontakt", "Contact")}</a>
+    <a class="pill pill-blue pill-sm" href="#kontakt">{L("Kontakt", "Contact")}</a>
     <button class="burger" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menü"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 6h14M2 12h14"/></svg></button>
   </div>
 </header>'''
@@ -278,7 +277,7 @@ def field_url(f, base):
     return f"{base}leistungen/{f['slug']}.html"
 
 
-def footer(base, home):
+def footer(base, home=False):
     a = "" if home else base
     fl = "".join(f'<li><a href="{field_url(f, base)}">{L(*f["title"])}</a></li>' for f in FIELDS)
     return f'''<footer>
@@ -287,10 +286,7 @@ def footer(base, home):
     <div class="f-cols">
       <div><h5>{L("Geschäftsfelder", "Business areas")}</h5><ul>{fl}</ul></div>
       <div><h5>raute+kopf</h5><ul>
-        <li><a href="{a}#raute-kopf">Raute+Kopf</a></li><li><a href="{a}#leistungen">{L("Leistungen", "Services")}</a></li>
-        <li><a href="{a}#ansatz">{L("Unser Ansatz", "Our approach")}</a></li><li><a href="{a}#bekannt">{L("Woher kennt man uns", "Where you know us from")}</a></li><li><a href="{a}#referenzen">{L("Referenzen", "References")}</a></li>
-        <li><a href="{a}#insights">Insights</a></li><li><a href="{a}#ueber-uns">{L("Über uns", "About us")}</a></li>
-        <li><a href="{base}karriere.html">{L("Karriere", "Careers")}</a></li><li><a href="{a}#faq">FAQ</a></li></ul></div>
+        <li><a href="{base}./">Raute+Kopf</a></li>{"".join(f'<li><a href="{base}{k}.html">{L(*t)}</a></li>' for k, t in NAV)}<li><a href="{base}faq.html">FAQ</a></li></ul></div>
       <div><h5>{L("Rechtliches", "Legal")}</h5><ul>
         <li><a href="{base}rechtliches.html#impressum">{L("Impressum", "Imprint")}</a></li><li><a href="{base}rechtliches.html#datenschutz">{L("Datenschutz", "Privacy")}</a></li>
         <li><a href="{base}rechtliches.html#agb">{L("AGB", "Terms")}</a></li><li><button id="cookie-open">{L("Cookie-Einstellungen", "Cookie settings")}</button></li></ul></div>
@@ -311,11 +307,16 @@ def footer(base, home):
 '''
 
 
-def portrait(key, tag=True):
+def portrait(key, tag=True, cv=False):
     p = PEOPLE[key]
     inner = f'<img src="img/{p["img"]}" alt="{p["name"]}">' if p["img"] else f'<b aria-hidden="true">{p["initial"]}</b>'
     t = f'<span class="tag">{L("Porträt folgt", "Portrait to follow")}</span>' if (tag and not p["img"]) else ""
-    return f'<div class="tile portrait">{inner}{t}</div>'
+    overlay = ""
+    if cv:
+        items = "".join(f"<li>{L(*c)}</li>" for c in p.get("cv", []))
+        items += f'<li class="todo">{L("Weitere Stationen folgen", "More to follow")}</li>'
+        overlay = f'<div class="cv" aria-hidden="true"><span class="eyebrow">{L("Kurz-CV", "Short CV")}</span><strong>{p["name"]}</strong><ul>{items}</ul></div>'
+    return f'<div class="tile portrait{" has-cv" if cv else ""}" tabindex="{0 if cv else -1}">{inner}{t}{overlay}</div>'
 
 
 def field_tile(f, base):
@@ -342,6 +343,47 @@ def faq_schema(items, lang=0):
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>"
 
 
+def process_card():
+    steps = [
+        (("Markt, Zielgruppen und Themen analysiert", "Market, audiences and topics analysed"), ("mit rauteOS", "with rauteOS"), ("erledigt", "done")),
+        (("Positionierung und Kernbotschaften freigegeben", "Positioning and key messages approved"), ("gemeinsam mit Dir", "together with you"), ("erledigt", "done")),
+        (("Themen in Redaktionen platziert", "Topics placed with newsrooms"), ("Presse- &amp; Medienarbeit", "Press &amp; media relations"), ("erledigt", "done")),
+        (("Fakten und Inhalte KI-fähig gemacht", "Facts and content made AI-ready"), ("GEO &amp; AEO", "GEO &amp; AEO"), ("erledigt", "done")),
+        (("Sichtbarkeit in Medien und KI-Antworten gemessen", "Visibility in media and AI answers measured"), ("laufend", "ongoing"), ("läuft", "running")),
+    ]
+    rows = "".join(f'<li><i aria-hidden="true"></i><span><b>{L(*a)}</b> <em>{L(*b)}</em></span><small>{L(*c)}</small></li>' for a, b, c in steps)
+    return f'''  <section class="sec tight">
+    <div class="wrap">
+      <div class="head rise"><span class="eyebrow">{L("So arbeiten wir", "How we work")}</span><h2 class="h2">{L("Vom Gespräch zur Antwort. <span class=\"grey\">Schritt für Schritt.</span>", "From conversation to answer. <span class=\"grey\">Step by step.</span>")}</h2></div>
+      <div class="proc-panel rise">
+        <div class="proc-card" data-proc>
+          <div class="proc-top"><span><b>{L("beispiel", "example")}</b> · {L("markteintritt-b2b", "market-entry-b2b")}</span><span class="proc-badge">PR + GEO</span></div>
+          <ol>{rows}</ol>
+        </div>
+      </div>
+      <p class="center rise" style="margin-top:28px"><a class="more" href="ansatz.html">{L("Unser Ansatz im Detail ›", "Our approach in detail ›")}</a></p>
+    </div>
+  </section>
+'''
+
+
+def explore():
+    cards = [("ansatz", ("Ansatz", "Approach"), ("Wir verstehen erst Dein Geschäft.", "First we understand your business."), "gruender-whiteboard.jpg"),
+             ("referenzen", ("Referenzen", "References"), ("Woher kennt man uns.", "Where you know us from."), "lucas-buehne.jpg"),
+             ("ueber-uns", ("Über uns", "About us"), ("Zwei Perspektiven. Eine Idee.", "Two perspectives. One idea."), "team/raphael-mankopf.jpg"),
+             ("rauteos", ("rauteOS", "rauteOS"), ("Ein gutes Gespür. Plus bessere Daten.", "Good instinct. Plus better data."), "daten.jpg"),
+             ("insights", ("Insights", "Insights"), ("Gedanken zu PR und KI-Suche.", "Thoughts on PR and AI search."), "stock/zeitung.jpg"),
+             ("karriere", ("Karriere", "Careers"), ("Arbeite an der Kommunikation von morgen.", "Work on tomorrow’s communication."), "meetingraum.jpg")]
+    tiles = "".join(f'<a class="tile ex rise" href="{k}.html"><img src="img/{img}" alt="" loading="lazy"><div><span class="eyebrow">{L(*e)}</span><h4>{L(*t)}</h4><span class="more">{L("Ansehen ›", "View ›")}</span></div></a>' for k, e, t, img in cards)
+    return f'''  <section class="sec tight">
+    <div class="wrap">
+      <div class="head rise"><span class="eyebrow">{L("Mehr entdecken", "Explore")}</span><h2 class="h2">raute+kopf <span class="grey">{L("im Überblick.", "at a glance.")}</span></h2></div>
+      <div class="grid3">{tiles}</div>
+    </div>
+  </section>
+'''
+
+
 CONTACT_COPY = (
     "Du willst in Redaktionen und in den Antworten von ChatGPT, Perplexity und Gemini vorkommen, ein Thema voranbringen oder Deine Kommunikation fit für die KI-Suche machen? Dann lass uns darüber sprechen.",
     "You want to appear in newsrooms and in the answers of ChatGPT, Perplexity and Gemini, push a topic forward or make your communication fit for AI search? Then let’s talk about it.",
@@ -349,7 +391,7 @@ CONTACT_COPY = (
 
 
 def contact_band(base):
-    return f'''<section class="contact glow" id="kontakt">
+    return f'''<section class="contact" id="kontakt">
     <div class="wrap rise">
       <h2 class="h1">{L("Etwas vor? Wir auch.", "Got plans? So do we.")}</h2>
       <p class="lead">{L(*CONTACT_COPY)}</p>
@@ -376,7 +418,8 @@ HOME_FAQ = [
 ]
 
 
-def home():
+def sections():
+    """Every content block of the site, keyed by name; pages pick from these."""
     base = ""
     classic = "".join(field_tile(f, base) for f in FIELDS if f["group"] == "classic")
     ai = "".join(field_tile(f, base) for f in FIELDS if f["group"] == "ai")
@@ -401,13 +444,8 @@ def home():
     appear_html = "".join(f'<div class="tile appear rise"><h4>{L(*t)}</h4><p>{L(*d)}</p><span class="tag">{L("Folgt", "Coming soon")}</span></div>' for t, d in appear)
     posts_html = "".join(f'''<article class="tile post rise"><img src="img/{img}" alt="" loading="lazy"><div class="body"><span class="kicker">{L(*k)}</span><h4>{L(*t)}</h4><p>{L(*p)}</p><span class="tag">{L("Beitrag folgt", "Article to follow")}</span></div></article>''' for img, k, t, p in posts)
 
-    page = head("raute+kopf · Kommunikation, die Geschäfte bewegt", "raute+kopf · Communication that moves business",
-                "raute+kopf – Commercial Communications &amp; Consulting. Klassische PR und PR für KI-Suche (GEO, AEO) auf Basis datengetriebener Positionierung.",
-                base, faq_schema(HOME_FAQ))
-    page += nav(base, True)
-    page += f'''
-<main id="start">
-  <section class="hero glow">
+    S = {}
+    S['hero'] = f'''  <section class="hero glow">
     <div class="wrap">
       <span class="eyebrow">Commercial Communications &amp; Consulting</span>
       <h1 class="h1">{L("Kommunikation, die Geschäfte bewegt.", "Communication that moves business.")}</h1>
@@ -419,9 +457,10 @@ def home():
     </div>
     <div class="hero-img rise"><img src="img/hero-plus-crop.jpg" alt="" width="1600" height="1200" fetchpriority="high" data-nofield></div>
   </section>
-  <div class="strip" role="note" aria-label="Strategie, Kommunikation, Umsetzung">{L("Strategie", "Strategy")}<svg aria-hidden="true"><use href="#rk"/></svg>{L("Kommunikation", "Communication")}<svg aria-hidden="true"><use href="#rk"/></svg>{L("Umsetzung", "Execution")}</div>
-
-  <section class="sec" id="raute-kopf">
+'''
+    S['strip'] = f'''  <div class="strip" role="note" aria-label="Strategie, Kommunikation, Umsetzung">{L("Strategie", "Strategy")}<svg aria-hidden="true"><use href="#rk"/></svg>{L("Kommunikation", "Communication")}<svg aria-hidden="true"><use href="#rk"/></svg>{L("Umsetzung", "Execution")}</div>
+'''
+    S['intro'] = f'''  <section class="sec" id="raute-kopf">
     <div class="wrap intro">
       <div class="rise">
         <span class="eyebrow">Raute+Kopf</span>
@@ -434,15 +473,15 @@ def home():
       </div>
     </div>
   </section>
-
-  <section class="sec tight why">
+'''
+    S['why'] = f'''  <section class="sec tight why">
     <div class="wrap">
       <div class="head rise"><span class="eyebrow">{L("Warum raute+kopf", "Why raute+kopf")}</span><h2 class="h2">{L("PR, die auch <span class=\"grey\">Maschinen überzeugt.</span>", "PR that convinces <span class=\"grey\">machines, too.</span>")}</h2></div>
       <div class="grid4">{why_html}</div>
     </div>
   </section>
-
-  <section class="sec tight" id="leistungen">
+'''
+    S['services'] = f'''  <section class="sec tight" id="leistungen">
     <div class="wrap">
       <div class="head rise">
         <span class="eyebrow">{L("Leistungen", "Services")}</span>
@@ -455,8 +494,8 @@ def home():
       <div class="grid3">{ai}</div>
     </div>
   </section>
-
-  <section class="sec tight" id="ansatz">
+'''
+    S['approach'] = f'''  <section class="sec tight" id="ansatz">
     <div class="wrap">
       <div class="head rise"><span class="eyebrow">{L("Unser Ansatz", "Our approach")}</span><h2 class="h2">{L("Wir verstehen erst Dein Geschäft. <span class=\"grey\">Dann erzählen wir Deine Geschichte.</span>", "First we understand your business. <span class=\"grey\">Then we tell your story.</span>")}</h2></div>
       <p class="quote rise">{L("PR beginnt für uns nicht bei einer Pressemitteilung. <span class=\"grey\">Sie beginnt bei der Frage, was Dein Unternehmen erreichen will.</span>", "For us, PR does not start with a press release. <span class=\"grey\">It starts with the question of what your company wants to achieve.</span>")}</p>
@@ -466,25 +505,25 @@ def home():
         <li><div class="n">03</div><h4>{L("Aktivieren", "Activate")}</h4><p>{L("Wir bringen relevante Geschichten in Medien, Gespräche, Kanäle und die Quellen, aus denen KI-Systeme lernen.", "We bring relevant stories into media, conversations, channels and the sources AI systems learn from.")}</p></li>
         <li><div class="n">04</div><h4>{L("Wirkung verstehen", "Understand impact")}</h4><p>{L("Wir betrachten, was Kommunikation zur Wahrnehmung, Reputation und zu konkreten Geschäftschancen beiträgt.", "We look at what communication contributes to perception, reputation and concrete business opportunities.")}</p></li>
       </ol></div>
-      <figure class="rise" style="margin:12px 0 0"><img src="img/stock/team.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/6.5;object-fit:cover;object-position:50% 40%;border-radius:var(--r)"></figure>
+      <figure class="rise" style="margin:12px 0 0"><img src="img/gruender-whiteboard.jpg" alt="Lucas Neurauter und Raphael Mankopf am Whiteboard" loading="lazy" style="width:100%;aspect-ratio:16/7;object-fit:cover;object-position:50% 30%;border-radius:var(--r)"></figure>
     </div>
   </section>
-
-  <section class="sec tight">
+'''
+    S['sectors'] = f'''  <section class="sec tight">
     <div class="wrap center">
       <div class="head rise" style="margin-bottom:32px"><span class="eyebrow">{L("Für wen wir arbeiten", "Who we work for")}</span><h2 class="h2">{L("Unternehmen mit <span class=\"grey\">etwas zu sagen.</span>", "Companies with <span class=\"grey\">something to say.</span>")}</h2></div>
       <div class="sectors rise">{sectors_html}</div>
     </div>
   </section>
-
-  <section class="sec tight" id="rauteos">
+'''
+    S['rauteos'] = f'''  <section class="sec tight" id="rauteos">
     <div class="wrap">
       <div class="tile os rise">
         <div class="os-copy">
           <span class="eyebrow">rauteOS</span>
           <h3 class="h2" style="font-size:clamp(30px,3.4vw,44px);margin-top:8px">{L("Ein gutes Gespür. <span class=\"grey\">Plus bessere Daten.</span>", "Good instinct. <span class=\"grey\">Plus better data.</span>")}</h3>
           <p>{L("Wir entwickeln rauteOS als eigenes Intelligence-System für Kommunikation. Damit wir schneller relevante Chancen erkennen, fundierter beraten und mehr Zeit für die Ideen haben, die wirklich zählen.", "We are building rauteOS as our own intelligence system for communication. So we spot relevant opportunities faster, advise on firmer ground and have more time for the ideas that really count.")}</p>
-          <div class="os-note"><h4>{L("Technologie, die uns besser macht. Nicht unpersönlicher.", "Technology that makes us better. Not less personal.")}</h4><p>{L("Strategie, Kreativität und Beziehungen bleiben menschlich. Technologie hilft uns, Muster zu erkennen, Chancen früher zu sehen und unsere Arbeit konsequent weiterzuentwickeln.", "Strategy, creativity and relationships stay human. Technology helps us recognise patterns, see opportunities earlier and keep improving our work.")}</p><a class="more" href="#ansatz">{L("Mehr über unseren Ansatz erfahren ›", "More about our approach ›")}</a></div>
+          <div class="os-note"><h4>{L("Technologie, die uns besser macht. Nicht unpersönlicher.", "Technology that makes us better. Not less personal.")}</h4><p>{L("Strategie, Kreativität und Beziehungen bleiben menschlich. Technologie hilft uns, Muster zu erkennen, Chancen früher zu sehen und unsere Arbeit konsequent weiterzuentwickeln.", "Strategy, creativity and relationships stay human. Technology helps us recognise patterns, see opportunities earlier and keep improving our work.")}</p><a class="more" href="ansatz.html">{L("Mehr über unseren Ansatz erfahren ›", "More about our approach ›")}</a></div>
         </div>
         <div class="os-ui">
           <div class="os-bar"><span>RAUTEOS / SIGNALS</span><span><i></i><i></i><i></i></span></div>
@@ -496,8 +535,8 @@ def home():
       </div>
     </div>
   </section>
-
-  <section class="sec tight" id="bekannt">
+'''
+    S['known'] = f'''  <section class="sec tight" id="bekannt">
     <div class="wrap">
       <div class="head rise"><span class="eyebrow">{L("Bühne &amp; Medien", "Stage &amp; media")}</span><h2 class="h2">{L("Woher kennt man uns.", "Where you know us from.")}</h2></div>
       <div class="stage rise">
@@ -508,8 +547,8 @@ def home():
       <div class="grid3" style="margin-top:12px">{appear_html}</div>
     </div>
   </section>
-
-  <section class="sec tight" id="referenzen">
+'''
+    S['work'] = f'''  <section class="sec tight" id="referenzen">
     <div class="wrap">
       <div class="head rise"><span class="eyebrow">{L("Referenzen", "References")}</span><h2 class="h2">{L("Unsere Arbeit.", "Our work.")}</h2><p class="lead">{L("Projekte, in denen wir Kommunikation und KI-Sichtbarkeit für unsere Kunden verbinden.", "Projects in which we combine communication and AI visibility for our clients.")}</p></div>
       <div class="grid2">
@@ -523,15 +562,15 @@ def home():
       </div>
     </div>
   </section>
-
-  <section class="sec tight" id="insights">
+'''
+    S['insights'] = f'''  <section class="sec tight" id="insights">
     <div class="wrap">
       <div class="head rise"><span class="eyebrow">Insights</span><h2 class="h2">{L("Gedanken zu PR <span class=\"grey\">und KI-Suche.</span>", "Thoughts on PR <span class=\"grey\">and AI search.</span>")}</h2></div>
       <div class="grid3">{posts_html}</div>
     </div>
   </section>
-
-  <section class="sec tight" id="ueber-uns">
+'''
+    S['about'] = f'''  <section class="sec tight" id="ueber-uns">
     <div class="wrap">
       <div class="head rise"><span class="eyebrow">{L("Über uns", "About us")}</span><h2 class="h2">{L("Zwei Perspektiven. <span class=\"grey\">Eine Idee.</span>", "Two perspectives. <span class=\"grey\">One idea.</span>")}</h2></div>
       <div class="about-text rise">
@@ -539,25 +578,47 @@ def home():
         <p class="lead">{L("Wir bringen journalistisches Denken, Kommunikationsberatung und datengetriebene Perspektiven an einen Tisch. Wir arbeiten direkt, partnerschaftlich und mit dem Anspruch, für unsere Kunden relevante Ergebnisse zu schaffen.", "We bring journalistic thinking, communications consulting and data-driven perspectives to one table. We work directly, as partners, and with the ambition to deliver results that matter to our clients.")}</p>
       </div>
       <div class="grid3">
-        <article class="person rise">{portrait("lucas")}<h4>{PEOPLE["lucas"]["name"]}</h4><p>{L(*PEOPLE["lucas"]["role"])}</p></article>
-        <article class="person rise">{portrait("raphael")}<h4>{PEOPLE["raphael"]["name"]}</h4><p>{L(*PEOPLE["raphael"]["role"])}</p></article>
+        <article class="person rise">{portrait("lucas", cv=True)}<h4>{PEOPLE["lucas"]["name"]}</h4><p>{L(*PEOPLE["lucas"]["role"])}</p></article>
+        <article class="person rise">{portrait("raphael", cv=True)}<h4>{PEOPLE["raphael"]["name"]}</h4><p>{L(*PEOPLE["raphael"]["role"])}</p></article>
         <article class="person rise"><div class="tile portrait"><b aria-hidden="true">A</b><span class="tag">{L("Name folgt", "Name to follow")}</span></div><h4>Advisor</h4><p>{L("Beratung &amp; Netzwerk", "Advice &amp; network")}</p></article>
       </div>
     </div>
   </section>
-
-  <section class="sec tight" id="faq">
+'''
+    S['faq'] = f'''  <section class="sec tight" id="faq">
     <div class="wrap">
       <div class="head rise"><span class="eyebrow">FAQ</span><h2 class="h2">{L("Häufige Fragen.", "Frequently asked questions.")}</h2></div>
       {faq_block(HOME_FAQ)}
     </div>
   </section>
-
-  {contact_band(base)}
-</main>
 '''
-    page += footer(base, True)
-    return page
+    S['process'] = process_card()
+    S['explore'] = explore()
+    return S
+
+
+PAGES = {
+    "index": (("raute+kopf · Kommunikation, die Geschäfte bewegt", "raute+kopf · Communication that moves business"), ["hero", "strip", "intro", "services", "process", "explore"]),
+    "leistungen": (("Leistungen · raute+kopf", "Services · raute+kopf"), ["services", "sectors"]),
+    "ansatz": (("Ansatz · raute+kopf", "Approach · raute+kopf"), ["approach", "process", "why"]),
+    "rauteos": (("rauteOS · raute+kopf", "rauteOS · raute+kopf"), ["rauteos"]),
+    "referenzen": (("Referenzen · raute+kopf", "References · raute+kopf"), ["known", "work"]),
+    "insights": (("Insights · raute+kopf", "Insights · raute+kopf"), ["insights"]),
+    "ueber-uns": (("Über uns · raute+kopf", "About us · raute+kopf"), ["about"]),
+    "faq": (("FAQ · raute+kopf", "FAQ · raute+kopf"), ["faq"]),
+}
+
+
+def page(name):
+    S = sections()
+    (t_de, t_en), keys = PAGES[name]
+    home = name == "index"
+    out = head(t_de, t_en, "raute+kopf – Commercial Communications &amp; Consulting. Klassische PR und PR für KI-Suche (GEO, AEO) auf Basis datengetriebener Positionierung.",
+               "", faq_schema(HOME_FAQ) if name == "faq" else "")
+    out += nav("", home, name)
+    out += f'\n<main id="start" class="{"home" if home else "subpage"}">\n' + "".join(S[k] for k in keys) + f"\n  {contact_band('')}\n</main>\n"
+    out += footer("", home)
+    return out
 
 
 def karriere():
@@ -566,7 +627,7 @@ def karriere():
     page += nav(base, False, "karriere")
     page += f'''
 <main id="start">
-  <section class="d-hero glow">
+  <section class="d-hero">
     <div class="wrap"><div class="crumbs" style="grid-column:1/-1"><a href="./">raute+kopf</a> › {L("Karriere", "Careers")}</div></div>
     <div class="wrap">
       <div class="rise">
@@ -618,8 +679,8 @@ def detail(f):
     page += nav(base, False, "leistungen")
     page += f'''
 <main id="start">
-  <section class="d-hero glow">
-    <div class="wrap"><div class="crumbs" style="grid-column:1/-1"><a href="../#leistungen">{L("Leistungen", "Services")}</a> › {group} › {L(*f["title"])}</div></div>
+  <section class="d-hero">
+    <div class="wrap"><div class="crumbs" style="grid-column:1/-1"><a href="../leistungen.html">{L("Leistungen", "Services")}</a> › {group} › {L(*f["title"])}</div></div>
     <div class="wrap">
       <div class="rise">
         <span class="eyebrow">{f["n"]} · {L(*f["eyebrow"])}</span>
@@ -690,11 +751,12 @@ def detail(f):
 
 def main():
     (OUT / "leistungen").mkdir(parents=True, exist_ok=True)
-    (OUT / "index.html").write_text(home(), encoding="utf-8")
+    for name in PAGES:
+        (OUT / f"{name}.html").write_text(page(name), encoding="utf-8")
     (OUT / "karriere.html").write_text(karriere(), encoding="utf-8")
     for f in FIELDS:
         (OUT / "leistungen" / f"{f['slug']}.html").write_text(detail(f), encoding="utf-8")
-    print("built", 1 + len(FIELDS), "pages into", OUT)
+    print("built", len(PAGES) + 1 + len(FIELDS), "pages into", OUT)
 
 
 if __name__ == "__main__":

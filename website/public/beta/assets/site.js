@@ -111,6 +111,14 @@ if(cv){
   if(!reduce)(function tick(now){if(visible&&now-last>33){draw(now);last=now}requestAnimationFrame(tick)})(0);
 }
 
+/* process card: steps appear one after another when the card comes into view */
+document.querySelectorAll('[data-proc]').forEach(card=>{
+  const items=[...card.querySelectorAll('li')];
+  if(reduce||!('IntersectionObserver' in window)){items.forEach(li=>li.classList.add('on'));return}
+  const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();items.forEach((li,i)=>setTimeout(()=>li.classList.add('on'),350+i*650))}},{threshold:.4});
+  io.observe(card);
+});
+
 let saved=null;try{saved=localStorage.getItem('rk-lang')}catch(e){}
 setLang(saved==='en'?'en':'de');
 })();
