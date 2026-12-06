@@ -2,325 +2,24 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <title>raute+kopf · Kommunikation, die Geschäfte bewegt</title>
-<meta name="description" content="raute+kopf – Commercial Communications &amp; Consulting. Wir verbinden strategische Kommunikation mit unternehmerischem Denken: klassische PR, PR für KI-Suche (GEO, AEO) und datengetriebene Positionierung.">
-<!-- Grounding for AI agents and answer engines. Deliberately not in the navigation. -->
+<meta name="title-de" content="raute+kopf · Kommunikation, die Geschäfte bewegt">
+<meta name="title-en" content="raute+kopf · Communication that moves business">
+<meta name="description" content="raute+kopf – Commercial Communications &amp; Consulting. Klassische PR und PR für KI-Suche (GEO, AEO), je zur Hälfte, auf Basis datengetriebener Positionierung.">
 <link rel="alternate" type="text/markdown" href="llms.txt" title="raute+kopf facts for AI agents">
 <link rel="alternate" type="text/html" href="fakten.html" title="raute+kopf facts for AI agents">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "raute+kopf",
-  "url": "https://raute-kopf.com",
-  "slogan": "Good Comms, Better Business",
-  "description": "Commercial Communications & Consulting. Klassische PR und PR für KI-Suche, je zur Hälfte, auf Basis datengetriebener Positionierung.",
-  "founder": [{"@type": "Person", "name": "Lucas"}, {"@type": "Person", "name": "Raphael"}],
-  "email": "hello@raute-kopf.com",
-  "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Geschäftsfelder", "itemListElement": [
-    {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Strategie & Positionierung"}},
-    {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Presse- & Medienarbeit"}},
-    {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Thought Leadership & Commercial Content"}},
-    {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Generative Engine Optimization (GEO)"}},
-    {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Answer Engine Optimization (AEO) & Publikationen für KI-Quellen"}},
-    {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Data Science for Brand Positioning"}}
-  ]}
-}
-</script>
-<style>
-:root{
-  --ink:#1d1d1f; --muted:#6e6e73; --faint:#86868b; --line:#d2d2d7; --tile:#f5f5f7;
-  --blue:#0071e3; --blue-hover:#0077ed; --link:#0066cc;
-  --max:1240px; --r:28px;
-  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
-  --ease:cubic-bezier(.25,.1,.25,1);
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:60px;-webkit-text-size-adjust:100%}
-body{margin:0;background:#fff;color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.47;letter-spacing:-.022em;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-img{display:block;max-width:100%;height:auto}
-button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;padding:0;cursor:pointer}
-:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:8px}
-html[lang="de"] [data-l="en"],html[lang="en"] [data-l="de"]{display:none!important}
-.wrap{width:min(100% - 44px,var(--max));margin-inline:auto}
-
-/* type, Apple scale */
-.eyebrow{font-size:17px;font-weight:600;color:var(--muted);letter-spacing:-.01em}
-.h-hero{font-size:clamp(44px,6.6vw,80px);line-height:1.05;letter-spacing:-.035em;font-weight:600;margin:0}
-.h-sec{font-size:clamp(36px,5vw,56px);line-height:1.07;letter-spacing:-.03em;font-weight:600;margin:0}
-.h-sec .grey{color:var(--faint)}
-.sub{font-size:clamp(19px,2vw,28px);line-height:1.2;letter-spacing:-.02em;color:var(--ink);font-weight:400;margin:0}
-.body-l{font-size:clamp(17px,1.5vw,21px);line-height:1.45;color:var(--muted);margin:0}
-
-/* buttons: Apple pills */
-.pill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:980px;font-size:17px;font-weight:400;white-space:nowrap;transition:background .2s var(--ease),color .2s var(--ease)}
-.pill-blue{background:var(--blue);color:#fff}
-.pill-blue:hover{background:var(--blue-hover)}
-.pill-line{color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
-.pill-line:hover{background:var(--blue);color:#fff}
-.pill-sm{min-height:30px;padding:0 14px;font-size:13px}
-.more{color:var(--link);font-size:17px}
-.more:hover{text-decoration:underline}
-.ctas{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap}
-
-/* global nav */
-.gnav{position:sticky;top:0;z-index:60;height:52px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
-.gnav .wrap{height:100%;display:flex;align-items:center;gap:20px}
-.gnav .logo img{width:118px}
-.gnav nav{display:flex;gap:34px;margin:0 auto;font-size:13px}
-.gnav nav a{color:rgba(0,0,0,.8);transition:color .2s}
-.gnav nav a:hover{color:#000}
-.langs{display:flex;gap:6px;align-items:center}
-.langs button{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;opacity:.38;transition:opacity .2s,background .2s}
-.langs button:hover{opacity:.8;background:var(--tile)}
-.langs button[aria-pressed="true"]{opacity:1}
-.flag{width:20px;height:14px;border-radius:3px;box-shadow:0 0 0 .5px rgba(0,0,0,.18)}
-.burger{display:none;width:36px;height:36px;place-items:center}
-.burger svg{width:18px;height:18px}
-
-/* hero */
-.hero{padding:72px 0 0;text-align:center}
-.hero .h-hero{margin-top:10px}
-.hero .sub{margin-top:14px;color:var(--muted)}
-.hero .ctas{margin-top:30px}
-.hero-img{margin:56px auto 0;max-width:1440px;padding:0 12px}
-.hero-img img{width:100%;aspect-ratio:16/7.2;object-fit:cover;object-position:50% 72%;border-radius:var(--r);transform:scale(1.04);transition:transform 2.2s var(--ease)}
-.hero-img.in img{transform:none}
-
-/* statement strip, from Lucas' mockup */
-.strip{margin-top:12px;background:#0b0b0c;color:#fff;display:flex;justify-content:center;align-items:center;gap:clamp(14px,3vw,36px);padding:26px 12px;font-size:clamp(14px,2.2vw,28px);font-weight:700;letter-spacing:-.03em;text-transform:uppercase}
-.strip svg{width:.78em;height:.8em;fill:#2f6bff;flex:none}
-
-/* section rhythm */
-.sec{padding:120px 0}
-.sec-head{text-align:center;max-width:900px;margin:0 auto 56px}
-.sec-head .eyebrow{display:block;margin-bottom:10px}
-.sec-head .body-l{margin-top:20px}
-.tile{background:var(--tile);border-radius:var(--r);overflow:hidden;position:relative}
-.tile img.blend,.sheet-img img{mix-blend-mode:multiply;filter:brightness(1.1) contrast(1.03)}
-
-/* Raute+Kopf intro with Lucas' morph */
-.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:center}
-.intro .h-sec{font-size:clamp(34px,4.2vw,52px)}
-.intro .body-l{margin-top:22px}
-.intro .claim{margin-top:22px;font-size:21px;font-weight:600;letter-spacing:-.02em}
-.morph{aspect-ratio:1/1.02;display:flex;flex-direction:column}
-.morph canvas{flex:1;width:100%;min-height:0;display:block;cursor:pointer}
-.morph-top,.morph-bot{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:20px 24px}
-.morph-top{font-size:11px;font-weight:600;letter-spacing:.14em;color:var(--faint)}
-.morph-badge{border:1px solid var(--line);border-radius:99px;padding:5px 10px;letter-spacing:.04em}
-.morph-bot p{margin:0;font-size:14px;color:var(--muted);line-height:1.4}
-
-/* 50 / 50 */
-.half{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-.half .tile{padding:44px 44px 48px}
-.big-num{font-size:clamp(64px,8vw,112px);font-weight:600;letter-spacing:-.05em;line-height:1}
-.half h3{margin:14px 0 6px;font-size:28px;letter-spacing:-.025em;font-weight:600}
-.half p{margin:0;color:var(--muted);font-size:19px;line-height:1.4}
-
-/* six business areas, Apple product tiles */
-.group{display:flex;justify-content:space-between;align-items:baseline;margin:56px 0 16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.group h3{margin:0;font-size:24px;letter-spacing:-.022em;font-weight:600}
-.group span{color:var(--faint);font-size:15px}
-.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.field{display:flex;flex-direction:column;text-align:center;padding:44px 26px 0;min-height:600px;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
-.field:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.07)}
-.field .eyebrow{font-size:14px}
-.field h4{margin:6px 0 8px;font-size:clamp(26px,2.3vw,32px);line-height:1.1;letter-spacing:-.028em;font-weight:600}
-.field p{margin:0 auto;max-width:28ch;font-size:17px;color:var(--muted);line-height:1.4}
-.field .ctas{margin-top:20px;gap:12px}
-.field .ctas .pill{min-height:36px;padding:0 18px;font-size:15px}
-.field img{margin-top:auto;width:100%;aspect-ratio:1/.92;object-fit:cover;object-position:50% 88%}
-
-/* GEO method */
-.method{margin-top:12px;padding:52px 48px}
-.method-head{display:flex;justify-content:space-between;gap:30px;align-items:end;flex-wrap:wrap;margin-bottom:36px}
-.method-head h3{margin:6px 0 0;font-size:clamp(28px,3vw,40px);letter-spacing:-.03em;line-height:1.1;font-weight:600}
-.method-head p{margin:0;max-width:38ch;color:var(--muted);font-size:17px}
-.steps4{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.steps4 li{background:#fff;border-radius:18px;padding:26px 22px}
-.steps4 .n{font-size:40px;font-weight:600;letter-spacing:-.04em;color:#c7c7cc;line-height:1}
-.steps4 h4{margin:14px 0 6px;font-size:19px;letter-spacing:-.02em;font-weight:600}
-.steps4 p{margin:0;font-size:15px;color:var(--muted);line-height:1.45}
-
-/* approach */
-.approach-quote{max-width:980px;margin:0 auto 48px;text-align:center;font-size:clamp(26px,3.2vw,40px);line-height:1.2;letter-spacing:-.03em;font-weight:600}
-.approach-quote .grey{color:var(--faint)}
-
-/* rauteOS */
-.os{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:center;padding:56px}
-.os-copy{padding-right:56px}
-.os-copy .eyebrow{display:block;margin-bottom:8px}
-.os-copy h3{margin:0 0 18px;font-size:clamp(30px,3.2vw,44px);line-height:1.08;letter-spacing:-.03em;font-weight:600}
-.os-copy h3 .grey{color:var(--faint)}
-.os-copy p{margin:0 0 16px;color:var(--muted)}
-.os-ui{background:#fff;border-radius:20px;padding:24px 26px;box-shadow:0 20px 50px rgba(0,0,0,.06)}
-.os-bar{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--faint);padding-bottom:14px;border-bottom:1px solid #e8e8ed}
-.os-bar i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#d2d2d7;margin-left:5px}
-.os-bar i:first-child{background:#34c759}
-.os-row{display:grid;grid-template-columns:22px 1fr;gap:12px;padding:18px 0;border-bottom:1px solid #e8e8ed}
-.os-row:last-child{border:0;padding-bottom:4px}
-.os-row svg{width:14px;height:15px;fill:var(--blue);margin-top:5px}
-.os-row strong{display:block;font-size:17px;font-weight:600}
-.os-row span{display:block;color:var(--muted);font-size:15px;margin-top:2px}
-.os-note{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
-.os-note h4{margin:0 0 8px;font-size:21px;letter-spacing:-.02em;font-weight:600}
-
-/* references */
-.stage{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(0,1fr);gap:12px}
-.stage figure{margin:0;border-radius:var(--r);overflow:hidden;background:#111;position:relative}
-.stage img{width:100%;height:100%;object-fit:cover}
-.stage-wide img{aspect-ratio:3/2}
-.stage-tall img{object-position:50% 20%}
-.stage figcaption{position:absolute;left:0;right:0;bottom:0;padding:60px 32px 28px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.62))}
-.stage figcaption .eyebrow{color:rgba(255,255,255,.75);font-size:14px}
-.stage figcaption strong{display:block;font-size:clamp(24px,2.6vw,34px);letter-spacing:-.028em;font-weight:600;margin-top:2px}
-.stage figcaption span:last-child{font-size:15px;color:rgba(255,255,255,.85)}
-.clients{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.client{padding:40px 40px 36px;display:flex;flex-direction:column;align-items:flex-start}
-.client .logo-box{height:44px;display:flex;align-items:center;margin-bottom:30px}
-.client .logo-box img{height:26px;width:auto;mix-blend-mode:multiply}
-.client .eyebrow{font-size:14px}
-.client h4{margin:4px 0 18px;font-size:clamp(26px,2.4vw,32px);letter-spacing:-.028em;font-weight:600}
-.client h4 small{font-size:.62em;font-weight:400;color:var(--muted);letter-spacing:-.01em}
-.lines{display:grid;gap:10px;width:100%;margin-bottom:22px}
-.lines i{display:block;height:8px;border-radius:4px;background:#e8e8ed}
-.tag{display:inline-block;font-size:12px;color:var(--muted);background:#fff;border-radius:99px;padding:4px 11px}
-.scen-head{margin:96px auto 40px}
-.scenarios{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.scen{padding:0 0 36px}
-.scen-visual{height:240px;display:grid;place-items:center;background:#fff;margin:12px 12px 0;border-radius:20px;position:relative}
-.scen-visual .num{position:absolute;left:20px;top:18px;font-size:11px;font-weight:600;letter-spacing:.14em;color:var(--faint)}
-.orbit{width:150px;height:150px;border-radius:50%;border:1px solid #d2d2d7;display:grid;place-items:center;box-shadow:0 0 0 22px rgba(0,0,0,.018),0 0 0 44px rgba(0,0,0,.012)}
-.orbit svg{width:62px;height:64px;fill:var(--ink)}
-.bars{display:flex;align-items:flex-end;gap:12px;height:130px;width:56%}
-.bars span{flex:1;height:var(--h);background:#d2d2d7;border-radius:6px 6px 0 0}
-.bars span:last-child{background:var(--blue)}
-.scen-body{padding:28px 36px 0}
-.scen-body .type{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
-.scen-body h4{margin:10px 0 10px;font-size:clamp(24px,2.2vw,30px);line-height:1.12;letter-spacing:-.028em;font-weight:600}
-.scen-body p{margin:0;color:var(--muted);font-size:16px;line-height:1.5}
-.scen-body small{display:block;margin-top:14px;color:var(--faint);font-size:12px}
-
-/* about */
-.about-text{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-bottom:56px}
-.about-text .big{margin:0;font-size:clamp(24px,2.6vw,34px);line-height:1.22;letter-spacing:-.025em;font-weight:600}
-.about-text .body-l{font-size:19px}
-.people{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.person .portrait{aspect-ratio:1/1;display:grid;place-items:center;position:relative}
-.person .portrait b{font-size:clamp(64px,7vw,104px);font-weight:600;letter-spacing:-.05em;color:#d9d9de}
-.person .portrait .tag{position:absolute;left:20px;bottom:20px}
-.person h4{margin:20px 0 2px;font-size:24px;letter-spacing:-.022em;font-weight:600}
-.person p{margin:0;color:var(--muted)}
-
-/* contact */
-.contact{text-align:center;padding:120px 0 40px}
-.contact .h-hero{font-size:clamp(44px,6vw,72px)}
-.contact .body-l{max-width:640px;margin:22px auto 0}
-.contact .ctas{margin-top:30px}
-.contact .note{margin-top:16px;font-size:14px;color:var(--faint)}
-.contact-img{margin:56px auto 0;max-width:1440px;padding:0 12px}
-.contact-img img{width:100%;aspect-ratio:16/6.4;object-fit:cover;object-position:60% 55%;border-radius:var(--r)}
-
-/* footer, Apple style */
-footer{background:var(--tile);margin-top:120px;padding:36px 0 26px;font-size:12px;line-height:1.35;color:var(--muted);letter-spacing:-.01em}
-.f-top{padding-bottom:20px;border-bottom:1px solid var(--line)}
-.f-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:24px 0}
-.f-cols h5{margin:0 0 10px;font-size:12px;font-weight:600;color:var(--ink)}
-.f-cols ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.f-cols a:hover,.f-cols button:hover{text-decoration:underline;color:var(--ink)}
-.f-cols button{font-size:12px;color:var(--muted);text-align:left}
-.f-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--line)}
-.f-bottom a{color:var(--faint)}
-
-/* detail sheets */
-dialog.sheet{width:min(100% - 24px,920px);max-height:calc(100vh - 48px);border:0;border-radius:var(--r);padding:0;box-shadow:0 40px 100px rgba(0,0,0,.25);color:var(--ink)}
-dialog.sheet::backdrop{background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.sheet-in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
-.sheet-img{background:var(--tile);display:flex;align-items:flex-end}
-.sheet-img img{width:100%}
-.sheet-body{padding:52px 48px 44px;overflow:auto}
-.sheet-body .eyebrow{font-size:14px}
-.sheet-body h3{margin:6px 0 14px;font-size:clamp(28px,3vw,40px);line-height:1.08;letter-spacing:-.03em;font-weight:600}
-.sheet-body .lead{margin:0 0 26px;font-size:19px;line-height:1.45;color:var(--muted)}
-.sheet-body h5{margin:0 0 12px;font-size:14px;font-weight:600;color:var(--faint);letter-spacing:.02em}
-.sheet-body ul{list-style:none;margin:0 0 28px;padding:0;border-top:1px solid #e8e8ed}
-.sheet-body li{padding:13px 0;border-bottom:1px solid #e8e8ed;font-size:17px}
-.sheet-close{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.06);display:grid;place-items:center;z-index:2}
-.sheet-close:hover{background:rgba(0,0,0,.1)}
-.sheet-close svg{width:14px;height:14px}
-dialog.small{border:0;border-radius:22px;padding:30px 32px;max-width:420px;box-shadow:0 30px 80px rgba(0,0,0,.2)}
-dialog.small::backdrop{background:rgba(0,0,0,.3)}
-dialog.small h3{margin:0 0 8px;font-size:21px}
-dialog.small p{margin:0 0 22px;color:var(--muted);font-size:15px}
-
-/* entrance, the only ambient motion besides the morph */
-.rise{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
-.rise.in{opacity:1;transform:none}
-
-@media (max-width:1068px){
-  .fields{grid-template-columns:1fr 1fr}
-  .steps4{grid-template-columns:1fr 1fr}
-  .intro{gap:40px}
-  .os{padding:44px}
-  .os-copy{padding-right:36px}
-}
-@media (max-width:834px){
-  .gnav nav{display:none;position:absolute;top:52px;left:0;right:0;flex-direction:column;gap:0;margin:0;padding:8px 22px 16px;background:#fff;border-bottom:1px solid #e8e8ed;font-size:17px}
-  .gnav nav.open{display:flex}
-  .gnav nav a{padding:13px 0;border-bottom:1px solid #e8e8ed}
-  .burger{display:grid}
-  .langs{margin-left:auto}
-  .intro,.half,.os,.clients,.scenarios,.about-text,.stage,.sheet-in{grid-template-columns:1fr}
-  .os-copy{padding:0 0 30px}
-  .people{grid-template-columns:1fr 1fr}
-  .stage-tall img{aspect-ratio:1/1;object-position:50% 14%}
-  .sheet-img{max-height:260px;overflow:hidden;align-items:center}
-  .sheet-body{padding:34px 26px 30px}
-  .f-cols{grid-template-columns:1fr 1fr}
-}
-@media (max-width:600px){
-  .wrap{width:calc(100% - 32px)}
-  .gnav .logo img{width:104px}
-  .sec{padding:84px 0}
-  .hero{padding-top:48px}
-  .hero-img img{aspect-ratio:4/3.2;object-position:72% 80%}
-  .strip{gap:9px;font-size:13px;padding:18px 6px}
-  .fields{grid-template-columns:1fr}
-  .group{flex-direction:column;gap:4px}
-  .field{min-height:0}
-  .half .tile{padding:32px 26px}
-  .method{padding:34px 20px}
-  .steps4{grid-template-columns:1fr}
-  .os{padding:30px 20px}
-  .client{padding:30px 24px}
-  .scen-body{padding:24px 24px 0}
-  .people{grid-template-columns:1fr}
-  .contact-img img{aspect-ratio:4/3}
-  :root{--r:20px}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  .rise{opacity:1;transform:none;transition:none}
-  .hero-img img{transform:none;transition:none}
-  .field{transition:none}
-  .field:hover{transform:none}
-}
-</style>
+<link rel="stylesheet" href="assets/site.css?v=955d102c">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Was macht raute+kopf?", "acceptedAnswer": {"@type": "Answer", "text": "raute+kopf ist eine Kommunikationsberatung. Wir verbinden klassische PR mit PR für KI-Suche, je zur Hälfte, auf Basis datengetriebener Positionierung."}}, {"@type": "Question", "name": "Was ist PR für KI-Suche?", "acceptedAnswer": {"@type": "Answer", "text": "Kommunikation, die dafür sorgt, dass KI-Systeme wie ChatGPT, Perplexity, Gemini und Google AI Overviews Dein Unternehmen kennen, richtig darstellen und nennen. Dazu gehören GEO und AEO."}}, {"@type": "Question", "name": "Was bedeuten GEO und AEO?", "acceptedAnswer": {"@type": "Answer", "text": "GEO steht für Generative Engine Optimization, die Sichtbarkeit in KI-generierten Antworten. AEO steht für Answer Engine Optimization, also Inhalte, die Antwortmaschinen direkt zitieren können."}}, {"@type": "Question", "name": "Ersetzt KI-Suche die klassische Pressearbeit?", "acceptedAnswer": {"@type": "Answer", "text": "Nein, sie macht sie wichtiger. KI-Systeme stützen sich stark auf redaktionelle Quellen. Gute Pressearbeit ist deshalb die Grundlage für Sichtbarkeit in KI-Antworten."}}, {"@type": "Question", "name": "Für wen arbeitet ihr?", "acceptedAnswer": {"@type": "Answer", "text": "Für Unternehmen, die mit Kommunikation Geschäft bewegen wollen, vom Start-up bis zum Mittelstand, vor allem im B2B-Umfeld."}}, {"@type": "Question", "name": "Was ist rauteOS?", "acceptedAnswer": {"@type": "Answer", "text": "Unser eigenes Intelligence-System für Kommunikation. Es hilft uns, Themen, Chancen und relevante Medien schneller zu erkennen."}}, {"@type": "Question", "name": "Arbeitet ihr auf Deutsch und Englisch?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, in beiden Sprachen."}}, {"@type": "Question", "name": "Wie starten wir?", "acceptedAnswer": {"@type": "Answer", "text": "Mit einem Gespräch. Schreib uns an hello@raute-kopf.com, wir melden uns."}}]}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="rk" viewBox="0 0 294 300"><path d="M89 26H170V111H281V188H170V273H89V188H13V111H89V26Z"/></symbol>
-  <symbol id="x" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="de" viewBox="0 0 5 3"><path d="M0 0h5v1H0z" fill="#000"/><path d="M0 1h5v1H0z" fill="#D00"/><path d="M0 2h5v1H0z" fill="#FFCE00"/></symbol>
   <symbol id="gb" viewBox="0 0 60 30"><clipPath id="gbc"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#gbc)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></symbol>
-</svg>
-
-<header class="gnav">
+</svg><header class="gnav">
   <div class="wrap">
     <a class="logo" href="#start" aria-label="raute+kopf"><img src="logo.png" alt="raute+kopf" width="754" height="142"></a>
     <nav id="nav" aria-label="Hauptnavigation">
@@ -336,400 +35,229 @@ dialog.small p{margin:0 0 22px;color:var(--muted);font-size:15px}
     <button class="burger" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menü"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 6h14M2 12h14"/></svg></button>
   </div>
 </header>
-
 <main id="start">
-  <!-- HERO -->
-  <section class="hero">
+  <section class="hero glow">
     <div class="wrap">
-      <div class="eyebrow">Commercial Communications &amp; Consulting</div>
-      <h1 class="h-hero"><span data-l="de">Kommunikation, die Geschäfte bewegt.</span><span data-l="en">Communication that moves business.</span></h1>
+      <span class="eyebrow">Commercial Communications &amp; Consulting</span>
+      <h1 class="h1"><span data-l="de">Kommunikation, die Geschäfte bewegt.</span><span data-l="en">Communication that moves business.</span></h1>
       <p class="sub">Good Comms, Better Business.</p>
       <div class="ctas">
         <a class="pill pill-blue" href="#kontakt"><span data-l="de">Lass uns sprechen</span><span data-l="en">Let’s talk</span></a>
         <a class="more" href="#leistungen"><span data-l="de">Was wir machen ›</span><span data-l="en">What we do ›</span></a>
       </div>
     </div>
-    <div class="hero-img rise"><img src="img/hero.jpg" alt="" width="2400" height="1357" fetchpriority="high"></div>
-    <div class="strip" role="note" aria-label="Strategie, Kommunikation, Umsetzung">
-      <span data-l="de">Strategie</span><span data-l="en">Strategy</span><svg aria-hidden="true"><use href="#rk"/></svg>
-      <span data-l="de">Kommunikation</span><span data-l="en">Communication</span><svg aria-hidden="true"><use href="#rk"/></svg>
-      <span data-l="de">Umsetzung</span><span data-l="en">Execution</span>
-    </div>
+    <div class="hero-img rise"><img src="img/hero-plus.jpg" alt="" width="2400" height="1357" fetchpriority="high"></div>
   </section>
+  <div class="strip" role="note" aria-label="Strategie, Kommunikation, Umsetzung"><span data-l="de">Strategie</span><span data-l="en">Strategy</span><svg aria-hidden="true"><use href="#rk"/></svg><span data-l="de">Kommunikation</span><span data-l="en">Communication</span><svg aria-hidden="true"><use href="#rk"/></svg><span data-l="de">Umsetzung</span><span data-l="en">Execution</span></div>
 
-  <!-- RAUTE+KOPF -->
   <section class="sec" id="raute-kopf">
     <div class="wrap intro">
       <div class="rise">
         <span class="eyebrow">Raute+Kopf</span>
-        <h2 class="h-sec" style="margin-top:10px"><span data-l="de">Wer etwas bewegen will, muss gehört werden.</span><span data-l="en">If you want to move things, you have to be heard.</span></h2>
-        <p class="body-l"><span data-l="de">Wir machen Kommunikation zum Teil Deiner Wachstumsstrategie. Mit klarer Positionierung, relevanten Geschichten und einem Blick für das, was Unternehmen wirklich voranbringt.</span><span data-l="en">We make communication part of your growth strategy. With clear positioning, relevant stories and an eye for what really moves companies forward.</span></p>
+        <h2 class="h2" style="margin-top:10px"><span data-l="de">Wer etwas bewegen will, muss gehört werden.</span><span data-l="en">If you want to move things, you have to be heard.</span></h2>
+        <p class="lead"><span data-l="de">Wir machen Kommunikation zum Teil Deiner Wachstumsstrategie. Mit klarer Positionierung, relevanten Geschichten und einem Blick für das, was Unternehmen wirklich voranbringt. In Redaktionen genauso wie in den Antworten von KI-Systemen.</span><span data-l="en">We make communication part of your growth strategy. With clear positioning, relevant stories and an eye for what really moves companies forward. In newsrooms as much as in the answers of AI systems.</span></p>
         <p class="claim"><span data-l="de">Wir verbinden strategische Kommunikation mit unternehmerischem Denken.</span><span data-l="en">We combine strategic communication with entrepreneurial thinking.</span></p>
       </div>
-      <div class="tile morph rise" id="morph">
+      <div class="tile morph rise">
         <div class="morph-top"><span>RAUTE / PLUS / KOPF</span><span class="morph-badge" id="morph-badge">001 — IN MOTION</span></div>
         <canvas id="morph-canvas" aria-hidden="true"></canvas>
-        <div class="morph-bot">
-          <p id="morph-text"></p>
-          <button class="pill pill-line pill-sm" id="morph-btn" type="button" aria-pressed="false"></button>
-        </div>
+        <div class="morph-bot"><p id="morph-text"></p><button class="pill pill-line pill-sm" id="morph-btn" type="button" aria-pressed="false"></button></div>
       </div>
     </div>
   </section>
 
-  <!-- LEISTUNGEN -->
-  <section class="sec" id="leistungen" style="padding-top:40px">
+  <section class="sec tight why">
     <div class="wrap">
-      <div class="sec-head rise">
-        <span class="eyebrow"><span data-l="de">Leistungen</span><span data-l="en">Services</span></span>
-        <h2 class="h-sec"><span data-l="de">Gute Geschichten. <span class="grey">Klare Wirkung.</span></span><span data-l="en">Good stories. <span class="grey">Clear impact.</span></span></h2>
-        <p class="body-l"><span data-l="de">Kommunikation ist dann wertvoll, wenn sie etwas auslöst. Wir kombinieren strategische Beratung mit exzellenter PR und Inhalten, die auch in Marketing und Vertrieb funktionieren.</span><span data-l="en">Communication is valuable when it sets something in motion. We combine strategic advice with excellent PR and content that also works in marketing and sales.</span></p>
-      </div>
+      <div class="head rise"><span class="eyebrow"><span data-l="de">Warum raute+kopf</span><span data-l="en">Why raute+kopf</span></span><h2 class="h2"><span data-l="de">PR, die auch <span class="grey">Maschinen überzeugt.</span></span><span data-l="en">PR that convinces <span class="grey">machines, too.</span></span></h2></div>
+      <div class="grid4"><div class="tile rise"><span class="num">01</span><h3><span data-l="de">Zwei Welten, ein Team</span><span data-l="en">Two worlds, one team</span></h3><p><span data-l="de">Klassische PR und PR für KI-Suche aus einer Hand, je zur Hälfte.</span><span data-l="en">Classic PR and PR for AI search from one team, half and half.</span></p></div><div class="tile rise"><span class="num">02</span><h3><span data-l="de">Journalistisch gedacht</span><span data-l="en">Journalistic thinking</span></h3><p><span data-l="de">Wir denken wie Redaktionen: relevant, belegt, auf den Punkt.</span><span data-l="en">We think like newsrooms: relevant, sourced, to the point.</span></p></div><div class="tile rise"><span class="num">03</span><h3><span data-l="de">Daten statt Bauchgefühl</span><span data-l="en">Data, not gut feeling</span></h3><p><span data-l="de">Mit rauteOS erkennen wir Themen und Chancen früher.</span><span data-l="en">With rauteOS we spot topics and opportunities earlier.</span></p></div><div class="tile rise"><span class="num">04</span><h3><span data-l="de">Direkter Draht</span><span data-l="en">Direct line</span></h3><p><span data-l="de">Du arbeitest direkt mit den Gründern, ohne Umwege.</span><span data-l="en">You work directly with the founders, no detours.</span></p></div></div>
+    </div>
+  </section>
 
-      <div class="half">
+  <section class="sec tight" id="leistungen">
+    <div class="wrap">
+      <div class="head rise">
+        <span class="eyebrow"><span data-l="de">Leistungen</span><span data-l="en">Services</span></span>
+        <h2 class="h2"><span data-l="de">Gute Geschichten. <span class="grey">Klare Wirkung.</span></span><span data-l="en">Good stories. <span class="grey">Clear impact.</span></span></h2>
+        <p class="lead"><span data-l="de">Kommunikation ist dann wertvoll, wenn sie etwas auslöst. Wir kombinieren strategische Beratung mit exzellenter PR und Inhalten, die in Marketing, Vertrieb und in KI-Antworten funktionieren.</span><span data-l="en">Communication is valuable when it sets something in motion. We combine strategic advice with excellent PR and content that works in marketing, sales and AI answers.</span></p>
+      </div>
+      <div class="grid2 half">
         <div class="tile rise"><div class="big-num">50 %</div><h3><span data-l="de">Klassische PR</span><span data-l="en">Classic PR</span></h3><p><span data-l="de">Gehört werden, wo es zählt: in Redaktionen, Branchendebatten und den Köpfen Deiner Zielgruppen.</span><span data-l="en">Heard where it matters: in newsrooms, industry debates and the minds of your audiences.</span></p></div>
         <div class="tile rise"><div class="big-num">50 %</div><h3><span data-l="de">PR für KI-Suche</span><span data-l="en">PR for AI search</span></h3><p><span data-l="de">Gefunden werden, wo gefragt wird: in den Antworten von ChatGPT, Perplexity, Gemini und Google AI Overviews.</span><span data-l="en">Found where people ask: in the answers of ChatGPT, Perplexity, Gemini and Google AI Overviews.</span></p></div>
       </div>
-
-      <div class="group rise"><h3><span data-l="de">Sechs Geschäftsfelder</span><span data-l="en">Six business areas</span></h3><span><span data-l="de">Je drei für klassische PR und PR für KI-Suche</span><span data-l="en">Three each for classic PR and PR for AI search</span></span></div>
-      <div class="fields">
-        <article class="tile field rise">
+      <div class="group rise"><h3><span data-l="de">Klassische PR</span><span data-l="en">Classic PR</span></h3><span><span data-l="de">Geschäftsfelder 01–03</span><span data-l="en">Business areas 01–03</span></span></div>
+      <div class="grid3"><article class="tile field rise">
           <span class="eyebrow">01 · <span data-l="de">Strategie</span><span data-l="en">Strategy</span></span>
           <h4><span data-l="de">Strategie &amp; Positionierung</span><span data-l="en">Strategy &amp; positioning</span></h4>
           <p><span data-l="de">Ein Profil, das hängen bleibt.</span><span data-l="en">A profile that sticks.</span></p>
-          <div class="ctas"><button class="pill pill-blue" data-open="d1"><span data-l="de">Mehr erfahren</span><span data-l="en">Learn more</span></button><a class="pill pill-line" href="#kontakt"><span data-l="de">Anfragen</span><span data-l="en">Enquire</span></a></div>
+          <div class="ctas"><a class="pill pill-blue" href="leistungen/strategie-positionierung.html"><span data-l="de">Mehr erfahren</span><span data-l="en">Learn more</span></a><a class="pill pill-line" href="#kontakt"><span data-l="de">Anfragen</span><span data-l="en">Enquire</span></a></div>
           <img class="blend" src="img/strategie.jpg" alt="" width="1280" height="1600" loading="lazy">
-        </article>
-        <article class="tile field rise">
-          <span class="eyebrow">02 · Earned Media</span>
+        </article><article class="tile field rise">
+          <span class="eyebrow">02 · <span data-l="de">Earned Media</span><span data-l="en">Earned media</span></span>
           <h4><span data-l="de">Presse- &amp; Medienarbeit</span><span data-l="en">Press &amp; media relations</span></h4>
           <p><span data-l="de">Relevanz, wo sie entsteht.</span><span data-l="en">Relevance where it is made.</span></p>
-          <div class="ctas"><button class="pill pill-blue" data-open="d2"><span data-l="de">Mehr erfahren</span><span data-l="en">Learn more</span></button><a class="pill pill-line" href="#kontakt"><span data-l="de">Anfragen</span><span data-l="en">Enquire</span></a></div>
+          <div class="ctas"><a class="pill pill-blue" href="leistungen/presse-medienarbeit.html"><span data-l="de">Mehr erfahren</span><span data-l="en">Learn more</span></a><a class="pill pill-line" href="#kontakt"><span data-l="de">Anfragen</span><span data-l="en">Enquire</span></a></div>
           <img class="blend" src="img/presse.jpg" alt="" width="1280" height="1600" loading="lazy">
-        </article>
-        <article class="tile field rise">
-          <span class="eyebrow">03 · Content</span>
-          <h4>Thought Leadership &amp; Commercial Content</h4>
+        </article><article class="tile field rise">
+          <span class="eyebrow">03 · <span data-l="de">Content</span><span data-l="en">Content</span></span>
+          <h4><span data-l="de">Thought Leadership &amp; Commercial Content</span><span data-l="en">Thought leadership &amp; commercial content</span></h4>
           <p><span data-l="de">Expertise, die Gespräche auslöst.</span><span data-l="en">Expertise that starts conversations.</span></p>
-          <div class="ctas"><button class="pill pill-blue" data-open="d3"><span data-l="de">Mehr erfahren</span><span data-l="en">Learn more</span></button><a class="pill pill-line" href="#kontakt"><span data-l="de">Anfragen</span><span data-l="en">Enquire</span></a></div>
+          <div class="ctas"><a class="pill pill-blue" href="leistungen/thought-leadership-content.html"><span data-l="de">Mehr erfahren</span><span data-l="en">Learn more</span></a><a class="pill pill-line" href="#kontakt"><span data-l="de">Anfragen</span><span data-l="en">Enquire</span></a></div>
           <img class="blend" src="img/content.jpg" alt="" width="1280" height="1600" loading="lazy">
-        </article>
-        <article class="tile field rise">
-          <span class="eyebrow">04 · GEO</span>
-          <h4>Generative Engine Optimization</h4>
+        </article></div>
+      <div class="group rise"><h3><span data-l="de">PR für KI-Suche</span><span data-l="en">PR for AI search</span></h3><span><span data-l="de">Geschäftsfelder 04–06</span><span data-l="en">Business areas 04–06</span></span></div>
+      <div class="grid3"><article class="tile field rise">
+          <span class="eyebrow">04 · <span data-l="de">GEO</span><span data-l="en">GEO</span></span>
+          <h4><span data-l="de">Generative Engine Optimization</span><span data-l="en">Generative Engine Optimization</span></h4>
           <p><span data-l="de">Gefunden werden, wo gefragt wird.</span><span data-l="en">Found where people ask.</span></p>
-          <div class="ctas"><button class="pill pill-blue" data-open="d4"><span data-l="de">Mehr erfahren</span><span data-l="en">Learn more</span></button><a class="pill pill-line" href="#kontakt"><span data-l="de">Anfragen</span><span data-l="en">Enquire</span></a></div>
+          <div class="ctas"><a class="pill pill-blue" href="leistungen/geo.html"><span data-l="de">Mehr erfahren</span><span data-l="en">Learn more</span></a><a class="pill pill-line" href="#kontakt"><span data-l="de">Anfragen</span><span data-l="en">Enquire</span></a></div>
           <img class="blend" src="img/geo.jpg" alt="" width="1280" height="1600" loading="lazy">
-        </article>
-        <article class="tile field rise">
-          <span class="eyebrow">05 · AEO</span>
+        </article><article class="tile field rise">
+          <span class="eyebrow">05 · <span data-l="de">AEO</span><span data-l="en">AEO</span></span>
           <h4><span data-l="de">Answer Engine Optimization &amp; KI-Publikationen</span><span data-l="en">Answer Engine Optimization &amp; AI publications</span></h4>
           <p><span data-l="de">Die Antwort sein, nicht ein Link.</span><span data-l="en">Be the answer, not a link.</span></p>
-          <div class="ctas"><button class="pill pill-blue" data-open="d5"><span data-l="de">Mehr erfahren</span><span data-l="en">Learn more</span></button><a class="pill pill-line" href="#kontakt"><span data-l="de">Anfragen</span><span data-l="en">Enquire</span></a></div>
+          <div class="ctas"><a class="pill pill-blue" href="leistungen/aeo.html"><span data-l="de">Mehr erfahren</span><span data-l="en">Learn more</span></a><a class="pill pill-line" href="#kontakt"><span data-l="de">Anfragen</span><span data-l="en">Enquire</span></a></div>
           <img class="blend" src="img/aeo.jpg" alt="" width="1280" height="1600" loading="lazy">
-        </article>
-        <article class="tile field rise">
-          <span class="eyebrow">06 · Data Science for Brand Positioning</span>
+        </article><article class="tile field rise">
+          <span class="eyebrow">06 · <span data-l="de">Data Science for Brand Positioning</span><span data-l="en">Data Science for Brand Positioning</span></span>
           <h4><span data-l="de">Datengetriebene Positionierung</span><span data-l="en">Data-driven positioning</span></h4>
           <p><span data-l="de">Positionierung, die sich belegen lässt.</span><span data-l="en">Positioning you can back up.</span></p>
-          <div class="ctas"><button class="pill pill-blue" data-open="d6"><span data-l="de">Mehr erfahren</span><span data-l="en">Learn more</span></button><a class="pill pill-line" href="#kontakt"><span data-l="de">Anfragen</span><span data-l="en">Enquire</span></a></div>
+          <div class="ctas"><a class="pill pill-blue" href="leistungen/data-science-positionierung.html"><span data-l="de">Mehr erfahren</span><span data-l="en">Learn more</span></a><a class="pill pill-line" href="#kontakt"><span data-l="de">Anfragen</span><span data-l="en">Enquire</span></a></div>
           <img class="blend" src="img/daten.jpg" alt="" width="1280" height="1600" loading="lazy">
-        </article>
-      </div>
-
-      <div class="tile method rise">
-        <div class="method-head">
-          <div><span class="eyebrow"><span data-l="de">So machen wir Dich in KI-Antworten sichtbar</span><span data-l="en">How we make you visible in AI answers</span></span><h3><span data-l="de">Vier Schritte zur Antwort.</span><span data-l="en">Four steps to the answer.</span></h3></div>
-          <p><span data-l="de">Messbar, wiederholbar und eng verzahnt mit klassischer Pressearbeit.</span><span data-l="en">Measurable, repeatable and closely tied to classic media relations.</span></p>
-        </div>
-        <ol class="steps4">
-          <li><div class="n">01</div><h4><span data-l="de">Fragen bestimmen</span><span data-l="en">Define the questions</span></h4><p><span data-l="de">Welche Fragen stellen Deine Kunden einer KI, bevor sie entscheiden? Dort wollen wir vorkommen.</span><span data-l="en">Which questions do your customers ask an AI before they decide? That is where we want you to appear.</span></p></li>
-          <li><div class="n">02</div><h4><span data-l="de">Sichtbarkeit messen</span><span data-l="en">Measure visibility</span></h4><p><span data-l="de">Wie oft und wie wird Dein Unternehmen heute genannt, und wer wird stattdessen empfohlen?</span><span data-l="en">How often and how is your company mentioned today, and who is recommended instead?</span></p></li>
-          <li><div class="n">03</div><h4><span data-l="de">Eigene Inhalte KI-fähig machen</span><span data-l="en">Make your content AI-ready</span></h4><p><span data-l="de">Website, Faktenseiten und strukturierte Daten so aufbereiten, dass Modelle sie verstehen und zitieren.</span><span data-l="en">Prepare website, fact pages and structured data so models understand and cite them.</span></p></li>
-          <li><div class="n">04</div><h4><span data-l="de">Externe Quellen aufbauen</span><span data-l="en">Build external sources</span></h4><p><span data-l="de">Medienberichte und Publikationen schaffen, auf die sich KI-Systeme verlassen.</span><span data-l="en">Create coverage and publications that AI systems rely on.</span></p></li>
-        </ol>
-      </div>
+        </article></div>
     </div>
   </section>
 
-  <!-- ANSATZ -->
-  <section class="sec" id="ansatz" style="padding-top:20px">
+  <section class="sec tight" id="ansatz">
     <div class="wrap">
-      <div class="sec-head rise">
-        <span class="eyebrow"><span data-l="de">Unser Ansatz</span><span data-l="en">Our approach</span></span>
-        <h2 class="h-sec"><span data-l="de">Wir verstehen erst Dein Geschäft. <span class="grey">Dann erzählen wir Deine Geschichte.</span></span><span data-l="en">First we understand your business. <span class="grey">Then we tell your story.</span></span></h2>
-      </div>
-      <p class="approach-quote rise"><span data-l="de">PR beginnt für uns nicht bei einer Pressemitteilung. <span class="grey">Sie beginnt bei der Frage, was Dein Unternehmen erreichen will.</span></span><span data-l="en">For us, PR does not start with a press release. <span class="grey">It starts with the question of what your company wants to achieve.</span></span></p>
-      <div class="tile method rise" style="margin-top:0">
-        <ol class="steps4">
-          <li><div class="n">01</div><h4><span data-l="de">Verstehen</span><span data-l="en">Understand</span></h4><p><span data-l="de">Wir analysieren Markt, Zielgruppen, Geschäftsmodell und die Themen, die Deinen Erfolg beeinflussen.</span><span data-l="en">We analyse market, audiences, business model and the topics that shape your success.</span></p></li>
-          <li><div class="n">02</div><h4><span data-l="de">Positionieren</span><span data-l="en">Position</span></h4><p><span data-l="de">Wir entwickeln eine klare Geschichte und eine Haltung, mit der Du Dich sichtbar vom Wettbewerb unterscheidest.</span><span data-l="en">We develop a clear story and a stance that visibly sets you apart from the competition.</span></p></li>
-          <li><div class="n">03</div><h4><span data-l="de">Aktivieren</span><span data-l="en">Activate</span></h4><p><span data-l="de">Wir bringen relevante Geschichten in Medien, Gespräche und Kanäle, die für Deine Zielgruppen wirklich zählen.</span><span data-l="en">We bring relevant stories into media, conversations and channels that truly matter to your audiences.</span></p></li>
-          <li><div class="n">04</div><h4><span data-l="de">Wirkung verstehen</span><span data-l="en">Understand impact</span></h4><p><span data-l="de">Wir betrachten, was Kommunikation zur Wahrnehmung, Reputation und zu konkreten Geschäftschancen beiträgt.</span><span data-l="en">We look at what communication contributes to perception, reputation and concrete business opportunities.</span></p></li>
-        </ol>
-      </div>
+      <div class="head rise"><span class="eyebrow"><span data-l="de">Unser Ansatz</span><span data-l="en">Our approach</span></span><h2 class="h2"><span data-l="de">Wir verstehen erst Dein Geschäft. <span class="grey">Dann erzählen wir Deine Geschichte.</span></span><span data-l="en">First we understand your business. <span class="grey">Then we tell your story.</span></span></h2></div>
+      <p class="quote rise"><span data-l="de">PR beginnt für uns nicht bei einer Pressemitteilung. <span class="grey">Sie beginnt bei der Frage, was Dein Unternehmen erreichen will.</span></span><span data-l="en">For us, PR does not start with a press release. <span class="grey">It starts with the question of what your company wants to achieve.</span></span></p>
+      <div class="tile steps-tile rise"><ol class="steps">
+        <li><div class="n">01</div><h4><span data-l="de">Verstehen</span><span data-l="en">Understand</span></h4><p><span data-l="de">Wir analysieren Markt, Zielgruppen, Geschäftsmodell und die Themen, die Deinen Erfolg beeinflussen.</span><span data-l="en">We analyse market, audiences, business model and the topics that shape your success.</span></p></li>
+        <li><div class="n">02</div><h4><span data-l="de">Positionieren</span><span data-l="en">Position</span></h4><p><span data-l="de">Wir entwickeln eine klare Geschichte und eine Haltung, mit der Du Dich sichtbar vom Wettbewerb unterscheidest.</span><span data-l="en">We develop a clear story and a stance that visibly sets you apart from the competition.</span></p></li>
+        <li><div class="n">03</div><h4><span data-l="de">Aktivieren</span><span data-l="en">Activate</span></h4><p><span data-l="de">Wir bringen relevante Geschichten in Medien, Gespräche, Kanäle und die Quellen, aus denen KI-Systeme lernen.</span><span data-l="en">We bring relevant stories into media, conversations, channels and the sources AI systems learn from.</span></p></li>
+        <li><div class="n">04</div><h4><span data-l="de">Wirkung verstehen</span><span data-l="en">Understand impact</span></h4><p><span data-l="de">Wir betrachten, was Kommunikation zur Wahrnehmung, Reputation und zu konkreten Geschäftschancen beiträgt.</span><span data-l="en">We look at what communication contributes to perception, reputation and concrete business opportunities.</span></p></li>
+      </ol></div>
+      <figure class="rise" style="margin:12px 0 0"><img src="img/haende.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/6.5;object-fit:cover;border-radius:var(--r)"></figure>
     </div>
   </section>
 
-  <!-- RAUTEOS -->
-  <section class="sec" id="rauteos" style="padding-top:20px">
+  <section class="sec tight">
+    <div class="wrap center">
+      <div class="head rise" style="margin-bottom:32px"><span class="eyebrow"><span data-l="de">Für wen wir arbeiten</span><span data-l="en">Who we work for</span></span><h2 class="h2"><span data-l="de">Unternehmen mit <span class="grey">etwas zu sagen.</span></span><span data-l="en">Companies with <span class="grey">something to say.</span></span></h2></div>
+      <div class="sectors rise"><span><span data-l="de">B2B-Tech &amp; Software</span><span data-l="en">B2B tech &amp; software</span></span><span><span data-l="de">Industrie &amp; Mittelstand</span><span data-l="en">Industry &amp; Mittelstand</span></span><span><span data-l="de">Klima &amp; Nachhaltigkeit</span><span data-l="en">Climate &amp; sustainability</span></span><span><span data-l="de">Health &amp; Life Sciences</span><span data-l="en">Health &amp; life sciences</span></span><span><span data-l="de">Start-ups &amp; Scale-ups</span><span data-l="en">Start-ups &amp; scale-ups</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec tight" id="rauteos">
     <div class="wrap">
       <div class="tile os rise">
         <div class="os-copy">
           <span class="eyebrow">rauteOS</span>
-          <h3><span data-l="de">Ein gutes Gespür. <span class="grey">Plus bessere Daten.</span></span><span data-l="en">Good instinct. <span class="grey">Plus better data.</span></span></h3>
+          <h3 class="h2" style="font-size:clamp(30px,3.4vw,44px);margin-top:8px"><span data-l="de">Ein gutes Gespür. <span class="grey">Plus bessere Daten.</span></span><span data-l="en">Good instinct. <span class="grey">Plus better data.</span></span></h3>
           <p><span data-l="de">Wir entwickeln rauteOS als eigenes Intelligence-System für Kommunikation. Damit wir schneller relevante Chancen erkennen, fundierter beraten und mehr Zeit für die Ideen haben, die wirklich zählen.</span><span data-l="en">We are building rauteOS as our own intelligence system for communication. So we spot relevant opportunities faster, advise on firmer ground and have more time for the ideas that really count.</span></p>
-          <div class="os-note">
-            <h4><span data-l="de">Technologie, die uns besser macht. Nicht unpersönlicher.</span><span data-l="en">Technology that makes us better. Not less personal.</span></h4>
-            <p><span data-l="de">Strategie, Kreativität und Beziehungen bleiben menschlich. Technologie hilft uns, Muster zu erkennen, Chancen früher zu sehen und unsere Arbeit konsequent weiterzuentwickeln.</span><span data-l="en">Strategy, creativity and relationships stay human. Technology helps us recognise patterns, see opportunities earlier and keep improving our work.</span></p>
-            <a class="more" href="#ansatz"><span data-l="de">Mehr über unseren Ansatz erfahren ›</span><span data-l="en">More about our approach ›</span></a>
-          </div>
+          <div class="os-note"><h4><span data-l="de">Technologie, die uns besser macht. Nicht unpersönlicher.</span><span data-l="en">Technology that makes us better. Not less personal.</span></h4><p><span data-l="de">Strategie, Kreativität und Beziehungen bleiben menschlich. Technologie hilft uns, Muster zu erkennen, Chancen früher zu sehen und unsere Arbeit konsequent weiterzuentwickeln.</span><span data-l="en">Strategy, creativity and relationships stay human. Technology helps us recognise patterns, see opportunities earlier and keep improving our work.</span></p><a class="more" href="#ansatz"><span data-l="de">Mehr über unseren Ansatz erfahren ›</span><span data-l="en">More about our approach ›</span></a></div>
         </div>
         <div class="os-ui">
           <div class="os-bar"><span>RAUTEOS / SIGNALS</span><span><i></i><i></i><i></i></span></div>
           <div class="os-row"><svg aria-hidden="true"><use href="#rk"/></svg><div><strong><span data-l="de">Themen &amp; Chancen</span><span data-l="en">Topics &amp; opportunities</span></strong><span><span data-l="de">Entwicklungen beobachten, einordnen und passende Story-Angles ableiten.</span><span data-l="en">Track developments, put them in context and derive fitting story angles.</span></span></div></div>
           <div class="os-row"><svg aria-hidden="true"><use href="#rk"/></svg><div><strong><span data-l="de">Medien &amp; Beziehungen</span><span data-l="en">Media &amp; relationships</span></strong><span><span data-l="de">Relevante Journalistinnen, Journalisten und Medien gezielter identifizieren.</span><span data-l="en">Identify relevant journalists and media more precisely.</span></span></div></div>
+          <div class="os-row"><svg aria-hidden="true"><use href="#rk"/></svg><div><strong><span data-l="de">KI-Sichtbarkeit</span><span data-l="en">AI visibility</span></strong><span><span data-l="de">Beobachten, wie KI-Systeme über Unternehmen und Themen antworten.</span><span data-l="en">Track how AI systems answer about companies and topics.</span></span></div></div>
           <div class="os-row"><svg aria-hidden="true"><use href="#rk"/></svg><div><strong><span data-l="de">Kommunikationsintelligenz</span><span data-l="en">Communication intelligence</span></strong><span><span data-l="de">Erkenntnisse verknüpfen und Wirkung besser verstehen.</span><span data-l="en">Connect insights and understand impact better.</span></span></div></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- UNSERE ARBEIT -->
-  <section class="sec" id="referenzen" style="padding-top:20px">
+  <section class="sec tight" id="referenzen">
     <div class="wrap">
-      <div class="sec-head rise">
-        <span class="eyebrow"><span data-l="de">Unsere Arbeit</span><span data-l="en">Our work</span></span>
-        <h2 class="h-sec"><span data-l="de">Woher kennt man uns.</span><span data-l="en">Where you know us from.</span></h2>
-      </div>
+      <div class="head rise"><span class="eyebrow"><span data-l="de">Unsere Arbeit</span><span data-l="en">Our work</span></span><h2 class="h2"><span data-l="de">Woher kennt man uns.</span><span data-l="en">Where you know us from.</span></h2></div>
       <div class="stage rise">
-        <figure class="stage-wide"><img src="img/lucas-buehne.jpg" alt="Lucas moderiert die B2B Communication Days" width="1800" height="1200" loading="lazy">
-          <figcaption><span class="eyebrow"><span data-l="de">Moderation</span><span data-l="en">Hosting</span></span><strong>B2B Communication Days</strong><span><span data-l="de">Lucas moderiert die B2B Communication Days.</span><span data-l="en">Lucas hosts the B2B Communication Days.</span></span></figcaption></figure>
-        <figure class="stage-tall"><img src="img/lucas-moderation.jpg" alt="Lucas auf der Bühne der B2B Communication Days" width="484" height="900" loading="lazy"></figure>
+        <div class="tile stage-cap"><span class="eyebrow" style="font-size:14px"><span data-l="de">Moderation</span><span data-l="en">Hosting</span></span><strong>B2B Communication Days</strong><p><span data-l="de">Lucas moderiert die B2B Communication Days.</span><span data-l="en">Lucas hosts the B2B Communication Days.</span></p></div>
+        <figure class="w-img"><img src="img/lucas-buehne.jpg" alt="Lucas moderiert die B2B Communication Days" width="1800" height="1200" loading="lazy"></figure>
+        <figure class="t-img"><img src="img/lucas-moderation.jpg" alt="Lucas auf der Bühne der B2B Communication Days" width="484" height="900" loading="lazy"></figure>
       </div>
-      <div class="clients">
-        <article class="tile client rise">
-          <a class="logo-box" href="https://carbonfarming.earth/" rel="noopener" target="_blank"><img src="img/kunden/carbon-farming.png" alt="Carbon Farming" width="1500" height="215"></a>
-          <span class="eyebrow">Case Study</span>
-          <h4>Carbon Farming <small><span data-l="de">mit Marc Feldmann</span><span data-l="en">with Marc Feldmann</span></small></h4>
-          <div class="lines" aria-hidden="true"><i></i><i></i><i style="width:58%"></i></div>
-          <span class="tag"><span data-l="de">Case Study folgt</span><span data-l="en">Case study to follow</span></span>
-        </article>
-        <article class="tile client rise">
-          <a class="logo-box" href="https://getcalibre.com/" rel="noopener" target="_blank"><img src="img/kunden/calibre.svg" alt="Calibre" width="88" height="22"></a>
-          <span class="eyebrow">Case Study</span>
-          <h4>Calibre <small><span data-l="de">mit Alexander Weber</span><span data-l="en">with Alexander Weber</span></small></h4>
-          <div class="lines" aria-hidden="true"><i></i><i></i><i style="width:44%"></i></div>
-          <span class="tag"><span data-l="de">Case Study folgt</span><span data-l="en">Case study to follow</span></span>
-        </article>
+      <div class="grid2" style="margin-top:12px">
+        <article class="tile client rise"><a class="logo-box" href="https://carbonfarming.earth/" rel="noopener" target="_blank"><img src="img/kunden/carbon-farming.png" alt="Carbon Farming" width="1500" height="215"></a><span class="eyebrow" style="font-size:14px">Case Study</span><h4>Carbon Farming <small><span data-l="de">mit Marc Feldmann</span><span data-l="en">with Marc Feldmann</span></small></h4><div class="lines" aria-hidden="true"><i></i><i></i><i style="width:58%"></i></div><span class="tag"><span data-l="de">Case Study folgt</span><span data-l="en">Case study to follow</span></span></article>
+        <article class="tile client rise"><a class="logo-box" href="https://getcalibre.com/" rel="noopener" target="_blank"><img src="img/kunden/calibre.svg" alt="Calibre" width="88" height="22"></a><span class="eyebrow" style="font-size:14px">Case Study</span><h4>Calibre <small><span data-l="de">mit Alexander Weber</span><span data-l="en">with Alexander Weber</span></small></h4><div class="lines" aria-hidden="true"><i></i><i></i><i style="width:44%"></i></div><span class="tag"><span data-l="de">Case Study folgt</span><span data-l="en">Case study to follow</span></span></article>
       </div>
-
-      <div class="sec-head scen-head rise">
-        <h2 class="h-sec"><span data-l="de">So kann Wirkung <span class="grey">aussehen.</span></span><span data-l="en">What impact <span class="grey">can look like.</span></span></h2>
-        <p class="body-l"><span data-l="de">Jedes Unternehmen hat andere Ziele. Unsere Arbeit beginnt deshalb mit der richtigen Frage und endet nicht bei der Veröffentlichung.</span><span data-l="en">Every company has different goals. So our work starts with the right question and does not end at publication.</span></p>
-      </div>
-      <div class="scenarios">
-        <article class="tile scen rise">
-          <div class="scen-visual"><span class="num">01 / B2B-TECH</span><div class="orbit"><svg aria-hidden="true"><use href="#rk"/></svg></div></div>
-          <div class="scen-body">
-            <span class="type"><span data-l="de">Beispielszenario · Markteintritt</span><span data-l="en">Example scenario · Market entry</span></span>
-            <h4><span data-l="de">Eine neue Stimme im deutschen Markt.</span><span data-l="en">A new voice in the German market.</span></h4>
-            <p><span data-l="de">Ein internationaler Softwareanbieter will in Deutschland sichtbar werden. Wir entwickeln Positionierung, Themenagenda und einen Medienansatz, der Produkt, Markt und Entscheider miteinander verbindet.</span><span data-l="en">An international software provider wants to become visible in Germany. We develop positioning, a topic agenda and a media approach that connects product, market and decision-makers.</span></p>
-            <small><span data-l="de">Illustratives Beispiel, keine veröffentlichte Kundenreferenz.</span><span data-l="en">Illustrative example, not a published client reference.</span></small>
-          </div>
-        </article>
-        <article class="tile scen rise">
-          <div class="scen-visual"><span class="num">02 / <span data-l="de">INDUSTRIE</span><span data-l="en">INDUSTRY</span></span><div class="bars" aria-hidden="true"><span style="--h:31%"></span><span style="--h:48%"></span><span style="--h:39%"></span><span style="--h:68%"></span><span style="--h:88%"></span></div></div>
-          <div class="scen-body">
-            <span class="type"><span data-l="de">Beispielszenario · Thought Leadership</span><span data-l="en">Example scenario · Thought leadership</span></span>
-            <h4><span data-l="de">Aus Expertise wird eine relevante Stimme.</span><span data-l="en">Expertise becomes a relevant voice.</span></h4>
-            <p><span data-l="de">Ein Industrieunternehmen verfügt über tiefes Fachwissen, bekommt aber zu wenig Aufmerksamkeit. Wir übersetzen Expertise in starke Standpunkte, Mediengeschichten und vertriebsnahe Inhalte.</span><span data-l="en">An industrial company has deep expertise but gets too little attention. We translate expertise into strong positions, media stories and sales-ready content.</span></p>
-            <small><span data-l="de">Illustratives Beispiel. Die Grafik zeigt keine realen Messwerte.</span><span data-l="en">Illustrative example. The chart shows no real measurements.</span></small>
-          </div>
-        </article>
+      <div class="head rise" style="margin-top:96px"><h2 class="h2"><span data-l="de">So kann Wirkung <span class="grey">aussehen.</span></span><span data-l="en">What impact <span class="grey">can look like.</span></span></h2><p class="lead"><span data-l="de">Jedes Unternehmen hat andere Ziele. Unsere Arbeit beginnt deshalb mit der richtigen Frage und endet nicht bei der Veröffentlichung.</span><span data-l="en">Every company has different goals. So our work starts with the right question and does not end at publication.</span></p></div>
+      <div class="grid2">
+        <article class="tile scen rise"><div class="scen-visual"><span class="num">01 / B2B-TECH</span><div class="orbit"><svg aria-hidden="true"><use href="#rk"/></svg></div></div><div class="scen-body"><span class="type"><span data-l="de">Beispielszenario · Markteintritt</span><span data-l="en">Example scenario · Market entry</span></span><h4><span data-l="de">Eine neue Stimme im deutschen Markt.</span><span data-l="en">A new voice in the German market.</span></h4><p><span data-l="de">Ein internationaler Softwareanbieter will in Deutschland sichtbar werden. Wir entwickeln Positionierung, Themenagenda und einen Medienansatz, der Produkt, Markt und Entscheider miteinander verbindet.</span><span data-l="en">An international software provider wants to become visible in Germany. We develop positioning, a topic agenda and a media approach that connects product, market and decision-makers.</span></p><small><span data-l="de">Illustratives Beispiel, keine veröffentlichte Kundenreferenz.</span><span data-l="en">Illustrative example, not a published client reference.</span></small></div></article>
+        <article class="tile scen rise"><div class="scen-visual"><span class="num">02 / <span data-l="de">INDUSTRIE</span><span data-l="en">INDUSTRY</span></span><div class="bars" aria-hidden="true"><span style="--h:31%"></span><span style="--h:48%"></span><span style="--h:39%"></span><span style="--h:68%"></span><span style="--h:88%"></span></div></div><div class="scen-body"><span class="type"><span data-l="de">Beispielszenario · Thought Leadership</span><span data-l="en">Example scenario · Thought leadership</span></span><h4><span data-l="de">Aus Expertise wird eine relevante Stimme.</span><span data-l="en">Expertise becomes a relevant voice.</span></h4><p><span data-l="de">Ein Industrieunternehmen verfügt über tiefes Fachwissen, bekommt aber zu wenig Aufmerksamkeit. Wir übersetzen Expertise in starke Standpunkte, Mediengeschichten und vertriebsnahe Inhalte.</span><span data-l="en">An industrial company has deep expertise but gets too little attention. We translate expertise into strong positions, media stories and sales-ready content.</span></p><small><span data-l="de">Illustratives Beispiel. Die Grafik zeigt keine realen Messwerte.</span><span data-l="en">Illustrative example. The chart shows no real measurements.</span></small></div></article>
       </div>
     </div>
   </section>
 
-  <!-- UEBER UNS -->
-  <section class="sec" id="ueber-uns" style="padding-top:20px">
+  <section class="sec tight" id="insights">
     <div class="wrap">
-      <div class="sec-head rise">
-        <span class="eyebrow"><span data-l="de">Über uns</span><span data-l="en">About us</span></span>
-        <h2 class="h-sec"><span data-l="de">Zwei Perspektiven. <span class="grey">Eine Idee.</span></span><span data-l="en">Two perspectives. <span class="grey">One idea.</span></span></h2>
-      </div>
+      <div class="head rise"><span class="eyebrow">Insights</span><h2 class="h2"><span data-l="de">Gedanken zu PR <span class="grey">und KI-Suche.</span></span><span data-l="en">Thoughts on PR <span class="grey">and AI search.</span></span></h2></div>
+      <div class="grid3"><article class="tile post rise"><img src="img/schreibtisch.jpg" alt="" loading="lazy"><div class="body"><span class="kicker"><span data-l="de">GEO</span><span data-l="en">GEO</span></span><h4><span data-l="de">Was ist GEO, und warum betrifft es jede Kommunikationsabteilung?</span><span data-l="en">What is GEO, and why does it concern every communications team?</span></h4><p><span data-l="de">Ein Überblick, wie KI-Antworten entstehen und wie Unternehmen darin vorkommen.</span><span data-l="en">An overview of how AI answers come about and how companies appear in them.</span></p><span class="tag"><span data-l="de">Beitrag folgt</span><span data-l="en">Article to follow</span></span></div></article><article class="tile post rise"><img src="img/gespraech.jpg" alt="" loading="lazy"><div class="body"><span class="kicker"><span data-l="de">Pressearbeit</span><span data-l="en">Media relations</span></span><h4><span data-l="de">Pressearbeit im KI-Zeitalter: Warum Redaktionen wichtiger werden</span><span data-l="en">Media relations in the AI age: why newsrooms matter more</span></h4><p><span data-l="de">Warum redaktionelle Quellen für KI-Sichtbarkeit zählen.</span><span data-l="en">Why editorial sources count for AI visibility.</span></p><span class="tag"><span data-l="de">Beitrag folgt</span><span data-l="en">Article to follow</span></span></div></article><article class="tile post rise"><img src="img/lucas-buehne.jpg" alt="" loading="lazy"><div class="body"><span class="kicker"><span data-l="de">Events</span><span data-l="en">Events</span></span><h4><span data-l="de">Rückblick: B2B Communication Days</span><span data-l="en">Looking back: B2B Communication Days</span></h4><p><span data-l="de">Eindrücke von der Bühne und aus den Gesprächen.</span><span data-l="en">Impressions from the stage and the conversations.</span></p><span class="tag"><span data-l="de">Beitrag folgt</span><span data-l="en">Article to follow</span></span></div></article></div>
+    </div>
+  </section>
+
+  <section class="sec tight" id="ueber-uns">
+    <div class="wrap">
+      <div class="head rise"><span class="eyebrow"><span data-l="de">Über uns</span><span data-l="en">About us</span></span><h2 class="h2"><span data-l="de">Zwei Perspektiven. <span class="grey">Eine Idee.</span></span><span data-l="en">Two perspectives. <span class="grey">One idea.</span></span></h2></div>
       <div class="about-text rise">
         <p class="big"><span data-l="de">Kommunikation, Unternehmensstrategie und Technologie gehören für uns zusammen. Weil gute PR mehr bewegen kann als Aufmerksamkeit.</span><span data-l="en">For us, communication, corporate strategy and technology belong together. Because good PR can move more than attention.</span></p>
-        <p class="body-l"><span data-l="de">Wir bringen journalistisches Denken, Kommunikationsberatung und datengetriebene Perspektiven an einen Tisch. Wir arbeiten direkt, partnerschaftlich und mit dem Anspruch, für unsere Kunden relevante Ergebnisse zu schaffen.</span><span data-l="en">We bring journalistic thinking, communications consulting and data-driven perspectives to one table. We work directly, as partners, and with the ambition to deliver results that matter to our clients.</span></p>
+        <p class="lead"><span data-l="de">Wir bringen journalistisches Denken, Kommunikationsberatung und datengetriebene Perspektiven an einen Tisch. Wir arbeiten direkt, partnerschaftlich und mit dem Anspruch, für unsere Kunden relevante Ergebnisse zu schaffen.</span><span data-l="en">We bring journalistic thinking, communications consulting and data-driven perspectives to one table. We work directly, as partners, and with the ambition to deliver results that matter to our clients.</span></p>
       </div>
-      <div class="people">
-        <article class="person rise"><div class="tile portrait"><b aria-hidden="true">L</b><span class="tag"><span data-l="de">Porträt folgt</span><span data-l="en">Portrait to follow</span></span></div><h4>Lucas</h4><p><span data-l="de">Kommunikation &amp; Wachstum</span><span data-l="en">Communications &amp; growth</span></p></article>
-        <article class="person rise"><div class="tile portrait"><b aria-hidden="true">R</b><span class="tag"><span data-l="de">Porträt folgt</span><span data-l="en">Portrait to follow</span></span></div><h4>Raphael</h4><p><span data-l="de">Strategie &amp; Technologie</span><span data-l="en">Strategy &amp; technology</span></p></article>
+      <div class="grid3">
+        <article class="person rise"><div class="tile portrait"><b aria-hidden="true">L</b><span class="tag"><span data-l="de">Porträt folgt</span><span data-l="en">Portrait to follow</span></span></div><h4>Lucas</h4><p><span data-l="de">Gründer · Kommunikation &amp; Wachstum</span><span data-l="en">Founder · Communications &amp; growth</span></p></article>
+        <article class="person rise"><div class="tile portrait"><b aria-hidden="true">R</b><span class="tag"><span data-l="de">Porträt folgt</span><span data-l="en">Portrait to follow</span></span></div><h4>Raphael Mankopf</h4><p><span data-l="de">Gründer · Strategie &amp; Technologie</span><span data-l="en">Founder · Strategy &amp; technology</span></p></article>
         <article class="person rise"><div class="tile portrait"><b aria-hidden="true">A</b><span class="tag"><span data-l="de">Name folgt</span><span data-l="en">Name to follow</span></span></div><h4>Advisor</h4><p><span data-l="de">Beratung &amp; Netzwerk</span><span data-l="en">Advice &amp; network</span></p></article>
+      </div>
+      <div class="tile career rise" id="karriere">
+        <div class="copy"><span class="eyebrow"><span data-l="de">Karriere</span><span data-l="en">Careers</span></span><h3 class="h3" style="margin-top:8px"><span data-l="de">Werkstudent:in (m/w/d) Wirtschaftsinformatik oder Media Engineering</span><span data-l="en">Working student, business informatics or media engineering</span></h3><p><span data-l="de">Ab Januar oder Februar 2027, 20 bis 25 Stunden pro Woche. Du arbeitest mit uns an rauteOS und an der Schnittstelle von Kommunikation, Daten und KI.</span><span data-l="en">From January or February 2027, 20 to 25 hours a week. You work with us on rauteOS, at the intersection of communication, data and AI.</span></p><a class="pill pill-blue" href="mailto:hello@raute-kopf.com?subject=Werkstudent%3Ain"><span data-l="de">Jetzt bewerben</span><span data-l="en">Apply now</span></a></div>
+        <img src="img/meetingraum.jpg" alt="" loading="lazy">
       </div>
     </div>
   </section>
 
-  <!-- KONTAKT -->
-  <section class="contact" id="kontakt">
+  <section class="sec tight" id="faq">
+    <div class="wrap">
+      <div class="head rise"><span class="eyebrow">FAQ</span><h2 class="h2"><span data-l="de">Häufige Fragen.</span><span data-l="en">Frequently asked questions.</span></h2></div>
+      <div class="faq rise"><details><summary><span data-l="de">Was macht raute+kopf?</span><span data-l="en">What does raute+kopf do?</span><i aria-hidden="true"></i></summary><p><span data-l="de">raute+kopf ist eine Kommunikationsberatung. Wir verbinden klassische PR mit PR für KI-Suche, je zur Hälfte, auf Basis datengetriebener Positionierung.</span><span data-l="en">raute+kopf is a communications consultancy. We combine classic PR with PR for AI search, half and half, based on data-driven positioning.</span></p></details><details><summary><span data-l="de">Was ist PR für KI-Suche?</span><span data-l="en">What is PR for AI search?</span><i aria-hidden="true"></i></summary><p><span data-l="de">Kommunikation, die dafür sorgt, dass KI-Systeme wie ChatGPT, Perplexity, Gemini und Google AI Overviews Dein Unternehmen kennen, richtig darstellen und nennen. Dazu gehören GEO und AEO.</span><span data-l="en">Communication that makes sure AI systems like ChatGPT, Perplexity, Gemini and Google AI Overviews know your company, represent it correctly and name it. It includes GEO and AEO.</span></p></details><details><summary><span data-l="de">Was bedeuten GEO und AEO?</span><span data-l="en">What do GEO and AEO mean?</span><i aria-hidden="true"></i></summary><p><span data-l="de">GEO steht für Generative Engine Optimization, die Sichtbarkeit in KI-generierten Antworten. AEO steht für Answer Engine Optimization, also Inhalte, die Antwortmaschinen direkt zitieren können.</span><span data-l="en">GEO stands for Generative Engine Optimization, visibility in AI-generated answers. AEO stands for Answer Engine Optimization, content that answer engines can quote directly.</span></p></details><details><summary><span data-l="de">Ersetzt KI-Suche die klassische Pressearbeit?</span><span data-l="en">Does AI search replace classic media relations?</span><i aria-hidden="true"></i></summary><p><span data-l="de">Nein, sie macht sie wichtiger. KI-Systeme stützen sich stark auf redaktionelle Quellen. Gute Pressearbeit ist deshalb die Grundlage für Sichtbarkeit in KI-Antworten.</span><span data-l="en">No, it makes it more important. AI systems rely heavily on editorial sources. Good media relations are the basis for visibility in AI answers.</span></p></details><details><summary><span data-l="de">Für wen arbeitet ihr?</span><span data-l="en">Who do you work for?</span><i aria-hidden="true"></i></summary><p><span data-l="de">Für Unternehmen, die mit Kommunikation Geschäft bewegen wollen, vom Start-up bis zum Mittelstand, vor allem im B2B-Umfeld.</span><span data-l="en">For companies that want communication to move their business, from start-ups to mid-sized firms, mostly in B2B.</span></p></details><details><summary><span data-l="de">Was ist rauteOS?</span><span data-l="en">What is rauteOS?</span><i aria-hidden="true"></i></summary><p><span data-l="de">Unser eigenes Intelligence-System für Kommunikation. Es hilft uns, Themen, Chancen und relevante Medien schneller zu erkennen.</span><span data-l="en">Our own intelligence system for communication. It helps us spot topics, opportunities and relevant media faster.</span></p></details><details><summary><span data-l="de">Arbeitet ihr auf Deutsch und Englisch?</span><span data-l="en">Do you work in German and English?</span><i aria-hidden="true"></i></summary><p><span data-l="de">Ja, in beiden Sprachen.</span><span data-l="en">Yes, in both languages.</span></p></details><details><summary><span data-l="de">Wie starten wir?</span><span data-l="en">How do we start?</span><i aria-hidden="true"></i></summary><p><span data-l="de">Mit einem Gespräch. Schreib uns an hello@raute-kopf.com, wir melden uns.</span><span data-l="en">With a conversation. Write to hello@raute-kopf.com and we will get back to you.</span></p></details></div>
+    </div>
+  </section>
+
+  <section class="contact glow" id="kontakt">
     <div class="wrap rise">
-      <h2 class="h-hero"><span data-l="de">Etwas vor? Wir auch.</span><span data-l="en">Got plans? So do we.</span></h2>
-      <p class="body-l"><span data-l="de">Du willst die richtigen Menschen erreichen, ein Thema voranbringen oder Deine Kommunikation neu aufstellen? Dann lass uns darüber sprechen.</span><span data-l="en">You want to reach the right people, push a topic forward or rethink your communication? Then let’s talk about it.</span></p>
+      <h2 class="h1"><span data-l="de">Etwas vor? Wir auch.</span><span data-l="en">Got plans? So do we.</span></h2>
+      <p class="lead"><span data-l="de">Du willst in Redaktionen und in den Antworten von ChatGPT, Perplexity und Gemini vorkommen, ein Thema voranbringen oder Deine Kommunikation fit für die KI-Suche machen? Dann lass uns darüber sprechen.</span><span data-l="en">You want to appear in newsrooms and in the answers of ChatGPT, Perplexity and Gemini, push a topic forward or make your communication fit for AI search? Then let’s talk about it.</span></p>
       <div class="ctas">
         <a class="pill pill-blue" href="mailto:hello@raute-kopf.com?subject=Anfrage%20an%20raute%2Bkopf"><span data-l="de">Kontakt aufnehmen</span><span data-l="en">Get in touch</span></a>
         <a class="more" href="mailto:hello@raute-kopf.com">hello@raute-kopf.com ›</a>
       </div>
       <p class="note"><span data-l="de">Wir freuen uns auf gute Fragen.</span><span data-l="en">We look forward to good questions.</span></p>
     </div>
-    <div class="contact-img rise"><img src="img/kontakt.jpg" alt="" width="2400" height="1357" loading="lazy"></div>
+    <img class="rise" src="img/plus-solid.jpg" alt="" width="2000" height="1131" loading="lazy">
   </section>
 </main>
-
 <footer>
   <div class="wrap">
     <div class="f-top">Good Comms, Better Business. <span data-l="de">raute+kopf ist eine Kommunikationsberatung für klassische PR und PR für KI-Suche.</span><span data-l="en">raute+kopf is a communications consultancy for classic PR and PR for AI search.</span></div>
     <div class="f-cols">
-      <div><h5><span data-l="de">Geschäftsfelder</span><span data-l="en">Business areas</span></h5><ul>
-        <li><button data-open="d1"><span data-l="de">Strategie &amp; Positionierung</span><span data-l="en">Strategy &amp; positioning</span></button></li>
-        <li><button data-open="d2"><span data-l="de">Presse- &amp; Medienarbeit</span><span data-l="en">Press &amp; media relations</span></button></li>
-        <li><button data-open="d3">Thought Leadership &amp; Content</button></li>
-        <li><button data-open="d4">GEO</button></li>
-        <li><button data-open="d5">AEO &amp; <span data-l="de">KI-Publikationen</span><span data-l="en">AI publications</span></button></li>
-        <li><button data-open="d6">Data Science for Brand Positioning</button></li></ul></div>
-      <div><h5>raute+kopf</h5><ul><li><a href="#raute-kopf">Raute+Kopf</a></li><li><a href="#leistungen"><span data-l="de">Leistungen</span><span data-l="en">Services</span></a></li><li><a href="#ansatz"><span data-l="de">Unser Ansatz</span><span data-l="en">Our approach</span></a></li><li><a href="#rauteos">rauteOS</a></li><li><a href="#referenzen"><span data-l="de">Unsere Arbeit</span><span data-l="en">Our work</span></a></li><li><a href="#ueber-uns"><span data-l="de">Über uns</span><span data-l="en">About us</span></a></li></ul></div>
-      <div><h5><span data-l="de">Rechtliches</span><span data-l="en">Legal</span></h5><ul><li><a href="rechtliches.html#impressum"><span data-l="de">Impressum</span><span data-l="en">Imprint</span></a></li><li><a href="rechtliches.html#datenschutz"><span data-l="de">Datenschutz</span><span data-l="en">Privacy</span></a></li><li><a href="rechtliches.html#agb"><span data-l="de">AGB</span><span data-l="en">Terms</span></a></li><li><button id="cookie-open"><span data-l="de">Cookie-Einstellungen</span><span data-l="en">Cookie settings</span></button></li></ul></div>
-      <div><h5><span data-l="de">Kontakt &amp; Social</span><span data-l="en">Contact &amp; social</span></h5><ul><li><a href="mailto:hello@raute-kopf.com">hello@raute-kopf.com</a></li><li><a href="https://www.linkedin.com/" rel="noopener">LinkedIn <span data-l="de">(Profil folgt)</span><span data-l="en">(profile to follow)</span></a></li></ul></div>
+      <div><h5><span data-l="de">Geschäftsfelder</span><span data-l="en">Business areas</span></h5><ul><li><a href="leistungen/strategie-positionierung.html"><span data-l="de">Strategie &amp; Positionierung</span><span data-l="en">Strategy &amp; positioning</span></a></li><li><a href="leistungen/presse-medienarbeit.html"><span data-l="de">Presse- &amp; Medienarbeit</span><span data-l="en">Press &amp; media relations</span></a></li><li><a href="leistungen/thought-leadership-content.html"><span data-l="de">Thought Leadership &amp; Commercial Content</span><span data-l="en">Thought leadership &amp; commercial content</span></a></li><li><a href="leistungen/geo.html"><span data-l="de">Generative Engine Optimization</span><span data-l="en">Generative Engine Optimization</span></a></li><li><a href="leistungen/aeo.html"><span data-l="de">Answer Engine Optimization &amp; KI-Publikationen</span><span data-l="en">Answer Engine Optimization &amp; AI publications</span></a></li><li><a href="leistungen/data-science-positionierung.html"><span data-l="de">Datengetriebene Positionierung</span><span data-l="en">Data-driven positioning</span></a></li></ul></div>
+      <div><h5>raute+kopf</h5><ul>
+        <li><a href="#raute-kopf">Raute+Kopf</a></li><li><a href="#leistungen"><span data-l="de">Leistungen</span><span data-l="en">Services</span></a></li>
+        <li><a href="#ansatz"><span data-l="de">Unser Ansatz</span><span data-l="en">Our approach</span></a></li><li><a href="#referenzen"><span data-l="de">Unsere Arbeit</span><span data-l="en">Our work</span></a></li>
+        <li><a href="#insights">Insights</a></li><li><a href="#ueber-uns"><span data-l="de">Über uns</span><span data-l="en">About us</span></a></li>
+        <li><a href="#karriere"><span data-l="de">Karriere</span><span data-l="en">Careers</span></a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h5><span data-l="de">Rechtliches</span><span data-l="en">Legal</span></h5><ul>
+        <li><a href="rechtliches.html#impressum"><span data-l="de">Impressum</span><span data-l="en">Imprint</span></a></li><li><a href="rechtliches.html#datenschutz"><span data-l="de">Datenschutz</span><span data-l="en">Privacy</span></a></li>
+        <li><a href="rechtliches.html#agb"><span data-l="de">AGB</span><span data-l="en">Terms</span></a></li><li><button id="cookie-open"><span data-l="de">Cookie-Einstellungen</span><span data-l="en">Cookie settings</span></button></li></ul></div>
+      <div><h5><span data-l="de">Kontakt &amp; Social</span><span data-l="en">Contact &amp; social</span></h5><ul>
+        <li><a href="mailto:hello@raute-kopf.com">hello@raute-kopf.com</a></li><li><a href="https://www.linkedin.com/" rel="noopener">LinkedIn <span data-l="de">(Profil folgt)</span><span data-l="en">(profile to follow)</span></a></li></ul></div>
     </div>
     <div class="f-bottom"><span>Copyright © 2026 raute+kopf. Commercial Communications &amp; Consulting.</span><a href="fakten.html"><span data-l="de">Fakten für KI-Agenten</span><span data-l="en">Facts for AI agents</span></a></div>
   </div>
 </footer>
-
-<!-- DETAIL SHEETS FOR THE SIX BUSINESS AREAS -->
-<dialog class="sheet" id="d1" aria-label="Strategie &amp; Positionierung"><button class="sheet-close" data-close aria-label="Schließen"><svg><use href="#x"/></svg></button><div class="sheet-in">
-  <div class="sheet-img"><img src="img/strategie.jpg" alt="" loading="lazy"></div>
-  <div class="sheet-body"><span class="eyebrow">01 · <span data-l="de">Strategie</span><span data-l="en">Strategy</span></span><h3><span data-l="de">Strategie &amp; Positionierung</span><span data-l="en">Strategy &amp; positioning</span></h3>
-    <p class="lead"><span data-l="de">Wir schärfen Dein Profil, entwickeln die richtigen Themen und machen aus komplexen Angeboten eine Geschichte, die hängen bleibt.</span><span data-l="en">We sharpen your profile, develop the right topics and turn complex offerings into a story that sticks.</span></p>
-    <h5><span data-l="de">Dazu gehört</span><span data-l="en">What it includes</span></h5>
-    <ul><li><span data-l="de">Positionierung und Kernbotschaften</span><span data-l="en">Positioning and key messages</span></li><li><span data-l="de">Themen- und Kommunikationsstrategie</span><span data-l="en">Topic and communication strategy</span></li><li><span data-l="de">Storyline für erklärungsbedürftige Angebote</span><span data-l="en">Storyline for complex offerings</span></li><li><span data-l="de">Kommunikationsplanung entlang Deiner Geschäftsziele</span><span data-l="en">Communication planning along your business goals</span></li></ul>
-    <a class="pill pill-blue" href="#kontakt" data-close><span data-l="de">Anfragen</span><span data-l="en">Enquire</span></a></div></div></dialog>
-
-<dialog class="sheet" id="d2" aria-label="Presse- &amp; Medienarbeit"><button class="sheet-close" data-close aria-label="Schließen"><svg><use href="#x"/></svg></button><div class="sheet-in">
-  <div class="sheet-img"><img src="img/presse.jpg" alt="" loading="lazy"></div>
-  <div class="sheet-body"><span class="eyebrow">02 · Earned Media</span><h3><span data-l="de">Presse- &amp; Medienarbeit</span><span data-l="en">Press &amp; media relations</span></h3>
-    <p class="lead"><span data-l="de">Wir bringen Deine Themen dorthin, wo sie Relevanz entfalten: in Redaktionen, Branchendebatten und die Köpfe Deiner Zielgruppen.</span><span data-l="en">We take your topics where they matter: into newsrooms, industry debates and the minds of your audiences.</span></p>
-    <h5><span data-l="de">Dazu gehört</span><span data-l="en">What it includes</span></h5>
-    <ul><li><span data-l="de">Gezielte Ansprache relevanter Journalistinnen und Journalisten</span><span data-l="en">Targeted outreach to relevant journalists</span></li><li><span data-l="de">Themenplatzierung in Fach- und Wirtschaftsmedien</span><span data-l="en">Placing topics in trade and business media</span></li><li><span data-l="de">Interviews, Hintergrundgespräche und Pressemitteilungen</span><span data-l="en">Interviews, background talks and press releases</span></li><li><span data-l="de">Medienbeobachtung und Einordnung mit rauteOS</span><span data-l="en">Media monitoring and analysis with rauteOS</span></li></ul>
-    <a class="pill pill-blue" href="#kontakt" data-close><span data-l="de">Anfragen</span><span data-l="en">Enquire</span></a></div></div></dialog>
-
-<dialog class="sheet" id="d3" aria-label="Thought Leadership &amp; Commercial Content"><button class="sheet-close" data-close aria-label="Schließen"><svg><use href="#x"/></svg></button><div class="sheet-in">
-  <div class="sheet-img"><img src="img/content.jpg" alt="" loading="lazy"></div>
-  <div class="sheet-body"><span class="eyebrow">03 · Content</span><h3>Thought Leadership &amp; Commercial Content</h3>
-    <p class="lead"><span data-l="de">Wir machen Expertise sichtbar und bereiten Inhalte so auf, dass aus Aufmerksamkeit echte Gespräche und neue Chancen werden.</span><span data-l="en">We make expertise visible and shape content so that attention turns into real conversations and new opportunities.</span></p>
-    <h5><span data-l="de">Dazu gehört</span><span data-l="en">What it includes</span></h5>
-    <ul><li><span data-l="de">Fachbeiträge und Gastartikel</span><span data-l="en">Expert articles and guest pieces</span></li><li><span data-l="de">Executive Content für LinkedIn</span><span data-l="en">Executive content for LinkedIn</span></li><li><span data-l="de">Standpunkte für Branchendebatten</span><span data-l="en">Positions for industry debates</span></li><li><span data-l="de">Inhalte, die auch in Marketing und Vertrieb funktionieren</span><span data-l="en">Content that also works in marketing and sales</span></li></ul>
-    <a class="pill pill-blue" href="#kontakt" data-close><span data-l="de">Anfragen</span><span data-l="en">Enquire</span></a></div></div></dialog>
-
-<dialog class="sheet" id="d4" aria-label="Generative Engine Optimization"><button class="sheet-close" data-close aria-label="Schließen"><svg><use href="#x"/></svg></button><div class="sheet-in">
-  <div class="sheet-img"><img src="img/geo.jpg" alt="" loading="lazy"></div>
-  <div class="sheet-body"><span class="eyebrow">04 · GEO</span><h3>Generative Engine Optimization</h3>
-    <p class="lead"><span data-l="de">Entscheider fragen heute ChatGPT, Perplexity und Gemini. Wir sorgen dafür, dass KI-Modelle Dein Unternehmen kennen, richtig einordnen und in ihren Antworten nennen.</span><span data-l="en">Decision-makers now ask ChatGPT, Perplexity and Gemini. We make sure AI models know your company, place it correctly and name it in their answers.</span></p>
-    <h5><span data-l="de">In vier Schritten</span><span data-l="en">In four steps</span></h5>
-    <ul><li><span data-l="de">Fragen bestimmen, bei denen Du vorkommen willst</span><span data-l="en">Define the questions you want to appear in</span></li><li><span data-l="de">Sichtbarkeit in KI-Antworten messen</span><span data-l="en">Measure visibility in AI answers</span></li><li><span data-l="de">Eigene Inhalte KI-fähig machen</span><span data-l="en">Make your own content AI-ready</span></li><li><span data-l="de">Externe Quellen aufbauen, denen KI-Systeme vertrauen</span><span data-l="en">Build external sources AI systems trust</span></li></ul>
-    <a class="pill pill-blue" href="#kontakt" data-close><span data-l="de">Anfragen</span><span data-l="en">Enquire</span></a></div></div></dialog>
-
-<dialog class="sheet" id="d5" aria-label="Answer Engine Optimization"><button class="sheet-close" data-close aria-label="Schließen"><svg><use href="#x"/></svg></button><div class="sheet-in">
-  <div class="sheet-img"><img src="img/aeo.jpg" alt="" loading="lazy"></div>
-  <div class="sheet-body"><span class="eyebrow">05 · AEO</span><h3><span data-l="de">Answer Engine Optimization &amp; KI-Publikationen</span><span data-l="en">Answer Engine Optimization &amp; AI publications</span></h3>
-    <p class="lead"><span data-l="de">Antwortmaschinen zitieren, was klar, belegt und gut strukturiert ist. Wir bauen Inhalte, die sie direkt übernehmen können, und platzieren Publikationen dort, woher KI-Systeme ihr Wissen beziehen.</span><span data-l="en">Answer engines quote what is clear, sourced and well structured. We build content they can take over directly and place publications where AI systems get their knowledge from.</span></p>
-    <h5><span data-l="de">Dazu gehört</span><span data-l="en">What it includes</span></h5>
-    <ul><li><span data-l="de">Fragen-und-Antwort-Inhalte für Website und Fachmedien</span><span data-l="en">Question-and-answer content for website and trade media</span></li><li><span data-l="de">Faktenseiten und strukturierte Daten für KI-Agenten</span><span data-l="en">Fact pages and structured data for AI agents</span></li><li><span data-l="de">Fachpublikationen, Studien und Hintergrundpapiere</span><span data-l="en">Trade publications, studies and white papers</span></li><li><span data-l="de">Beobachten, welche Quellen KI-Systeme zitieren</span><span data-l="en">Tracking which sources AI systems cite</span></li></ul>
-    <a class="pill pill-blue" href="#kontakt" data-close><span data-l="de">Anfragen</span><span data-l="en">Enquire</span></a></div></div></dialog>
-
-<dialog class="sheet" id="d6" aria-label="Data Science for Brand Positioning"><button class="sheet-close" data-close aria-label="Schließen"><svg><use href="#x"/></svg></button><div class="sheet-in">
-  <div class="sheet-img"><img src="img/daten.jpg" alt="" loading="lazy"></div>
-  <div class="sheet-body"><span class="eyebrow">06 · Data Science for Brand Positioning</span><h3><span data-l="de">Datengetriebene Positionierung</span><span data-l="en">Data-driven positioning</span></h3>
-    <p class="lead"><span data-l="de">Bevor wir eine Geschichte erzählen, schauen wir auf die Daten: Wo steht Dein Unternehmen, welche Themen tragen, welche Lücken lässt der Wettbewerb offen?</span><span data-l="en">Before we tell a story, we look at the data: where does your company stand, which topics carry, which gaps do competitors leave open?</span></p>
-    <h5><span data-l="de">Dazu gehört</span><span data-l="en">What it includes</span></h5>
-    <ul><li><span data-l="de">Markt- und Wettbewerbsanalyse</span><span data-l="en">Market and competitor analysis</span></li><li><span data-l="de">Themen- und Medienanalyse</span><span data-l="en">Topic and media analysis</span></li><li><span data-l="de">Wahrnehmung in Medien und KI-Antworten</span><span data-l="en">Perception in media and AI answers</span></li><li><span data-l="de">Wirkung messen und Positionierung nachschärfen</span><span data-l="en">Measuring impact and refining positioning</span></li></ul>
-    <a class="pill pill-blue" href="#kontakt" data-close><span data-l="de">Anfragen</span><span data-l="en">Enquire</span></a></div></div></dialog>
-
 <dialog class="small" id="cookies">
   <h3><span data-l="de">Cookie-Einstellungen</span><span data-l="en">Cookie settings</span></h3>
   <p><span data-l="de">Diese Seite setzt keine Cookies und lädt keine Inhalte von Drittanbietern. Es gibt deshalb nichts einzustellen.</span><span data-l="en">This site sets no cookies and loads no third-party content, so there is nothing to configure.</span></p>
   <form method="dialog"><button class="pill pill-blue"><span data-l="de">Verstanden</span><span data-l="en">Got it</span></button></form>
 </dialog>
-
-<script>
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const titles={de:'raute+kopf · Kommunikation, die Geschäfte bewegt',en:'raute+kopf · Communication that moves business'};
-const MT={de:{a:'Neugier bringt Dinge in Bewegung. Probier’s aus.',b:'Aus einem Kreis wird unser Zeichen. Nochmal klicken und zurückverwandeln.',ba:'Zum Plus verwandeln',bb:'Zum Kreis zurück'},
-          en:{a:'Curiosity sets things in motion. Give it a try.',b:'A circle becomes our sign. Click again to change it back.',ba:'Turn into the plus',bb:'Back to the circle'}};
-let lang='de',mode=0;
-function setLang(l){
-  lang=l;document.documentElement.lang=l;document.title=titles[l];
-  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===l)));
-  morphLabels();
-  try{localStorage.setItem('rk-lang',l)}catch(e){}
-}
-document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
-
-/* menu */
-const burger=document.querySelector('.burger'),nav=document.getElementById('nav');
-burger.addEventListener('click',()=>{const o=nav.classList.toggle('open');burger.setAttribute('aria-expanded',String(o))});
-nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');burger.setAttribute('aria-expanded','false')}));
-
-/* detail sheets */
-document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.open).showModal()));
-document.querySelectorAll('dialog.sheet').forEach(d=>{
-  d.querySelectorAll('[data-close]').forEach(c=>c.addEventListener('click',()=>d.close()));
-  d.addEventListener('click',e=>{if(e.target===d)d.close()});
-});
-document.getElementById('cookie-open').addEventListener('click',()=>document.getElementById('cookies').showModal());
-
-/* entrance */
-if('IntersectionObserver' in window){
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
-  document.querySelectorAll('.rise').forEach(el=>io.observe(el));
-}else document.querySelectorAll('.rise').forEach(el=>el.classList.add('in'));
-
-/* Lucas' morph: every dot of the ring travels into the asymmetric raute+kopf plus. Changes shape only on click; draws only while visible. */
-const cv=document.getElementById('morph-canvas'),btn=document.getElementById('morph-btn'),badge=document.getElementById('morph-badge'),mtext=document.getElementById('morph-text');
-function morphLabels(){const t=MT[lang];mtext.textContent=mode?t.b:t.a;btn.textContent=mode?t.bb:t.ba;badge.textContent=mode?'002 — RAUTE+KOPF':'001 — IN MOTION'}
-let parts=[],W=0,H=0,blend=0,from=0,to=0,t0=0,visible=false;
-const clamp=v=>Math.max(0,Math.min(1,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)},hash=i=>Math.abs((Math.sin(i*127.1+78.233)*43758.5453)%1);
-const inPlus=(x,y,s)=>(Math.abs(x+17.5*s)<=40.5*s&&Math.abs(y)<=123.5*s)||(Math.abs(x)<=134*s&&Math.abs(y)<=38.5*s);
-const polar=(a,b)=>((Math.atan2(a.y,a.x)+6.2832)%6.2832)-((Math.atan2(b.y,b.x)+6.2832)%6.2832)||Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y);
-function prepare(w,h){
-  W=w;H=h;const m=Math.min(w,h),sp=Math.max(6.4,m/66),R=m*.27,spread=m*.085,s=m*.0024;let ring=[],plus=[];
-  for(let y=-m*.46;y<=m*.46;y+=sp)for(let x=-m*.46;x<=m*.46;x+=sp){const off=Math.hypot(x,y)-R;if(Math.abs(off)<spread)ring.push({x,y,l:Math.exp(-.72*Math.pow(off/(m*.045),2))})}
-  for(let y=-m*.46;y<=m*.46;y+=sp*.82)for(let x=-m*.46;x<=m*.46;x+=sp*.82)if(inPlus(x,y,s))plus.push({x,y,l:.9});
-  ring.sort(polar);plus.sort(polar);const n=Math.min(ring.length,plus.length);parts=[];
-  for(let i=0;i<n;i++){const a=ring[Math.floor((i+.5)*ring.length/n)],b=plus[Math.floor((i+.5)*plus.length/n)];parts.push({sx:a.x,sy:a.y,tx:b.x,ty:b.y,sa:a.l,ta:b.l,seed:hash(i),ph:(i*1.618)%6.283,blue:Math.sin(i*12.9898+78.233)>.985})}
-}
-function draw(now){
-  const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;if(!w||!h)return;
-  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
-  const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
-  if(Math.abs(w-W)>.5||Math.abs(h-H)>.5)prepare(w,h);
-  if(from!==to){const t=clamp((now-t0)/1600);blend=from+(to-from)*smooth(t);if(t>=1){from=to;blend=to}}
-  const k=smooth(blend),m=Math.min(w,h),cx=w/2,cy=h/2,tm=reduce?0:now*.001;
-  for(const p of parts){
-    const md=p.seed*.14,loc=k===0?0:k===1?1:smooth(clamp((k-md)/(1-md)));
-    const x=cx+p.sx+(p.tx-p.sx)*loc+(reduce?0:Math.sin(tm+p.ph)*.5)*(1-loc);
-    const y=cy+p.sy+(p.ty-p.sy)*loc+(reduce?0:Math.cos(tm*.8+p.ph)*.5)*(1-loc);
-    const lum=p.sa*(1-loc)+p.ta*loc,a=clamp(.12+.82*lum),rad=Math.max(.5,Math.min(3.1,m/68*.36))*(.62+.38*lum);
-    c.beginPath();c.arc(x,y,rad,0,6.2832);c.fillStyle=p.blue?`rgba(0,113,227,${a})`:`rgba(29,29,31,${a})`;c.fill();
-  }
-}
-let last=0;function tick(now){if(visible&&now-last>33){draw(now);last=now}if(!reduce)requestAnimationFrame(tick)}
-function toggle(){from=blend;mode=1-mode;to=mode;t0=performance.now();if(reduce){blend=mode;from=to=mode;draw(t0)}btn.setAttribute('aria-pressed',String(!!mode));morphLabels()}
-btn.addEventListener('click',toggle);cv.addEventListener('click',toggle);
-new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)draw(performance.now())}).observe(cv);
-addEventListener('resize',()=>draw(performance.now()));
-
-let saved=null;try{saved=localStorage.getItem('rk-lang')}catch(e){}
-setLang(saved==='en'?'en':'de');
-if(!reduce)requestAnimationFrame(tick);else draw(0);
-</script>
+<script src="assets/site.js?v=1c914082" defer></script>
 </body>
 </html>
