@@ -38,7 +38,7 @@ if('IntersectionObserver' in window&&!reduce){
 const fields=[...document.querySelectorAll('.glow')];
 if(fields.length){
   const hover=matchMedia('(hover:hover)').matches;
-  const items=fields.map(el=>{const c=document.createElement('canvas');c.className='plusfield';c.setAttribute('aria-hidden','true');const g=document.createElement('div');g.className='plusglow';g.setAttribute('aria-hidden','true');g.appendChild(document.createElement('i'));el.prepend(c);el.prepend(g);return {el,c,g,vis:false,px:-9999,py:-9999,ax:-9999,ay:-9999}});
+  const items=fields.map(el=>{const c=document.createElement('canvas');c.className='plusfield';c.setAttribute('aria-hidden','true');el.prepend(c);return {el,c,vis:false,px:-9999,py:-9999,ax:-9999,ay:-9999}});
   const io=new IntersectionObserver(es=>es.forEach(e=>{const it=items.find(i=>i.el===e.target);if(it)it.vis=e.isIntersecting}));
   items.forEach(it=>io.observe(it.el));
   if(hover)addEventListener('pointermove',e=>{for(const it of items){const r=it.el.getBoundingClientRect();it.px=e.clientX-r.left;it.py=e.clientY-r.top}},{passive:true});
@@ -52,7 +52,6 @@ if(fields.length){
     if(!hover||tx<-999){const s=now/1000;tx=w*(.5+.38*Math.sin(s*.21));ty=h*(.45+.3*Math.cos(s*.16))}
     if(it.ax<-999){it.ax=tx;it.ay=ty}
     it.ax+=(tx-it.ax)*.12;it.ay+=(ty-it.ay)*.12;
-    it.g.style.transform=`translate(${(it.ax-it.g.offsetWidth/2).toFixed(1)}px,${(it.ay-it.g.offsetHeight/2).toFixed(1)}px)`;
     const gap=w<600?26:32,R=w<600?80:110;
     const holes=[...it.el.querySelectorAll('[data-nofield]')].map(n=>{const b=n.getBoundingClientRect();return {x0:b.left-r.left+b.width*.08,x1:b.right-r.left-b.width*.08,y0:b.top-r.top+b.height*.06,y1:b.bottom-r.top-b.height*.06}});
     for(let y=gap/2;y<h;y+=gap)for(let x=gap/2;x<w;x+=gap){
@@ -60,8 +59,7 @@ if(fields.length){
       const dx=x-it.ax,dy=y-it.ay,inf=reduce?0:Math.exp(-(dx*dx+dy*dy)/(R*R));
       const s=5+6*inf;
       const a=.32+.68*inf;
-      if(inf>.06){const u=x/w,c1=u<.5?[143,108,255]:[31,191,143],c2=u<.5?[31,191,143]:[226,178,0],k2=u<.5?u*2:(u-.5)*2;
-        const col=c1.map((v,i)=>Math.round(v+(c2[i]-v)*k2));ctx.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${a})`}else ctx.fillStyle='rgba(29,29,31,.11)';
+      ctx.fillStyle=inf>.06?`rgba(29,29,31,${(.11+.6*inf).toFixed(3)})`:'rgba(29,29,31,.11)';
       plus(ctx,x,y,s,0);
     }
   }

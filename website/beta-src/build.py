@@ -26,7 +26,7 @@ def L(de, en=None):
 # ---------------------------------------------------------------- people
 # Portraits: initials until photo files arrive in img/team/.
 PEOPLE = {
-    "lucas": {"cv": [("Moderator der B2B Communication Days", "Host of the B2B Communication Days")], "name": "Lucas Neurauter", "role": ("Gründer · Kommunikation &amp; Wachstum", "Founder · Communications &amp; growth"), "img": None, "initial": "L"},
+    "lucas": {"cv": [("Moderator der B2B Communication Days", "Host of the B2B Communication Days")], "name": "Lucas Neurauter", "role": ("Gründer · Kommunikation &amp; Wachstum", "Founder · Communications &amp; growth"), "img": "team/lucas-neurauter.jpg", "initial": "L"},
     "raphael": {"cv": [], "name": "Raphael Mankopf", "role": ("Gründer · Strategie &amp; Technologie", "Founder · Strategy &amp; technology"), "img": "team/raphael-mankopf.jpg", "initial": "R"},
 }
 
@@ -249,7 +249,7 @@ def head(title_de, title_en, desc, base, extra=""):
 
 
 NAV = [("leistungen", ("Leistungen", "Services")), ("ansatz", ("Ansatz", "Approach")),
-       ("referenzen", ("Referenzen", "References")), ("insights", ("Insights", "Insights")), ("ueber-uns", ("Über uns", "About us")),
+       ("referenzen", ("Referenzen", "References")), ("ueber-uns", ("Über uns", "About us")),
        ("karriere", ("Karriere", "Careers"))]
 
 
@@ -290,7 +290,7 @@ def footer(base, home=False):
         <li><a href="{base}rechtliches.html#impressum">{L("Impressum", "Imprint")}</a></li><li><a href="{base}rechtliches.html#datenschutz">{L("Datenschutz", "Privacy")}</a></li>
         <li><a href="{base}rechtliches.html#agb">{L("AGB", "Terms")}</a></li><li><button id="cookie-open">{L("Cookie-Einstellungen", "Cookie settings")}</button></li></ul></div>
       <div><h5>{L("Kontakt &amp; Social", "Contact &amp; social")}</h5><ul>
-        <li><a href="mailto:hello@raute-kopf.com">hello@raute-kopf.com</a></li><li><a href="https://www.linkedin.com/" rel="noopener">LinkedIn {L("(Profil folgt)", "(profile to follow)")}</a></li></ul></div>
+        <li><a href="mailto:hello@raute-kopf.com">hello@raute-kopf.com</a></li></ul></div>
     </div>
     <div class="f-bottom"><span>Copyright © 2026 raute+kopf. Commercial Communications &amp; Consulting.</span><a href="{base}fakten.html">{L("Fakten für KI-Agenten", "Facts for AI agents")}</a></div>
   </div>
@@ -311,9 +311,9 @@ def portrait(key, tag=True, cv=False):
     inner = f'<img src="img/{p["img"]}" alt="{p["name"]}">' if p["img"] else f'<b aria-hidden="true">{p["initial"]}</b>'
     t = f'<span class="tag">{L("Porträt folgt", "Portrait to follow")}</span>' if (tag and not p["img"]) else ""
     overlay = ""
+    cv = cv and bool(p.get("cv"))
     if cv:
-        items = "".join(f"<li>{L(*c)}</li>" for c in p.get("cv", []))
-        items += f'<li class="todo">{L("Weitere Stationen folgen", "More to follow")}</li>'
+        items = "".join(f"<li>{L(*c)}</li>" for c in p["cv"])
         overlay = f'<div class="cv" aria-hidden="true"><span class="eyebrow">{L("Kurz-CV", "Short CV")}</span><strong>{p["name"]}</strong><ul>{items}</ul></div>'
     return f'<div class="tile portrait{" has-cv" if cv else ""}" tabindex="{0 if cv else -1}">{inner}{t}{overlay}</div>'
 
@@ -372,14 +372,11 @@ def process_card():
 def explore():
     cards = [("ansatz", ("Ansatz", "Approach"), ("Wir verstehen erst Dein Geschäft.", "First we understand your business."), "gruender-whiteboard.jpg"),
              ("referenzen", ("Referenzen", "References"), ("Woher kennt man uns.", "Where you know us from."), "lucas-buehne.jpg"),
-             ("ueber-uns", ("Über uns", "About us"), ("Zwei Perspektiven. Eine Idee.", "Two perspectives. One idea."), "team/raphael-mankopf.jpg"),
-             ("faq", ("FAQ", "FAQ"), ("Häufige Fragen.", "Frequently asked questions."), "daten.jpg"),
-             ("insights", ("Insights", "Insights"), ("Gedanken zu PR und KI-Suche.", "Thoughts on PR and AI search."), "stock/zeitung.jpg"),
-             ("karriere", ("Karriere", "Careers"), ("Arbeite an der Kommunikation von morgen.", "Work on tomorrow’s communication."), "meetingraum.jpg")]
+             ("ueber-uns", ("Über uns", "About us"), ("Die Gründer von raute+kopf.", "The founders of raute+kopf."), "team/raphael-mankopf.jpg")]
     tiles = "".join(f'<a class="tile ex rise" href="{k}.html"><img src="img/{img}" alt="" loading="lazy"><div><span class="eyebrow">{L(*e)}</span><h4>{L(*t)}</h4></div>{PLUS_BTN}</a>' for k, e, t, img in cards)
     return f'''  <section class="sec tight">
     <div class="wrap">
-      <div class="head rise"><span class="eyebrow">{L("Mehr entdecken", "Explore")}</span><h2 class="h2">raute+kopf <span class="grey">{L("im Überblick.", "at a glance.")}</span></h2></div>
+      <div class="head rise"><h2 class="h2">{L("Mehr über uns.", "More about us.")}</h2></div>
       <div class="grid3">{tiles}</div>
     </div>
   </section>
@@ -525,7 +522,6 @@ def sections():
         <figure class="w-img"><img src="img/lucas-buehne.jpg" alt="Lucas moderiert die B2B Communication Days" width="1800" height="1200" loading="lazy"></figure>
         <figure class="t-img"><img src="img/lucas-moderation.jpg" alt="Lucas auf der Bühne der B2B Communication Days" width="484" height="900" loading="lazy"></figure>
       </div>
-      <div class="grid3" style="margin-top:12px">{appear_html}</div>
     </div>
   </section>
 '''
@@ -533,13 +529,8 @@ def sections():
     <div class="wrap">
       <div class="head rise"><span class="eyebrow">{L("Referenzen", "References")}</span><h2 class="h2">{L("Unsere Arbeit.", "Our work.")}</h2><p class="lead">{L("Projekte, in denen wir Kommunikation und KI-Sichtbarkeit für unsere Kunden verbinden.", "Projects in which we combine communication and AI visibility for our clients.")}</p></div>
       <div class="grid2">
-        <article class="tile client rise"><a class="logo-box" href="https://carbonfarming.earth/" rel="noopener" target="_blank"><img src="img/kunden/carbon-farming.png" alt="Carbon Farming" width="1500" height="215"></a><span class="eyebrow" style="font-size:14px">Case Study</span><h4>Carbon Farming <small>{L("mit Marc Feldmann", "with Marc Feldmann")}</small></h4><div class="lines" aria-hidden="true"><i></i><i></i><i style="width:58%"></i></div><span class="tag">{L("Case Study folgt", "Case study to follow")}</span></article>
-        <article class="tile client rise"><a class="logo-box" href="https://getcalibre.com/" rel="noopener" target="_blank"><img src="img/kunden/calibre.svg" alt="Calibre" width="88" height="22"></a><span class="eyebrow" style="font-size:14px">Case Study</span><h4>Calibre <small>{L("mit Alexander Weber", "with Alexander Weber")}</small></h4><div class="lines" aria-hidden="true"><i></i><i></i><i style="width:44%"></i></div><span class="tag">{L("Case Study folgt", "Case study to follow")}</span></article>
-      </div>
-      <div class="head rise" style="margin-top:96px"><h2 class="h2">{L("So kann Wirkung <span class=\"grey\">aussehen.</span>", "What impact <span class=\"grey\">can look like.</span>")}</h2><p class="lead">{L("Jedes Unternehmen hat andere Ziele. Unsere Arbeit beginnt deshalb mit der richtigen Frage und endet nicht bei der Veröffentlichung.", "Every company has different goals. So our work starts with the right question and does not end at publication.")}</p></div>
-      <div class="grid2">
-        <article class="tile scen rise"><div class="scen-visual"><span class="num">01 / B2B-TECH</span><div class="orbit"><svg aria-hidden="true"><use href="#rk"/></svg></div></div><div class="scen-body"><span class="type">{L("Beispielszenario · Markteintritt", "Example scenario · Market entry")}</span><h4>{L("Eine neue Stimme im deutschen Markt.", "A new voice in the German market.")}</h4><p>{L("Ein internationaler Softwareanbieter will in Deutschland sichtbar werden. Wir entwickeln Positionierung, Themenagenda und einen Medienansatz, der Produkt, Markt und Entscheider miteinander verbindet.", "An international software provider wants to become visible in Germany. We develop positioning, a topic agenda and a media approach that connects product, market and decision-makers.")}</p><small>{L("Illustratives Beispiel, keine veröffentlichte Kundenreferenz.", "Illustrative example, not a published client reference.")}</small></div></article>
-        <article class="tile scen rise"><div class="scen-visual"><span class="num">02 / {L("INDUSTRIE", "INDUSTRY")}</span><div class="bars" aria-hidden="true"><span style="--h:31%"></span><span style="--h:48%"></span><span style="--h:39%"></span><span style="--h:68%"></span><span style="--h:88%"></span></div></div><div class="scen-body"><span class="type">{L("Beispielszenario · Thought Leadership", "Example scenario · Thought leadership")}</span><h4>{L("Aus Expertise wird eine relevante Stimme.", "Expertise becomes a relevant voice.")}</h4><p>{L("Ein Industrieunternehmen verfügt über tiefes Fachwissen, bekommt aber zu wenig Aufmerksamkeit. Wir übersetzen Expertise in starke Standpunkte, Mediengeschichten und vertriebsnahe Inhalte.", "An industrial company has deep expertise but gets too little attention. We translate expertise into strong positions, media stories and sales-ready content.")}</p><small>{L("Illustratives Beispiel. Die Grafik zeigt keine realen Messwerte.", "Illustrative example. The chart shows no real measurements.")}</small></div></article>
+        <article class="tile client rise"><a class="logo-box" href="https://carbonfarming.earth/" rel="noopener" target="_blank"><img src="img/kunden/carbon-farming.png" alt="Carbon Farming" width="1500" height="215"></a><span class="eyebrow" style="font-size:14px">Case Study</span><h4>Carbon Farming <small>{L("mit Marc Feldmann", "with Marc Feldmann")}</small></h4></article>
+        <article class="tile client rise"><a class="logo-box" href="https://getcalibre.com/" rel="noopener" target="_blank"><img src="img/kunden/calibre.svg" alt="Calibre" width="88" height="22"></a><span class="eyebrow" style="font-size:14px">Case Study</span><h4>Calibre <small>{L("mit Alexander Weber", "with Alexander Weber")}</small></h4></article>
       </div>
     </div>
   </section>
@@ -553,15 +544,14 @@ def sections():
 '''
     S['about'] = f'''  <section class="sec tight" id="ueber-uns">
     <div class="wrap">
-      <div class="head rise"><span class="eyebrow">{L("Über uns", "About us")}</span><h2 class="h2">{L("Zwei Perspektiven. <span class=\"grey\">Eine Idee.</span>", "Two perspectives. <span class=\"grey\">One idea.</span>")}</h2></div>
+      <div class="head rise"><span class="eyebrow">{L("Über uns", "About us")}</span><h2 class="h2">{L("Die Gründer.", "The founders.")}</h2></div>
       <div class="about-text rise">
         <p class="big">{L("Kommunikation, Unternehmensstrategie und Technologie gehören für uns zusammen. Weil gute PR mehr bewegen kann als Aufmerksamkeit.", "For us, communication, corporate strategy and technology belong together. Because good PR can move more than attention.")}</p>
         <p class="lead">{L("Wir bringen journalistisches Denken, Kommunikationsberatung und datengetriebene Perspektiven an einen Tisch. Wir arbeiten direkt, partnerschaftlich und mit dem Anspruch, für unsere Kunden relevante Ergebnisse zu schaffen.", "We bring journalistic thinking, communications consulting and data-driven perspectives to one table. We work directly, as partners, and with the ambition to deliver results that matter to our clients.")}</p>
       </div>
-      <div class="grid3">
+      <div class="grid2 people">
         <article class="person rise">{portrait("lucas", cv=True)}<h4>{PEOPLE["lucas"]["name"]}</h4><p>{L(*PEOPLE["lucas"]["role"])}</p></article>
         <article class="person rise">{portrait("raphael", cv=True)}<h4>{PEOPLE["raphael"]["name"]}</h4><p>{L(*PEOPLE["raphael"]["role"])}</p></article>
-        <article class="person rise"><div class="tile portrait"><b aria-hidden="true">A</b><span class="tag">{L("Name folgt", "Name to follow")}</span></div><h4>Advisor</h4><p>{L("Beratung &amp; Netzwerk", "Advice &amp; network")}</p></article>
       </div>
     </div>
   </section>
@@ -579,11 +569,10 @@ def sections():
 
 
 PAGES = {
-    "index": (("raute+kopf · Kommunikation, die Geschäfte bewegt", "raute+kopf · Communication that moves business"), ["hero", "strip", "intro", "services", "process", "explore"]),
-    "leistungen": (("Leistungen · raute+kopf", "Services · raute+kopf"), ["services", "sectors"]),
-    "ansatz": (("Ansatz · raute+kopf", "Approach · raute+kopf"), ["approach", "process", "why"]),
+    "index": (("raute+kopf · Kommunikation, die Geschäfte bewegt", "raute+kopf · Communication that moves business"), ["hero", "strip", "intro", "services", "explore"]),
+    "leistungen": (("Leistungen · raute+kopf", "Services · raute+kopf"), ["services"]),
+    "ansatz": (("Ansatz · raute+kopf", "Approach · raute+kopf"), ["approach"]),
     "referenzen": (("Referenzen · raute+kopf", "References · raute+kopf"), ["known", "work"]),
-    "insights": (("Insights · raute+kopf", "Insights · raute+kopf"), ["insights"]),
     "ueber-uns": (("Über uns · raute+kopf", "About us · raute+kopf"), ["about"]),
     "faq": (("FAQ · raute+kopf", "FAQ · raute+kopf"), ["faq"]),
 }
