@@ -319,14 +319,17 @@ def portrait(key, tag=True, cv=False):
     return f'<div class="tile portrait{" has-cv" if cv else ""}" tabindex="{0 if cv else -1}">{inner}{t}{overlay}</div>'
 
 
+PLUS_BTN = '<span class="plus-btn" aria-hidden="true"><svg><use href="#rk"/></svg></span>'
+
+
 def field_tile(f, base):
-    return f'''<article class="tile field rise">
+    return f'''<a class="tile field rise" href="{field_url(f, base)}">
           <span class="eyebrow">{f["n"]} · {L(*f["eyebrow"])}</span>
           <h4>{L(*f["title"])}</h4>
           <p>{L(*f["claim"])}</p>
-          <div class="ctas"><a class="pill pill-blue" href="{field_url(f, base)}">{L("Mehr erfahren", "Learn more")}</a></div>
           <img class="blend" src="{base}img/{f["tile"]}" alt="" width="1280" height="1600" loading="lazy">
-        </article>'''
+          {PLUS_BTN}
+        </a>'''
 
 
 def faq_block(items):
@@ -374,7 +377,7 @@ def explore():
              ("rauteos", ("rauteOS", "rauteOS"), ("Ein gutes Gespür. Plus bessere Daten.", "Good instinct. Plus better data."), "daten.jpg"),
              ("insights", ("Insights", "Insights"), ("Gedanken zu PR und KI-Suche.", "Thoughts on PR and AI search."), "stock/zeitung.jpg"),
              ("karriere", ("Karriere", "Careers"), ("Arbeite an der Kommunikation von morgen.", "Work on tomorrow’s communication."), "meetingraum.jpg")]
-    tiles = "".join(f'<a class="tile ex rise" href="{k}.html"><img src="img/{img}" alt="" loading="lazy"><div><span class="eyebrow">{L(*e)}</span><h4>{L(*t)}</h4><span class="more">{L("Ansehen ›", "View ›")}</span></div></a>' for k, e, t, img in cards)
+    tiles = "".join(f'<a class="tile ex rise" href="{k}.html"><img src="img/{img}" alt="" loading="lazy"><div><span class="eyebrow">{L(*e)}</span><h4>{L(*t)}</h4></div>{PLUS_BTN}</a>' for k, e, t, img in cards)
     return f'''  <section class="sec tight">
     <div class="wrap">
       <div class="head rise"><span class="eyebrow">{L("Mehr entdecken", "Explore")}</span><h2 class="h2">raute+kopf <span class="grey">{L("im Überblick.", "at a glance.")}</span></h2></div>
@@ -670,7 +673,7 @@ def detail(f):
     what = "".join(f'<div class="tile rise"><h4>{L(*t)}</h4><p>{L(*d)}</p></div>' for t, d in f["what"])
     steps = "".join(f'<li><div class="n">0{i+1}</div><h4>{L(*t)}</h4><p>{L(*d)}</p></li>' for i, (t, d) in enumerate(f["steps"]))
     outcomes = "".join(f"<li>{L(*o)}</li>" for o in f["outcomes"])
-    others = "".join(f'''<a class="tile mini rise" href="{o['slug']}.html"><span class="eyebrow">{o["n"]} · {L(*o["eyebrow"])}</span><h4>{L(*o["title"])}</h4><span class="more">{L("Mehr erfahren ›", "Learn more ›")}</span><img class="blend" src="../img/{o["tile"]}" alt="" loading="lazy"></a>''' for o in FIELDS if o is not f)
+    others = "".join(f'''<a class="tile mini rise" href="{o['slug']}.html"><span class="eyebrow">{o["n"]} · {L(*o["eyebrow"])}</span><h4>{L(*o["title"])}</h4><img class="blend" src="../img/{o["tile"]}" alt="" loading="lazy">{PLUS_BTN}</a>''' for o in FIELDS if o is not f)
     avatar = f'<img src="../img/{p["img"]}" alt="">' if p["img"] else p["initial"]
     group = L("Klassische PR", "Classic PR") if f["group"] == "classic" else L("PR für KI-Suche", "PR for AI search")
     t_de = f'{f["title"][0].replace("&amp;", "&")} · raute+kopf'
