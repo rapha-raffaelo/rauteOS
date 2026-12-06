@@ -324,7 +324,7 @@ def field_tile(f, base):
           <span class="eyebrow">{f["n"]} · {L(*f["eyebrow"])}</span>
           <h4>{L(*f["title"])}</h4>
           <p>{L(*f["claim"])}</p>
-          <div class="ctas"><a class="pill pill-blue" href="{field_url(f, base)}">{L("Mehr erfahren", "Learn more")}</a><a class="pill pill-line" href="#kontakt">{L("Anfragen", "Enquire")}</a></div>
+          <div class="ctas"><a class="pill pill-blue" href="{field_url(f, base)}">{L("Mehr erfahren", "Learn more")}</a></div>
           <img class="blend" src="{base}img/{f["tile"]}" alt="" width="1280" height="1600" loading="lazy">
         </article>'''
 
@@ -687,7 +687,7 @@ def detail(f):
         <h1 class="h1">{L(*f["title"])}</h1>
         <p class="sub">{L(*f["claim"])}</p>
         <p class="lead">{L(*f["lead"])}</p>
-        <div class="ctas"><a class="pill pill-blue" href="#kontakt">{L("Anfragen", "Enquire")}</a><a class="more" href="#vorgehen">{L("So gehen wir vor ›", "How we work ›")}</a></div>
+        <div class="ctas"><a class="pill pill-blue" href="#kontakt">{L("Lass uns sprechen", "Let’s talk")}</a><a class="more" href="#vorgehen">{L("So gehen wir vor ›", "How we work ›")}</a></div>
       </div>
       <figure class="rise"><img src="../img/{f["hero"]}" alt="" width="1280" height="1600"></figure>
     </div>

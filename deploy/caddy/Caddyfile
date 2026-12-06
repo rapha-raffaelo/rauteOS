@@ -26,6 +26,8 @@
 	# should reach a search index, images and llms.txt included.
 	@beta path /beta /beta/*
 	header @beta X-Robots-Tag "noindex, nofollow"
+	# Always revalidate, so a review never shows yesterday's page from the browser cache.
+	header @beta Cache-Control "no-cache"
 	@onboarding path /onboarding /onboarding/* /api/onboarding /api/onboarding/* /static/react/* /static/brand/*
 	handle @onboarding {
 		reverse_proxy app:8000 {
