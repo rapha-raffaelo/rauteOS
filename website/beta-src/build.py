@@ -77,7 +77,7 @@ FIELDS = [
             (("Medienansprache", "Media outreach"), ("Gezielte Ansprache der Journalistinnen und Journalisten, die für Dein Thema zählen.", "Targeted outreach to the journalists who matter for your topic.")),
             (("Themenplatzierung", "Topic placement"), ("In Fach-, Wirtschafts- und Publikumsmedien, passend zu Deinen Zielgruppen.", "In trade, business and consumer media that fit your audiences.")),
             (("Pressematerial &amp; Interviews", "Press material &amp; interviews"), ("Pressemitteilungen, Hintergrundgespräche, Interviews und Pressebereich.", "Press releases, background talks, interviews and press area.")),
-            (("Medienbeobachtung mit rauteOS", "Media monitoring with rauteOS"), ("Was wird berichtet, wo liegen Chancen, welche Themen tragen?", "What is being reported, where are the openings, which topics carry?")),
+            (("Medienbeobachtung", "Media monitoring"), ("Was wird berichtet, wo liegen Chancen, welche Themen tragen?", "What is being reported, where are the openings, which topics carry?")),
         ],
         "steps": [
             (("Themen finden", "Find topics"), ("Was ist neu, relevant und erzählbar?", "What is new, relevant and tellable?")),
@@ -122,7 +122,7 @@ FIELDS = [
         "faq": [
             (("Schreibt ihr die Inhalte selbst?", "Do you write the content yourselves?"), ("Ja. Wir entwickeln Themen, führen Interviews und schreiben daraus die Inhalte. Du gibst frei.", "Yes. We develop topics, run interviews and write the content. You approve.")),
             (("Für welche Kanäle?", "For which channels?"), ("LinkedIn, Fachmedien, Website, Newsletter und Vertriebsunterlagen.", "LinkedIn, trade media, website, newsletters and sales material.")),
-            (("Setzt ihr KI beim Schreiben ein?", "Do you use AI for writing?"), ("Wir nutzen KI als Werkzeug, etwa für Recherche und Analyse in rauteOS. Haltung, Stimme und Freigabe bleiben menschlich.", "We use AI as a tool, for example for research and analysis in rauteOS. Stance, voice and approval stay human.")),
+            (("Setzt ihr KI beim Schreiben ein?", "Do you use AI for writing?"), ("Wir nutzen KI als Werkzeug, etwa für Recherche und Analyse. Haltung, Stimme und Freigabe bleiben menschlich.", "We use AI as a tool, for example for research and analysis. Stance, voice and approval stay human.")),
         ],
     },
     {
@@ -195,8 +195,8 @@ FIELDS = [
         "tile": "daten.jpg", "hero": "daten.jpg", "person": "raphael",
         "lead": ("Bevor wir eine Geschichte erzählen, schauen wir auf die Daten: Wo steht Dein Unternehmen, welche Themen tragen, welche Lücken lässt der Wettbewerb offen?",
                  "Before we tell a story, we look at the data: where does your company stand, which topics carry, which gaps do competitors leave open?"),
-        "intro": ("Mit rauteOS und Data Science machen wir aus Bauchgefühl eine belastbare Grundlage. Wir verbinden Medien-, Themen- und Wettbewerbsdaten mit dem, was KI-Systeme heute über Dich und Deinen Markt sagen.",
-                  "With rauteOS and data science we turn gut feeling into a solid basis. We combine media, topic and competitor data with what AI systems say about you and your market today."),
+        "intro": ("Mit Data Science machen wir aus Bauchgefühl eine belastbare Grundlage. Wir verbinden Medien-, Themen- und Wettbewerbsdaten mit dem, was KI-Systeme heute über Dich und Deinen Markt sagen.",
+                  "With data science we turn gut feeling into a solid basis. We combine media, topic and competitor data with what AI systems say about you and your market today."),
         "what": [
             (("Markt- &amp; Wettbewerbsanalyse", "Market &amp; competitor analysis"), ("Wer besetzt welche Themen, wo ist Raum?", "Who owns which topics, where is there room?")),
             (("Themen- &amp; Medienanalyse", "Topic &amp; media analysis"), ("Welche Themen wachsen, welche Medien treiben sie?", "Which topics are growing, which media drive them?")),
@@ -205,7 +205,7 @@ FIELDS = [
         ],
         "steps": [
             (("Daten sammeln", "Collect data"), ("Medien, Themen, Wettbewerb, KI-Antworten.", "Media, topics, competitors, AI answers.")),
-            (("Muster erkennen", "Spot patterns"), ("Mit rauteOS und Analyse.", "With rauteOS and analysis.")),
+            (("Muster erkennen", "Spot patterns"), ("Mit Datenanalyse.", "With data analysis.")),
             (("Positionierung ableiten", "Derive positioning"), ("Belegt statt behauptet.", "Proven, not claimed.")),
             (("Wirkung messen", "Measure impact"), ("Und nachschärfen.", "And refine.")),
         ],
@@ -214,7 +214,6 @@ FIELDS = [
                      ("Messgrößen für Kommunikation über Reichweite hinaus", "Communication metrics beyond reach")],
         "faq": [
             (("Welche Daten nutzt ihr?", "Which data do you use?"), ("Öffentlich verfügbare Medien-, Themen- und Wettbewerbsdaten, Antworten von KI-Systemen und, wenn vorhanden, Deine eigenen Daten.", "Publicly available media, topic and competitor data, answers from AI systems and, where available, your own data.")),
-            (("Was ist rauteOS?", "What is rauteOS?"), ("Unser eigenes Intelligence-System für Kommunikation. Es hilft uns, Themen, Chancen und relevante Medien schneller zu erkennen.", "Our own intelligence system for communication. It helps us spot topics, opportunities and relevant media faster.")),
             (("Für wen lohnt sich das?", "Who is it for?"), ("Für Unternehmen, die ihre Positionierung schärfen oder überprüfen wollen, bevor sie in Kommunikation investieren.", "For companies that want to sharpen or test their positioning before investing in communication.")),
         ],
     },
@@ -249,7 +248,7 @@ def head(title_de, title_en, desc, base, extra=""):
 {SVG_DEFS}'''
 
 
-NAV = [("leistungen", ("Leistungen", "Services")), ("ansatz", ("Ansatz", "Approach")), ("rauteos", ("rauteOS", "rauteOS")),
+NAV = [("leistungen", ("Leistungen", "Services")), ("ansatz", ("Ansatz", "Approach")),
        ("referenzen", ("Referenzen", "References")), ("insights", ("Insights", "Insights")), ("ueber-uns", ("Über uns", "About us")),
        ("karriere", ("Karriere", "Careers"))]
 
@@ -348,7 +347,7 @@ def faq_schema(items, lang=0):
 
 def process_card():
     steps = [
-        (("Markt, Zielgruppen und Themen analysiert", "Market, audiences and topics analysed"), ("mit rauteOS", "with rauteOS"), ("erledigt", "done")),
+        (("Markt, Zielgruppen und Themen analysiert", "Market, audiences and topics analysed"), ("Daten &amp; Recherche", "data &amp; research"), ("erledigt", "done")),
         (("Positionierung und Kernbotschaften freigegeben", "Positioning and key messages approved"), ("gemeinsam mit Dir", "together with you"), ("erledigt", "done")),
         (("Themen in Redaktionen platziert", "Topics placed with newsrooms"), ("Presse- &amp; Medienarbeit", "Press &amp; media relations"), ("erledigt", "done")),
         (("Fakten und Inhalte KI-fähig gemacht", "Facts and content made AI-ready"), ("GEO &amp; AEO", "GEO &amp; AEO"), ("erledigt", "done")),
@@ -374,7 +373,7 @@ def explore():
     cards = [("ansatz", ("Ansatz", "Approach"), ("Wir verstehen erst Dein Geschäft.", "First we understand your business."), "gruender-whiteboard.jpg"),
              ("referenzen", ("Referenzen", "References"), ("Woher kennt man uns.", "Where you know us from."), "lucas-buehne.jpg"),
              ("ueber-uns", ("Über uns", "About us"), ("Zwei Perspektiven. Eine Idee.", "Two perspectives. One idea."), "team/raphael-mankopf.jpg"),
-             ("rauteos", ("rauteOS", "rauteOS"), ("Ein gutes Gespür. Plus bessere Daten.", "Good instinct. Plus better data."), "daten.jpg"),
+             ("faq", ("FAQ", "FAQ"), ("Häufige Fragen.", "Frequently asked questions."), "daten.jpg"),
              ("insights", ("Insights", "Insights"), ("Gedanken zu PR und KI-Suche.", "Thoughts on PR and AI search."), "stock/zeitung.jpg"),
              ("karriere", ("Karriere", "Careers"), ("Arbeite an der Kommunikation von morgen.", "Work on tomorrow’s communication."), "meetingraum.jpg")]
     tiles = "".join(f'<a class="tile ex rise" href="{k}.html"><img src="img/{img}" alt="" loading="lazy"><div><span class="eyebrow">{L(*e)}</span><h4>{L(*t)}</h4></div>{PLUS_BTN}</a>' for k, e, t, img in cards)
@@ -415,7 +414,6 @@ HOME_FAQ = [
     (("Was bedeuten GEO und AEO?", "What do GEO and AEO mean?"), ("GEO steht für Generative Engine Optimization, die Sichtbarkeit in KI-generierten Antworten. AEO steht für Answer Engine Optimization, also Inhalte, die Antwortmaschinen direkt zitieren können.", "GEO stands for Generative Engine Optimization, visibility in AI-generated answers. AEO stands for Answer Engine Optimization, content that answer engines can quote directly.")),
     (("Ersetzt KI-Suche die klassische Pressearbeit?", "Does AI search replace classic media relations?"), ("Nein, sie macht sie wichtiger. KI-Systeme stützen sich stark auf redaktionelle Quellen. Gute Pressearbeit ist deshalb die Grundlage für Sichtbarkeit in KI-Antworten.", "No, it makes it more important. AI systems rely heavily on editorial sources. Good media relations are the basis for visibility in AI answers.")),
     (("Für wen arbeitet ihr?", "Who do you work for?"), ("Für Unternehmen, die mit Kommunikation Geschäft bewegen wollen, vom Start-up bis zum Mittelstand, vor allem im B2B-Umfeld.", "For companies that want communication to move their business, from start-ups to mid-sized firms, mostly in B2B.")),
-    (("Was ist rauteOS?", "What is rauteOS?"), ("Unser eigenes Intelligence-System für Kommunikation. Es hilft uns, Themen, Chancen und relevante Medien schneller zu erkennen.", "Our own intelligence system for communication. It helps us spot topics, opportunities and relevant media faster.")),
     (("Arbeitet ihr auf Deutsch und Englisch?", "Do you work in German and English?"), ("Ja, in beiden Sprachen.", "Yes, in both languages.")),
     (("Wie starten wir?", "How do we start?"), ("Mit einem Gespräch. Schreib uns an hello@raute-kopf.com, wir melden uns.", "With a conversation. Write to hello@raute-kopf.com and we will get back to you.")),
 ]
@@ -429,7 +427,7 @@ def sections():
     why = [
         (("Zwei Welten, ein Team", "Two worlds, one team"), ("Klassische PR und PR für KI-Suche aus einer Hand.", "Classic PR and PR for AI search from one team.")),
         (("Journalistisch gedacht", "Journalistic thinking"), ("Wir denken wie Redaktionen: relevant, belegt, auf den Punkt.", "We think like newsrooms: relevant, sourced, to the point.")),
-        (("Daten statt Bauchgefühl", "Data, not gut feeling"), ("Mit rauteOS erkennen wir Themen und Chancen früher.", "With rauteOS we spot topics and opportunities earlier.")),
+        (("Daten statt Bauchgefühl", "Data, not gut feeling"), ("Wir stützen Positionierung und Themen auf Daten.", "We base positioning and topics on data.")),
         (("Direkter Draht", "Direct line"), ("Du arbeitest direkt mit den Gründern, ohne Umwege.", "You work directly with the founders, no detours.")),
     ]
     why_html = "".join(f'<div class="tile rise"><span class="num">0{i+1}</span><h3>{L(*t)}</h3><p>{L(*p)}</p></div>' for i, (t, p) in enumerate(why))
@@ -519,26 +517,6 @@ def sections():
     </div>
   </section>
 '''
-    S['rauteos'] = f'''  <section class="sec tight" id="rauteos">
-    <div class="wrap">
-      <div class="tile os rise">
-        <div class="os-copy">
-          <span class="eyebrow">rauteOS</span>
-          <h3 class="h2" style="font-size:clamp(30px,3.4vw,44px);margin-top:8px">{L("Ein gutes Gespür. <span class=\"grey\">Plus bessere Daten.</span>", "Good instinct. <span class=\"grey\">Plus better data.</span>")}</h3>
-          <p>{L("Wir entwickeln rauteOS als eigenes Intelligence-System für Kommunikation. Damit wir schneller relevante Chancen erkennen, fundierter beraten und mehr Zeit für die Ideen haben, die wirklich zählen.", "We are building rauteOS as our own intelligence system for communication. So we spot relevant opportunities faster, advise on firmer ground and have more time for the ideas that really count.")}</p>
-          <div class="os-note"><h4>{L("Technologie, die uns besser macht. Nicht unpersönlicher.", "Technology that makes us better. Not less personal.")}</h4><p>{L("Strategie, Kreativität und Beziehungen bleiben menschlich. Technologie hilft uns, Muster zu erkennen, Chancen früher zu sehen und unsere Arbeit konsequent weiterzuentwickeln.", "Strategy, creativity and relationships stay human. Technology helps us recognise patterns, see opportunities earlier and keep improving our work.")}</p><a class="more" href="ansatz.html">{L("Mehr über unseren Ansatz erfahren ›", "More about our approach ›")}</a></div>
-        </div>
-        <div class="os-ui">
-          <div class="os-bar"><span>RAUTEOS / SIGNALS</span><span><i></i><i></i><i></i></span></div>
-          <div class="os-row"><svg aria-hidden="true"><use href="#rk"/></svg><div><strong>{L("Themen &amp; Chancen", "Topics &amp; opportunities")}</strong><span>{L("Entwicklungen beobachten, einordnen und passende Story-Angles ableiten.", "Track developments, put them in context and derive fitting story angles.")}</span></div></div>
-          <div class="os-row"><svg aria-hidden="true"><use href="#rk"/></svg><div><strong>{L("Medien &amp; Beziehungen", "Media &amp; relationships")}</strong><span>{L("Relevante Journalistinnen, Journalisten und Medien gezielter identifizieren.", "Identify relevant journalists and media more precisely.")}</span></div></div>
-          <div class="os-row"><svg aria-hidden="true"><use href="#rk"/></svg><div><strong>{L("KI-Sichtbarkeit", "AI visibility")}</strong><span>{L("Beobachten, wie KI-Systeme über Unternehmen und Themen antworten.", "Track how AI systems answer about companies and topics.")}</span></div></div>
-          <div class="os-row"><svg aria-hidden="true"><use href="#rk"/></svg><div><strong>{L("Kommunikationsintelligenz", "Communication intelligence")}</strong><span>{L("Erkenntnisse verknüpfen und Wirkung besser verstehen.", "Connect insights and understand impact better.")}</span></div></div>
-        </div>
-      </div>
-    </div>
-  </section>
-'''
     S['known'] = f'''  <section class="sec tight" id="bekannt">
     <div class="wrap">
       <div class="head rise"><span class="eyebrow">{L("Bühne &amp; Medien", "Stage &amp; media")}</span><h2 class="h2">{L("Woher kennt man uns.", "Where you know us from.")}</h2></div>
@@ -604,7 +582,6 @@ PAGES = {
     "index": (("raute+kopf · Kommunikation, die Geschäfte bewegt", "raute+kopf · Communication that moves business"), ["hero", "strip", "intro", "services", "process", "explore"]),
     "leistungen": (("Leistungen · raute+kopf", "Services · raute+kopf"), ["services", "sectors"]),
     "ansatz": (("Ansatz · raute+kopf", "Approach · raute+kopf"), ["approach", "process", "why"]),
-    "rauteos": (("rauteOS · raute+kopf", "rauteOS · raute+kopf"), ["rauteos"]),
     "referenzen": (("Referenzen · raute+kopf", "References · raute+kopf"), ["known", "work"]),
     "insights": (("Insights · raute+kopf", "Insights · raute+kopf"), ["insights"]),
     "ueber-uns": (("Über uns · raute+kopf", "About us · raute+kopf"), ["about"]),
@@ -654,7 +631,7 @@ def karriere():
           <li><b>{L("Studium", "Studies")}</b><span>{L("Wirtschaftsinformatik, Media Engineering oder Vergleichbares", "Business informatics, media engineering or similar")}</span></li>
         </ul>
         <h3 class="h3" style="font-size:22px;margin:30px 0 10px">{L("Was Dich erwartet", "What to expect")}</h3>
-        <p class="lead" style="font-size:17px">{L("Du arbeitest mit uns an rauteOS, unserem eigenen Intelligence-System für Kommunikation, und an der Schnittstelle von PR, Daten und KI-Suche.", "You work with us on rauteOS, our own intelligence system for communication, at the intersection of PR, data and AI search.")}</p>
+        <p class="lead" style="font-size:17px">{L("Du arbeitest mit uns an der Schnittstelle von PR, Daten und KI-Suche.", "You work with us at the intersection of PR, data and AI search.")}</p>
         <div class="ctas" style="margin-top:28px"><a class="pill pill-blue" href="mailto:hello@raute-kopf.com?subject=Bewerbung%20Werkstudent%3Ain">{L("Jetzt bewerben", "Apply now")}</a><span class="small">{L("Kurzes Anschreiben und Lebenslauf an hello@raute-kopf.com", "Short note and CV to hello@raute-kopf.com")}</span></div>
       </div>
     </div>

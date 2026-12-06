@@ -32,10 +32,6 @@ Areas 1-3 are classic PR, areas 4-6 are PR for AI search.
 - Calibre (https://getcalibre.com/), with Alexander Weber: client; case study to follow.
 - Lucas hosts the B2B Communication Days, a conference on B2B communications.
 
-## In-house technology
-
-- RauteOS: raute+kopf's own communications intelligence system, used internally to spot topics and media opportunities.
-
 ## Deutsch (Kurzfassung)
 
 raute+kopf ist eine Kommunikationsberatung. Die Arbeit verbindet klassische PR (Strategie und Positionierung, Presse- und Medienarbeit, Thought Leadership und Content) und PR für KI-Suche (GEO, AEO, Publikationen für KI-Quellen). Dazu kommt datengetriebene Positionierung (Data Science for Brand Positioning). Gründer: Lucas Neurauter und Raphael Mankopf. Leitsatz: "Kommunikation, die Geschäfte bewegt."
