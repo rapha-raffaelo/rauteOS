@@ -64,7 +64,7 @@ html[lang="de"] [data-l="en"],html[lang="en"] [data-l="de"]{display:none!importa
 /* plus field: a grid of small raute+kopf pluses that react to the pointer (drawn by site.js) */
 .glow{position:relative;isolation:isolate;overflow:hidden}
 .glow>canvas.plusfield{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.glow>.plusglow{position:absolute;left:0;top:0;z-index:-2;width:clamp(260px,44vmin,560px);aspect-ratio:268/247;pointer-events:none;filter:blur(clamp(18px,2.6vmin,30px));opacity:.8;will-change:transform}
+.glow>.plusglow{position:absolute;left:0;top:0;z-index:-2;width:clamp(150px,22vmin,280px);aspect-ratio:268/247;pointer-events:none;filter:blur(clamp(14px,1.8vmin,22px));opacity:.5;will-change:transform}
 .plusglow i{display:block;width:100%;height:100%;background:linear-gradient(125deg,var(--lilac) 10%,var(--mint) 55%,var(--lemon) 95%);
   clip-path:polygon(28.36% 0,58.58% 0,58.58% 34.41%,100% 34.41%,100% 65.59%,58.58% 65.59%,58.58% 100%,28.36% 100%,28.36% 65.59%,0 65.59%,0 34.41%,28.36% 34.41%)}
 
@@ -96,8 +96,8 @@ html[lang="de"] [data-l="en"],html[lang="en"] [data-l="de"]{display:none!importa
 .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:center}
 .intro .lead{margin-top:22px}
 .intro .claim{margin-top:22px;font-size:21px;font-weight:600;letter-spacing:-.02em}
-.morph{aspect-ratio:1/1.02;display:flex;flex-direction:column}
-.morph canvas{flex:1;width:100%;min-height:0;display:block;cursor:pointer}
+.morph{aspect-ratio:1/1;display:flex;cursor:pointer;outline-offset:4px}
+.morph canvas{flex:1;width:100%;min-height:0;display:block}
 .morph-top,.morph-bot{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:20px 24px}
 .morph-top{font-size:11px;font-weight:600;letter-spacing:.14em;color:var(--faint)}
 .morph-badge{border:1px solid var(--line);border-radius:99px;padding:5px 10px;letter-spacing:.04em}

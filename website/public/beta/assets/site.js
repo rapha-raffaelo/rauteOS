@@ -53,12 +53,12 @@ if(fields.length){
     if(it.ax<-999){it.ax=tx;it.ay=ty}
     it.ax+=(tx-it.ax)*.12;it.ay+=(ty-it.ay)*.12;
     it.g.style.transform=`translate(${(it.ax-it.g.offsetWidth/2).toFixed(1)}px,${(it.ay-it.g.offsetHeight/2).toFixed(1)}px)`;
-    const gap=w<600?26:32,R=w<600?110:170;
+    const gap=w<600?26:32,R=w<600?80:110;
     const holes=[...it.el.querySelectorAll('[data-nofield]')].map(n=>{const b=n.getBoundingClientRect();return {x0:b.left-r.left+b.width*.08,x1:b.right-r.left-b.width*.08,y0:b.top-r.top+b.height*.06,y1:b.bottom-r.top-b.height*.06}});
     for(let y=gap/2;y<h;y+=gap)for(let x=gap/2;x<w;x+=gap){
       if(holes.length&&holes.some(h=>x>h.x0&&x<h.x1&&y>h.y0&&y<h.y1))continue;
       const dx=x-it.ax,dy=y-it.ay,inf=reduce?0:Math.exp(-(dx*dx+dy*dy)/(R*R));
-      const s=5+9*inf;
+      const s=5+6*inf;
       const a=.32+.68*inf;
       if(inf>.06){const u=x/w,c1=u<.5?[143,108,255]:[31,191,143],c2=u<.5?[31,191,143]:[226,178,0],k2=u<.5?u*2:(u-.5)*2;
         const col=c1.map((v,i)=>Math.round(v+(c2[i]-v)*k2));ctx.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${a})`}else ctx.fillStyle='rgba(29,29,31,.11)';
@@ -72,12 +72,8 @@ if(fields.length){
 /* Lucas' morph: every dot of the ring travels into the asymmetric raute+kopf plus. Only on click. */
 const cv=document.getElementById('morph-canvas');
 if(cv){
-  const btn=document.getElementById('morph-btn'),badge=document.getElementById('morph-badge'),txt=document.getElementById('morph-text');
-  const MT={de:{a:'Neugier bringt Dinge in Bewegung. Probier’s aus.',b:'Aus vielen Punkten wird ein klares Zeichen.',ba:'Zum Plus verwandeln',bb:'Zum Kreis zurück'},
-            en:{a:'Curiosity sets things in motion. Give it a try.',b:'Many dots become one clear sign.',ba:'Turn into the plus',bb:'Back to the circle'}};
+  const box=document.getElementById('morph');
   let mode=0,parts=[],W=0,H=0,blend=0,from=0,to=0,t0=0,visible=false,last=0;
-  const labels=()=>{const t=MT[lang];txt.textContent=mode?t.b:t.a;btn.textContent=mode?t.bb:t.ba;badge.textContent=mode?'002 — RAUTE+KOPF':'001 — IN MOTION'};
-  listeners.push(labels);
   const clamp=v=>Math.max(0,Math.min(1,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)},hash=i=>Math.abs((Math.sin(i*127.1+78.233)*43758.5453)%1);
   const inPlus=(x,y,s)=>(Math.abs(x+17.5*s)<=40.5*s&&Math.abs(y)<=123.5*s)||(Math.abs(x)<=134*s&&Math.abs(y)<=38.5*s);
   const ang=p=>(Math.atan2(p.y,p.x)+6.2832)%6.2832;
@@ -101,11 +97,15 @@ if(cv){
       const x=cx+p.sx+(p.tx-p.sx)*loc+(reduce?0:Math.sin(tm+p.ph)*.5)*(1-loc);
       const y=cy+p.sy+(p.ty-p.sy)*loc+(reduce?0:Math.cos(tm*.8+p.ph)*.5)*(1-loc);
       const lum=p.sa*(1-loc)+p.ta*loc,a=clamp(.12+.82*lum),rad=Math.max(.5,Math.min(3.1,m/68*.36))*(.62+.38*lum);
-      c.beginPath();c.arc(x,y,rad,0,6.2832);c.fillStyle=p.blue?`rgba(0,113,227,${a})`:`rgba(29,29,31,${a})`;c.fill();
+      c.beginPath();c.arc(x,y,rad,0,6.2832);c.fillStyle=p.blue?`rgba(143,108,255,${a})`:`rgba(29,29,31,${a})`;c.fill();
     }
   }
-  function toggle(){from=blend;mode=1-mode;to=mode;t0=performance.now();if(reduce){blend=mode;from=to=mode;draw(t0)}btn.setAttribute('aria-pressed',String(!!mode));labels()}
-  btn.addEventListener('click',toggle);cv.addEventListener('click',toggle);
+  /* hover (or focus) turns the ring into the plus; leaving turns it back; a tap toggles on touch */
+  function go(m){if(m===mode)return;from=blend;mode=m;to=m;t0=performance.now();if(reduce){blend=m;from=to=m;draw(t0)}}
+  box.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')go(1)});
+  box.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')go(0)});
+  box.addEventListener('click',e=>{if(e.pointerType!=='mouse')go(1-mode)});
+  box.addEventListener('focus',()=>go(1));box.addEventListener('blur',()=>go(0));
   new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)draw(performance.now())}).observe(cv);
   addEventListener('resize',()=>draw(performance.now()));
   if(!reduce)(function tick(now){if(visible&&now-last>33){draw(now);last=now}requestAnimationFrame(tick)})(0);

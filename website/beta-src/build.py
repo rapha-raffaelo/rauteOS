@@ -429,10 +429,8 @@ def home():
         <p class="lead">{L("Wir machen Kommunikation zum Teil Deiner Wachstumsstrategie. Mit klarer Positionierung, relevanten Geschichten und einem Blick für das, was Unternehmen wirklich voranbringt. In Redaktionen genauso wie in den Antworten von KI-Systemen.", "We make communication part of your growth strategy. With clear positioning, relevant stories and an eye for what really moves companies forward. In newsrooms as much as in the answers of AI systems.")}</p>
         <p class="claim">{L("Wir verbinden strategische Kommunikation mit unternehmerischem Denken.", "We combine strategic communication with entrepreneurial thinking.")}</p>
       </div>
-      <div class="tile morph rise">
-        <div class="morph-top"><span>RAUTE / PLUS / KOPF</span><span class="morph-badge" id="morph-badge">001 — IN MOTION</span></div>
+      <div class="tile morph rise" id="morph" tabindex="0" role="img" aria-label="raute+kopf">
         <canvas id="morph-canvas" aria-hidden="true"></canvas>
-        <div class="morph-bot"><p id="morph-text"></p><button class="pill pill-line pill-sm" id="morph-btn" type="button" aria-pressed="false"></button></div>
       </div>
     </div>
   </section>
