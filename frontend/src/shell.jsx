@@ -8,9 +8,9 @@ import { createPortal } from "react-dom";
 import { t, Action } from "./platform/shared.jsx";
 import { ClientLogo } from "./components/ClientLogo.jsx";
 export function ThemeSwitch() {
-  // Absent when the shell is rendered on the server (render tests): Hell.
+  // Match the document bootstrap: original black/lime unless light was chosen.
   const root = globalThis.document?.documentElement;
-  const [dark, setDark] = useState(root?.getAttribute("data-theme") === "dark");
+  const [dark, setDark] = useState(root?.getAttribute("data-theme") !== "light");
   function flip() {
     const next = dark ? "light" : "dark";
     root.setAttribute("data-theme", next);
