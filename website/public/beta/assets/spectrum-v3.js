@@ -13,26 +13,24 @@
  if(hero){
   const faces=[...hero.querySelectorAll('.s-face')];
   const stage=hero.querySelector('.s-stage');
-  const scrollLink=stage.querySelector('.s-scroll-link');
   const buttons=[...hero.querySelectorAll('.s-preview')];
   const labels=buttons.map(b=>b.querySelector('.s-spine span').textContent);
   const marks=buttons.map(b=>b.querySelector('svg'));
-  const controls=hero.querySelector('.s-slide-controls'), playback=hero.querySelector('.s-playback');
-  const status=hero.querySelector('[aria-live]'),counter=hero.querySelector('.s-counter');
+  const playback=stage.querySelector('.s-card-action');
+  const status=hero.querySelector('[aria-live]');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const wrap=i=>(i+faces.length)%faces.length;
   const clamp=n=>Math.max(0,Math.min(1,n));
   const smooth=n=>clamp(n)**2*(3-2*clamp(n));
   const slideEnd=.42;
-  let current=0,paused=reduced.matches,visible=true,timer,drag,motion,animating=false,keyboard=false,overLink=false;
-  controls.hidden=false;
+  let current=0,paused=reduced.matches,visible=true,timer,drag,motion,animating=false,keyboard=false;
+  playback.hidden=false;
   hero.setAttribute('aria-roledescription',en?'carousel':'Karussell');
   const pauseLabel=playback.getAttribute('aria-label');
   function schedule(){
    clearTimeout(timer);
-   playback.classList.toggle('is-paused',paused);
    playback.setAttribute('aria-label',paused?(en?'Start slideshow':'Automatischen Wechsel starten'):pauseLabel);
-   if(!paused && visible && !document.hidden && !keyboard && !drag && !overLink){
+   if(!paused && visible && !document.hidden && !keyboard && !drag){
     timer=setTimeout(()=>change(1,false),4000);
    }
   }
@@ -95,7 +93,6 @@
     }
     buttons[next].inert=true;
     current=next;
-    counter.textContent=String(current+1).padStart(2,'0')+' / 0'+faces.length;
     if(motion.manual)status.textContent=labels[current];
    }else incoming.hidden=true;
    hero.style.setProperty('--index',current);
@@ -129,17 +126,8 @@
    settle(true,manual);
   }
   buttons.forEach((b,i)=>b.addEventListener('click',()=>change(i-current)));
-  controls.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>change(+b.dataset.step)));
   function togglePlayback(){paused=!paused;keyboard=false;schedule();}
   playback.addEventListener('click',togglePlayback);
-  // Keep the link still while a mouse user targets it.
-  scrollLink.addEventListener('pointerenter',event=>{
-   if(event.pointerType==='mouse'){overLink=true;schedule();}
-  });
-  scrollLink.addEventListener('pointerleave',()=>{overLink=false;schedule();});
-  stage.addEventListener('click',event=>{
-   if(!controls.contains(event.target) && !scrollLink.contains(event.target))togglePlayback();
-  });
   hero.addEventListener('keydown',event=>{
    if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
     event.preventDefault();
@@ -151,7 +139,7 @@
   let ignoreClick=false;
   hero.addEventListener('pointerdown',event=>{
    ignoreClick=false;
-   if(!event.isPrimary || event.button!==0 || event.target.closest('.s-slide-controls, .s-scroll-link') || animating)return;
+   if(!event.isPrimary || event.button!==0 || animating)return;
    drag={id:event.pointerId,x:event.clientX,y:event.clientY,time:event.timeStamp};
    keyboard=false;
    schedule();
