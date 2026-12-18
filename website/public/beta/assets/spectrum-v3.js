@@ -21,8 +21,9 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const stacked=matchMedia('(max-width:1100px)');
   const wrap=i=>(i+faces.length)%faces.length;
-  const clamp=n=>Math.max(0,Math.min(n));
+  const clamp=n=>Math.max(0,Math.min(1,n));
   const smooth=n=>clamp(n)**2*(3-2*clamp(n));
+  const slideEnd=.42;
   let current=0,paused=reduced.matches,visible=true,timer,drag,motion,animating=false,keyboard=false;
   controls.hidden=false;
   hero.setAttribute('aria-roledescription',en?'carousel':'Karussell');
@@ -53,29 +54,45 @@
    const incoming=faces[next];
    incoming.hidden=false;
    incoming.setAttribute('aria-hidden','true');
+   const headline=incoming.querySelector('h1');
+   // The opening headline has no inline plus, so give it a temporary one.
+   const plus=incoming.querySelector('svg') || buttons[0].querySelector('svg').cloneNode(true);
+   if(headline)incoming.append(plus);
+   const face=incoming.getBoundingClientRect(), mark=plus.getBoundingClientRect();
    motion={step,next,incoming,extras,progress:0,marks:[...track.querySelectorAll('svg')],
-           plus:incoming.querySelector('svg'),words:[...incoming.querySelectorAll('b')]};
+           plus,headline,words:[...incoming.querySelectorAll('b')],
+           dx:face.left+face.width/2-mark.left-mark.width/2,
+           dy:face.top+face.height/2-mark.top-mark.height/2,
+           zoom:Math.min(face.width*.43,face.height*.5)/mark.width};
    paint(0);
   }
   function paint(p){
-   const {step,incoming,plus,marks,words}=motion;
+   const {step,incoming,plus,marks,words,headline,dx,dy,zoom}=motion;
    motion.progress=p;
    const sign=Math.sign(step);
-   const offset=(step<0?p-1:-step*p)*25;
+   const slide=clamp(p/slideEnd);
+   const offset=(step<0?slide-1:-step*slide)*25;
    track.style.transform=stacked.matches?'translateY('+offset+'%)':'translateX('+offset+'%)';
-   faces[current].style.transform='translateX('+(-sign*p*100)+'%)';
-   incoming.style.transform='translateX('+(sign*(1-p)*100)+'%)';
-   const angle=sign*360*smooth((p-.12)/.8);
+   faces[current].style.transform='translateX('+(-sign*slide*100)+'%)';
+   incoming.style.transform='translateX('+(sign*(1-slide)*100)+'%)';
+   const angle=sign*360*smooth(slide);
    for(const mark of marks) mark.style.transform='rotate('+angle+'deg)';
-   // As in the film, the words unfold from behind the turning logo.
-   if(plus){
-    const spin=sign*360*smooth((p-.48)/.4);
-    plus.style.transform='rotate('+spin+'deg) scale('+(1+.18*Math.sin(Math.PI*p))+')';
-    words.forEach((word,i)=>word.style.transform='translateX('+((i?-1:1)*103*(1-smooth((p-.72)/.28)))+'%)');
-   }
+   // Grow once at centre, turn, then settle into the measured gap between words.
+   const grow=smooth((p-.28)/.24);
+   const spin=sign*360*smooth((p-.5)/.32);
+   const dock=smooth((p-.64)/.22);
+   const reveal=smooth((p-.8)/.2);
+   const size=grow*(zoom*(1-dock)+(headline?0:dock));
+   plus.style.transform=`translate(${dx*(1-dock)}px,${dy*(1-dock)}px) rotate(${spin}deg) scale(${size})`;
+   if(headline)headline.style.opacity=reveal;
+   words.forEach((word,i)=>word.style.transform='translateX('+((i?-1:1)*103*(1-reveal))+'%)');
   }
   function finish(commit){
-   const {next,incoming,extras,marks,words,plus}=motion;
+   const {next,incoming,extras,marks,words,plus,headline}=motion;
+   if(headline){
+    headline.style.removeProperty('opacity');
+    plus.remove();
+   }
    for(const extra of extras)extra.remove();
    for(const node of [track,faces[current],incoming,...marks,...words,plus]){
     if(node)node.style.removeProperty('transform');
@@ -93,14 +110,19 @@
   }
   function settle(commit,manual){
    const from=motion.progress,to=commit?1:0;
-   const duration=(commit?820:320)*Math.sqrt(Math.abs(to-from));
+   const duration=commit?1450*(1-from):320*Math.sqrt(from/slideEnd);
    motion.manual=manual;
    animating=true;
    const start=performance.now();
    function frame(now){
     if(reduced.matches || now-start>=duration || document.hidden){finish(commit);return;}
     const t=clamp((now-start)/duration);
-    paint(from+(to-from)*(from===0?smooth(t):1-(1-t)**3));
+    const progress=from+(to-from)*t;
+    // Ease the travelling card separately so a long swipe still plays the full logo sequence.
+    if(commit && progress<slideEnd){
+     const u=(progress-from)/(slideEnd-from);
+     paint(from+(slideEnd-from)*(from===0?smooth(u):1-(1-u)**2));
+    }else paint(commit?progress:from*(1-smooth(t)));
     requestAnimationFrame(frame);
    }
    frame(start);
@@ -143,7 +165,7 @@
    }
    const width=faces[current].offsetWidth;
    drag.distance=dx*motion.step;
-   if(!reduced.matches)paint(clamp(drag.distance/width));
+   if(!reduced.matches)paint(slideEnd*clamp(drag.distance/width));
   });
   function release(event){
    if(!drag || event.pointerId!==drag.id)return;

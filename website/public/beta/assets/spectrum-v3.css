@@ -88,6 +88,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
 .s-stage>.s-label{position:absolute;top:clamp(24px,2.7svh,56px);inset-inline:var(--gutter);margin:0;font-size:var(--nav);pointer-events:none}
 .s-stage h1{font-size:min(9cqw,13svh,12.75rem);line-height:1.05;font-weight:600;letter-spacing:-.025em;margin:0;text-wrap:initial}
 .s-stage h1 span{display:block;white-space:nowrap}
+.s-face>.s-brand-plus{position:absolute;place-self:center;width:8cqw}
 .s-pair{display:flex;align-items:center;justify-self:center;gap:.12em;white-space:nowrap;letter-spacing:-.06em;font:700 min(12cqw,14svh)/1.2 var(--display)}
 .s-pair span{overflow:hidden;padding-inline:.03em}
 .s-pair b{display:block;font-weight:inherit}
@@ -97,9 +98,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
 .s-track{display:flex;height:100%;width:100%}
 .s-preview{flex:0 0 25%;min-width:0;position:relative;display:grid;place-items:center;overflow:hidden}
 .s-preview .s-brand-plus{position:absolute;right:clamp(12px,1.2vw,30px);top:24px;width:clamp(22px,1.7vw,38px)}
-.s-spine{writing-mode:vertical-rl;transform:rotate(180deg);font:680 clamp(1.25rem,1.35vw,2rem)/1.1 var(--display);letter-spacing:-.03em;white-space:nowrap}
-.s-spine span{display:block;transition:transform .25s}
-.s-preview:is(:hover,:focus-visible) .s-spine span{transform:scale(1.055)}
+/* The desktop strips keep their accessible names without visible lettering. */
+@media(min-width:1101px){
+ .s-spine{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+ .s-preview .s-brand-plus{transition:scale .25s}
+ .s-preview:is(:hover,:focus-visible) .s-brand-plus{scale:1.12}
+}
 .s-preview:focus-visible{outline:3px solid currentColor;outline-offset:-6px}
 .s-slide-controls{
  position:absolute;bottom:clamp(18px,2.7svh,44px);left:var(--gutter);display:flex;align-items:center;
@@ -121,7 +125,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
  .s-preview{width:100%;display:flex;align-items:center;justify-content:space-between;min-height:0}
  .s-hero .s-preview{padding-inline:var(--gutter)}
  .s-preview .s-brand-plus{position:static;width:1.1rem}
- .s-spine{writing-mode:horizontal-tb;transform:none;font-size:clamp(1.125rem,4.8vw,1.375rem)}
+ .s-spine{font:680 clamp(1.125rem,4.8vw,1.375rem)/1.1 var(--display);letter-spacing:-.03em;white-space:nowrap}
  .s-stage>.s-label{top:21px}
 }
 @media(max-width:560px){
@@ -233,7 +237,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
 .s-profile-role{font-size:clamp(1rem,1.14vw,1.375rem);line-height:1.42;color:var(--muted);margin-top:.1em}
 .s-profile.is-open .s-profile-bio{visibility:visible;opacity:1;transform:translateY(0)}
 .s-profile.is-open .s-founder-image{opacity:0;transform:scale(.94)}
-.s-profile.is-open .s-brand-plus{transform:rotate(45deg)}
+.s-profile.is-open .s-brand-plus{transform:rotate(180deg)}
 @media(prefers-reduced-motion:no-preference){
  .s-profile :is(.s-founder-image,.s-brand-plus,.s-profile-bio){transition:transform .28s ease,opacity .2s ease,visibility .25s}
 }
@@ -664,7 +668,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
 .s-nav nav a,.s-nav nav a:is(:hover,:focus-visible,:active,[aria-current="page"]),.s-nav .s-menu,.s-nav .s-contact-link{color:var(--nav-ink)}
 .s-nav .s-contact-link{
  border-radius:1.1em;border-color:#ffffff42;color:var(--ink);
- background:var(--warm-field) 45% 45% / 130% 130%;
+ background:linear-gradient(145deg,#91ebcf,var(--aqua) 55%,var(--blue)) 45% 45% / 130% 130%;
  transition:background-position .45s ease,border-color .25s
 }
 .s-nav .s-contact-link:is(:hover,:focus-visible,[aria-current="page"]){border-color:var(--nav-ink);background-position:0 0;color:var(--ink)}
