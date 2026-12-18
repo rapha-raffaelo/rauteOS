@@ -20,10 +20,10 @@
   // coordinates. Subdivide it into four-sided stones for a continuous morph.
   function lettering() {
     const points = [];
-    // Leave equal gaps around the plus. The f rises 12 units above the k.
-    const gap = 46;
-    const plusTop = 264 + gap;
-    const kopfTop = plusTop + 184 + gap + 12;
+    // Center the plus between the u and the o/p, ignoring the outer k and f ascenders.
+    const kopfTop = 552;
+    const uBottom = 264, oTop = kopfTop + 70;
+    const plusTop = (uBottom + oTop - 184) / 2;
     const unit = (rows - 1) / (kopfTop + 329);
     const center = (columns - 1) / 2;
     let offsetX = 0, offsetY = 0;
