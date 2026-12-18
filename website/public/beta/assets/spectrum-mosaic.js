@@ -9,17 +9,18 @@
   const palette = ['#ff8b50', '#ff8974', '#ff65b7', '#f5e72d', '#bddf69', '#87d395', '#44ccb6', '#18bdd0'];
 
   // Both poses use the same three rectangles of the asymmetric 200 × 184 mark.
+  const stemLeft = 51, stemWidth = 63;
   function plusBlocks(block, end, across, thickness) {
-    block(51, 0, 63, 64, end, end);
+    block(stemLeft, 0, stemWidth, 64, end, end);
     block(0, 64, 200, 59, across, thickness);
-    block(51, 123, 63, 61, end, end);
+    block(stemLeft, 123, stemWidth, 61, end, end);
   }
 
   // Each stroke is a ribbon between two contours in the wordmark's own
   // coordinates. Subdivide it into four-sided stones for a continuous morph.
   function lettering() {
     const points = [];
-    // Center each line by its ink bounds. The f rises 12 units above the k.
+    // Leave equal gaps around the plus. The f rises 12 units above the k.
     const gap = 46;
     const plusTop = 264 + gap;
     const kopfTop = plusTop + 184 + gap + 12;
@@ -78,8 +79,8 @@
     stroke(21,arc(755,167,107,97,20,369),arc(755,167,49,50,40,377));
     bar(704,147,101,35,4,1);
 
-    // The asymmetric logo plus occupies its own line.
-    offsetX = -200/2;
+    // Align the vertical stem with both words, allowing the longer right arm to extend.
+    offsetX = -(stemLeft + stemWidth/2);
     offsetY = plusTop;
     plusBlocks(bar, 2, 7, 2);
 
