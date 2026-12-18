@@ -31,7 +31,9 @@
    clearTimeout(timer);
    playback.setAttribute('aria-label',paused?(en?'Start slideshow':'Automatischen Wechsel starten'):pauseLabel);
    if(!paused && visible && !document.hidden && !keyboard && !drag){
-    timer=setTimeout(()=>change(1,false),4000);
+    // The next interval starts as the incoming card begins to move.
+    const card=motion?.commit ? motion.incoming : faces[current];
+    timer=setTimeout(()=>change(1,false),card.querySelector('.s-tagline') ? 5000 : 4000);
    }
   }
   function prepare(step){
@@ -45,7 +47,7 @@
    if(headline)incoming.append(plus);
    const face=incoming.getBoundingClientRect(), mark=plus.getBoundingClientRect();
    motion={step,next,incoming,progress:0,
-           plus,headline,words:[...incoming.querySelectorAll('b')],
+           plus,headline,tagline:incoming.querySelector('.s-tagline'),words:[...incoming.querySelectorAll('b')],
            dx:face.left+face.width/2-mark.left-mark.width/2,
            dy:face.top+face.height/2-mark.top-mark.height/2,
            zoom:Math.min(face.width*.43,face.height*.5)/mark.width};
@@ -73,10 +75,12 @@
    const size=grow*(zoom*(1-dock)+(headline?0:dock));
    plus.style.transform=`translate(${dx*(1-dock)}px,${dy*(1-dock)}px) rotate(${spin}deg) scale(${size})`;
    if(headline)headline.style.opacity=reveal;
+   if(motion.tagline)motion.tagline.style.opacity=reveal;
    words.forEach((word,i)=>word.style.transform='translateX('+((i?-1:1)*103*(1-reveal))+'%)');
   }
   function finish(commit){
    const {next,incoming,words,plus,headline}=motion;
+   if(motion.tagline)motion.tagline.style.removeProperty('opacity');
    if(headline){
     headline.style.removeProperty('opacity');
     plus.remove();
@@ -104,6 +108,7 @@
    const from=motion.progress,to=commit?1:0;
    const duration=commit?1450*(1-from):320*Math.sqrt(from/slideEnd);
    motion.manual=manual;
+   motion.commit=commit;
    animating=true;
    const start=performance.now();
    function frame(now){

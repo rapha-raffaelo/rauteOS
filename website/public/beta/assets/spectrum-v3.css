@@ -93,9 +93,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
 .s-preview.band-2{background-image:linear-gradient(#d4e14b,#66c8b6)}
 .s-preview.band-3{background-image:var(--blue-field)}
 .s-preview.band-4{background-image:var(--aqua-field)}
-.s-stage>.s-label{
- position:absolute;top:clamp(24px,2.7svh,56px);inset-inline:var(--gutter);margin:0;
- font-size:clamp(1.375rem,3.45cqw,calc(1.4 * var(--nav)));letter-spacing:-.02em;text-wrap:balance;pointer-events:none
+.s-face.band-4{align-content:center;row-gap:clamp(14px,2.6cqw,4svh)}
+.s-tagline{
+ text-align:center;justify-self:center;font-size:clamp(1rem,3.35cqw,calc(1.4 * var(--nav)));
+ line-height:1.25;font-weight:500;letter-spacing:-.02em;text-wrap:balance
 }
 .s-stage h1{font-size:min(9cqw,13svh,12.75rem);line-height:1.05;font-weight:600;letter-spacing:-.025em;margin:0;text-wrap:initial}
 .s-stage h1 span{display:block;white-space:nowrap}
@@ -153,7 +154,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
   min-height:calc(210px + 4 * var(--strip))
  }
  .s-stage{transform:translateY(calc(var(--index) * var(--strip)))}
- .s-stage>.s-label{top:21px;font-size:1.4375rem}
+ .s-tagline{font-size:clamp(1.25rem,3.35cqw,1.625rem)}
  .s-stage h1{font-size:min(10cqw,12svh,5.8rem)}
  .s-track{flex-direction:column}
  .s-preview{flex-basis:var(--strip);width:100%;display:flex;align-items:center;justify-content:space-between;min-height:0}
@@ -165,12 +166,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
 }
 @media(max-width:560px) and (min-height:520px), (max-width:480px){
  .s-preview.band-0 .s-spine{font-size:min(4.8vw,1.125rem)}
- .s-stage>.s-label{font-size:clamp(1.125rem,5.6cqw,1.4375rem);max-width:30ch}
+ .s-tagline{font-size:clamp(1.0625rem,5.2cqw,1.4375rem);max-width:30ch}
  .s-stage h1{font-size:9.7cqw}
  .band-1 .s-pair,.band-3 .s-pair{font-size:7.35cqw}
 }
 @media(min-width:481px) and (max-height:519px){
- .s-stage>.s-label{top:12px;font-size:1.125rem}
  .s-preview .s-brand-plus{right:50%;translate:50% 0}
 }
 @media(min-width:1101px) and (max-width:1280px){
