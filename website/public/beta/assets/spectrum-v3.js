@@ -33,7 +33,7 @@
    playback.classList.toggle('is-paused',paused);
    playback.setAttribute('aria-label',paused?(en?'Start slideshow':'Automatischen Wechsel starten'):pauseLabel);
    if(!paused && visible && !document.hidden && !keyboard && !drag){
-    timer=setTimeout(()=>change(1,false),5000);
+    timer=setTimeout(()=>change(1,false),2000);
    }
   }
   function preview(button,index){
