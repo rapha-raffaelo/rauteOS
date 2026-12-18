@@ -1,5 +1,10 @@
 /* Spectrum: refined Geist typography, approved palette from a851752.
    User preference: never underline text. Keep structural dividers and focus outlines. */
+/* Use the original, off-centre mark only for the plus character. */
+@font-face{
+  font-family:'RK Plus';src:url('fonts/rk-plus.woff2') format('woff2');
+  font-style:normal;font-weight:100 900;unicode-range:U+002B;font-display:swap;
+}
 @font-face{
   font-family:'Geist';src:url('fonts/Geist-Variable.woff2') format('woff2');
   font-style:normal;font-weight:100 900;font-display:swap;
@@ -17,8 +22,8 @@
   --small:clamp(1.25rem,1rem + .85vw,2.25rem);
   --nav:clamp(1.5rem,1rem + .85vw,2.5rem);
   --heading:clamp(3rem,1.5rem + 3.6vw,8rem);
-  --display:'Geist','Helvetica Neue',Arial,sans-serif;
-  --sans:'Geist','Helvetica Neue',Arial,sans-serif;
+  --display:'RK Plus','Geist','Helvetica Neue',Arial,sans-serif;
+  --sans:var(--display);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header) + 24px)}
@@ -642,8 +647,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
 /* Local, URL-selectable typography alternatives for the design study. */
 @font-face{font-family:Manrope;src:url('fonts/manrope.woff2') format('woff2');font-weight:200 800;font-display:swap}
 @font-face{font-family:'Space Grotesk';src:url('fonts/space-grotesk.woff2') format('woff2');font-weight:300 700;font-display:swap}
-:root[data-schrift="manrope"]{--display:Manrope,Arial,sans-serif;--sans:var(--display)}
-:root[data-schrift="space-grotesk"]{--display:'Space Grotesk',Arial,sans-serif;--sans:var(--display)}
+:root[data-schrift="manrope"]{--display:'RK Plus',Manrope,Arial,sans-serif;--sans:var(--display)}
+:root[data-schrift="space-grotesk"]{--display:'RK Plus','Space Grotesk',Arial,sans-serif;--sans:var(--display)}
 .s-font-choice:not([hidden]){display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.92rem;color:#ddd;margin-top:14px}
 .s-font-choice span{margin-right:.65em}
 .s-font-choice button{border:1px solid #ffffff42;border-radius:6px;padding:.55em .8em;background:none;color:inherit;cursor:pointer}

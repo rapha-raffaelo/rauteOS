@@ -8,11 +8,20 @@
   const columns = 21, rows = 18;
   const palette = ['#ff8b50', '#ff8974', '#ff65b7', '#f5e72d', '#bddf69', '#87d395', '#44ccb6', '#18bdd0'];
 
+  // Both poses use the same three rectangles of the asymmetric 200 × 184 mark.
+  function plusBlocks(block, end, across, thickness) {
+    block(51, 0, 63, 64, end, end);
+    block(0, 64, 200, 59, across, thickness);
+    block(51, 123, 63, 61, end, end);
+  }
+
   // Each stroke is a ribbon between two contours in the wordmark's own
   // coordinates. Subdivide it into four-sided stones for a continuous morph.
   function lettering() {
     const points = [];
-    const unit = 19 / 862;
+    const width = 200 + 29 + 729; // plus, wordmark spacing, kopf
+    const unit = 19 / width;
+    const top = 8.5 - 665*unit/2;
     let offsetX = 0, offsetY = 0;
     const mix = (a,b,t) => a.map((v,i) => v + t*(b[i]-v));
     const line = (a,b) => t => mix(a,b,t);
@@ -34,7 +43,7 @@
       const w = Math.max(...xs)-x, h = Math.max(...ys)-y;
       const pct = n => (100*n).toFixed(2)+'%';
       const polygon = vertices.map(([a,b])=>pct((a-x)/w)+' '+pct((b-y)/h)).join(',');
-      points.push({c: .5 + (offsetX+x+w/2)*unit, r:.98 + (offsetY+y+h/2)*unit,
+      points.push({c: .5 + (offsetX+x+w/2)*unit, r:top + (offsetY+y+h/2)*unit,
                    sx:w*unit*1.018, sy:h*unit*1.018, clip:'polygon('+polygon+')'});
     }
     function stroke(n, outside, inside, bands=2) {
@@ -52,31 +61,35 @@
                                        arc(cx,167,dir*50,48,0,-360));
 
     // raute
-    stem(0,74,61,186,7);
+    offsetX = (width - 862)/2;
+    stem(0,74,61,186,6);
     stroke(3,bend([60,96],[77,68],[113,71]),bend([60,164],[62,120],[113,124]));
     bowl(212,1);
-    stem(262,74,62,186,7);
+    stem(262,74,62,186,6);
     stem(337,74,61,108,4);
     stroke(10,arc(417,182,80,82,180,47),arc(434,182,36,33,180,0));
-    stem(470,74,61,186,7);
-    stem(546,0,62,193,7);
+    stem(470,74,61,186,6);
+    stem(546,0,62,193,6);
     bar(608,74,44,49,2);
     stroke(5,bend([546,193],[546,279],[652,259]),bend([608,193],[608,221],[652,210]));
-    stroke(22,arc(755,167,107,97,20,369),arc(755,167,49,50,40,377));
+    stroke(21,arc(755,167,107,97,20,369),arc(755,167,49,50,40,377));
     bar(704,147,101,35,4,1);
 
-    // kopf, centred beneath raute, with the original p descender.
-    offsetX = 66;
+    // +kopf: match the position of the crossbar and the gap before k.
+    offsetX = 0;
+    offsetY = 336 + 65;
+    plusBlocks(bar, 2, 7, 2);
+    offsetX = 229;
     offsetY = 336;
-    stem(0,0,60,260,9);
+    stem(0,0,60,260,8);
     stroke(6,line([60,138],[128,74]),line([60,202],[203,74]));
     stroke(5,line([82,183],[135,260]),line([122,147],[202,260]));
-    stroke(26,arc(278,167,107,97,0,360),arc(278,167,49,48,0,360));
+    stroke(24,arc(278,167,107,97,0,360),arc(278,167,49,48,0,360));
     stem(389,74,60,255,9);
     bowl(499,-1);
     stem(624,122,62,138,5);
-    bar(597,74,132,49,5);
-    stroke(8,bend([619,74],[604,-18],[729,-12]),bend([681,74],[670,34],[729,40]));
+    bar(597,74,132,49,4);
+    stroke(6,bend([619,74],[604,-18],[729,-12]),bend([681,74],[670,34],[729,40]));
     return points;
   }
 
@@ -93,9 +106,7 @@
         }
       }
     }
-    block(51, 0, 63, 64, 9, 9);
-    block(0, 64, 200, 59, 27, 8);
-    block(51, 123, 63, 61, 9, 9);
+    plusBlocks(block, 9, 27, 8);
     return slots;
   }
 
@@ -204,7 +215,7 @@
         wrapper.removeAttribute('aria-label');
         control.removeAttribute('aria-hidden');
         control.setAttribute('aria-pressed', String(active));
-        control.setAttribute('aria-label', english ? 'Show the words “raute” and “kopf” on two lines' : '„raute“ und „kopf“ untereinander anzeigen');
+        control.setAttribute('aria-label', english ? 'Show the raute+kopf wordmark on two lines' : '„raute+kopf“ auf zwei Zeilen anzeigen');
       }
     };
 
