@@ -19,9 +19,12 @@
   // coordinates. Subdivide it into four-sided stones for a continuous morph.
   function lettering() {
     const points = [];
-    const width = 200 + 29 + 729; // plus, wordmark spacing, kopf
-    const unit = 19 / width;
-    const top = 8.5 - 665*unit/2;
+    // Center each line by its ink bounds. The f rises 12 units above the k.
+    const gap = 46;
+    const plusTop = 264 + gap;
+    const kopfTop = plusTop + 184 + gap + 12;
+    const unit = (rows - 1) / (kopfTop + 329);
+    const center = (columns - 1) / 2;
     let offsetX = 0, offsetY = 0;
     const mix = (a,b,t) => a.map((v,i) => v + t*(b[i]-v));
     const line = (a,b) => t => mix(a,b,t);
@@ -43,7 +46,7 @@
       const w = Math.max(...xs)-x, h = Math.max(...ys)-y;
       const pct = n => (100*n).toFixed(2)+'%';
       const polygon = vertices.map(([a,b])=>pct((a-x)/w)+' '+pct((b-y)/h)).join(',');
-      points.push({c: .5 + (offsetX+x+w/2)*unit, r:top + (offsetY+y+h/2)*unit,
+      points.push({c:center + (offsetX+x+w/2)*unit, r:(offsetY+y+h/2)*unit,
                    sx:w*unit*1.018, sy:h*unit*1.018, clip:'polygon('+polygon+')'});
     }
     function stroke(n, outside, inside, bands=2) {
@@ -61,7 +64,7 @@
                                        arc(cx,167,dir*50,48,0,-360));
 
     // raute
-    offsetX = (width - 862)/2;
+    offsetX = -862/2;
     stem(0,74,61,186,6);
     stroke(3,bend([60,96],[77,68],[113,71]),bend([60,164],[62,120],[113,124]));
     bowl(212,1);
@@ -75,12 +78,14 @@
     stroke(21,arc(755,167,107,97,20,369),arc(755,167,49,50,40,377));
     bar(704,147,101,35,4,1);
 
-    // +kopf: match the position of the crossbar and the gap before k.
-    offsetX = 0;
-    offsetY = 336 + 65;
+    // The asymmetric logo plus occupies its own line.
+    offsetX = -200/2;
+    offsetY = plusTop;
     plusBlocks(bar, 2, 7, 2);
-    offsetX = 229;
-    offsetY = 336;
+
+    // kopf
+    offsetX = -729/2;
+    offsetY = kopfTop;
     stem(0,0,60,260,8);
     stroke(6,line([60,138],[128,74]),line([60,202],[203,74]));
     stroke(5,line([82,183],[135,260]),line([122,147],[202,260]));
@@ -155,7 +160,7 @@
       return {tile, c, r, jitter, tone};
     });
     const slots = plusSlots();
-    // Pair the two lines with the upper and lower parts of the plus.
+    // Match the stacked lettering to nearby parts of the resting plus.
     arrange(tiles.slice(), slots);
     control.replaceChildren(...tiles.map(({tile}) => tile));
     return tiles;
@@ -215,7 +220,7 @@
         wrapper.removeAttribute('aria-label');
         control.removeAttribute('aria-hidden');
         control.setAttribute('aria-pressed', String(active));
-        control.setAttribute('aria-label', english ? 'Show the raute+kopf wordmark on two lines' : '„raute+kopf“ auf zwei Zeilen anzeigen');
+        control.setAttribute('aria-label', english ? 'Show the raute+kopf wordmark on three lines' : '„raute+kopf“ auf drei Zeilen anzeigen');
       }
     };
 
