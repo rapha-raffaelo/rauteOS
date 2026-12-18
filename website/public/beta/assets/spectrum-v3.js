@@ -32,7 +32,7 @@
    playback.classList.toggle('is-paused',paused);
    playback.setAttribute('aria-label',paused?(en?'Start slideshow':'Automatischen Wechsel starten'):pauseLabel);
    if(!paused && visible && !document.hidden && !keyboard && !drag){
-    timer=setTimeout(()=>change(1,false),3000);
+    timer=setTimeout(()=>change(1,false),4000);
    }
   }
   function prepare(step){
@@ -129,7 +129,11 @@
   }
   buttons.forEach((b,i)=>b.addEventListener('click',()=>change(i-current)));
   controls.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>change(+b.dataset.step)));
-  playback.addEventListener('click',()=>{paused=!paused;keyboard=false;schedule();});
+  function togglePlayback(){paused=!paused;keyboard=false;schedule();}
+  playback.addEventListener('click',togglePlayback);
+  stage.addEventListener('click',event=>{
+   if(!controls.contains(event.target))togglePlayback();
+  });
   hero.addEventListener('keydown',event=>{
    if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
     event.preventDefault();

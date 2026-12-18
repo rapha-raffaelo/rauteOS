@@ -64,10 +64,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
 .s-nav-label::after{content:attr(data-label);font-weight:700;visibility:hidden}
 .s-nav nav a:is(:hover,:focus-visible,:active,[aria-current="page"]){font-weight:700;color:white;background:none}
 .s-nav nav a:focus-visible,.s-contact-link:focus-visible{outline:2px solid white;outline-offset:5px}
-.s-contact-link{flex:none;gap:.58em;font-weight:550;background:transparent;color:white;border:1px solid #ffffff87;border-radius:9px;min-height:44px;padding:.52em .85em;transition:border-color .2s,background .2s}
-.s-contact-link .s-brand-plus{width:.85em;color:var(--aqua)}
-.s-contact-link:is(:hover,:focus-visible,:active,[aria-current="page"]){font-weight:700;background:#ffffff0d;border-color:white}
-.s-contact-link:is(:hover,:focus-visible) .s-brand-plus{color:var(--coral)}
+.s-contact-link{flex:none;gap:.55em;font-weight:650;min-height:44px;padding:.45em .9em}
 @media (max-width:420px){.s-nav .s-contact-link{font-size:1rem;padding-inline:.52em;gap:.4em}}
 @media (max-width:370px){.s-nav .s-logo{width:clamp(94px,36vw,130px)}.s-nav .s-contact-link{padding-inline:.38em}}
 .s-menu{display:none}
@@ -101,6 +98,24 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
 .s-pair .s-brand-plus{width:.78em;margin-top:.05em}
 .band-1 .s-pair,.band-3 .s-pair{font-size:min(7.8cqw,12svh)}
 .band-2 .s-pair{font-size:min(10.8cqw,13svh)}
+/* Use the same artwork as the header. Keep the words separate for the reveal.
+   In the 1855 × 346 wordmark the plus starts at (893,80) and spans 200 × 184. */
+.band-4 .s-pair{position:relative;display:block;width:min(70cqw,98svh);aspect-ratio:1855/346}
+.band-4 .s-pair span{position:absolute;top:0;height:100%;padding:0}
+.band-4 .s-pair span:first-child{left:0;width:calc(878 / 1855 * 100%)}
+.band-4 .s-pair span:last-child{right:0;width:calc(748 / 1855 * 100%)}
+.band-4 .s-pair b,.band-4 .s-spine span,.s-team-intro>.s-label{
+ display:block;background:currentColor;white-space:nowrap;text-indent:-999em;overflow:hidden;
+ -webkit-mask:url('raute-kopf-wordmark.svg') left center / auto 100% no-repeat;
+ mask:url('raute-kopf-wordmark.svg') left center / auto 100% no-repeat
+}
+.band-4 .s-pair b{height:100%}
+.band-4 .s-pair span:last-child b{-webkit-mask-position:right center;mask-position:right center}
+.band-4 .s-pair .s-brand-plus{
+ position:absolute;left:calc(893 / 1855 * 100%);top:calc(80 / 346 * 100%);
+ width:calc(200 / 1855 * 100%);margin:0
+}
+.band-4 .s-spine span,.s-team-intro>.s-label{width:5.8em;aspect-ratio:1855/346;line-height:0}
 .s-track{display:flex;height:100%;width:100%}
 .s-preview{--share:0;flex:var(--share) 0 10%;min-width:0;position:relative;display:grid;place-items:center;overflow:hidden}
 .s-preview[inert]{--share:1}
@@ -117,6 +132,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
  position:absolute;bottom:clamp(18px,2.7svh,44px);left:var(--gutter);display:flex;align-items:center;
  border-radius:25px;background:#ffffff24;box-shadow:inset 0 1px 1px #ffffff70,0 2px 8px #252d410a
 }
+.s-slide-controls:not(:focus-within){opacity:0;pointer-events:none}
 .s-slide-controls button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:transparent}
 .s-slide-controls button:is(:hover,:focus-visible){background:#ffffff40;outline-color:currentColor}
 .s-slide-controls svg{width:21px}
@@ -650,11 +666,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
 
 /* Compact shared footer: one brand/contact row, then the essential links. */
 .s-footer{background:var(--footer-bg);color:white;padding:clamp(32px,2.5vw,60px) 0 24px;--line:#ffffff26}
-.s-footer-top{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:clamp(28px,2.4vw,56px)}
+.s-footer-top{padding-bottom:clamp(28px,2.4vw,56px)}
 .s-footer-brand{display:block;width:clamp(180px,12vw,280px);max-width:75%;line-height:0}
 .s-footer-brand img{display:block;width:100%;height:auto;aspect-ratio:1855 / 346;filter:brightness(0) invert(1)}
-.s-footer-email{font-size:clamp(1.125rem,1.2vw,1.75rem);line-height:1.4;overflow-wrap:anywhere;padding-block:10px}
-.s-footer-email:hover{color:#bddf69}
 .s-footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:20px 40px;border-top:1px solid var(--line);padding-top:22px;font-size:clamp(1rem,.9vw,1.25rem);line-height:1.45;color:#c6c6c6}
 .s-footer-bottom nav{display:flex;flex-wrap:wrap;gap:8px 24px}
 .s-footer-bottom a{display:inline-flex;align-items:center;min-height:44px}
@@ -663,8 +677,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
 .s-footer .design-switch{margin-top:20px;padding-top:16px;font-size:.875rem;gap:8px}
 .s-footer .design-switch a{min-height:40px;display:inline-flex;align-items:center;padding:6px 10px}
 @media(max-width:800px){
- .s-footer-top,.s-footer-bottom{flex-direction:column;align-items:flex-start}
- .s-footer-top{gap:18px;padding-bottom:24px}
+ .s-footer-bottom{flex-direction:column;align-items:flex-start}
+ .s-footer-top{padding-bottom:24px}
  .s-footer-bottom{gap:16px}
  .s-footer-brand{width:200px}
  .s-footer-bottom nav{gap:4px 20px}
@@ -693,18 +707,25 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
 }
 :root[data-ton="schiefer"]{
  --ink:#292e41;--nav-bg:#374254;--nav-ink:#fff;--nav-logo:brightness(0) invert(1);
- --footer-bg:#374254;--contact-accent:#70ddcf
+ --footer-bg:#374254;--contact-accent:#84f2df
 }
 .s-nav,.s-nav nav{background:var(--nav-bg);color:var(--nav-ink)}
 .s-nav .s-logo img{filter:var(--nav-logo)}
 .s-nav nav a,.s-nav nav a:is(:hover,:focus-visible,:active,[aria-current="page"]),.s-nav .s-menu,.s-nav .s-contact-link{color:var(--nav-ink)}
 .s-nav .s-contact-link{
- border-radius:1.1em;border-color:#ffffff42;color:var(--ink);
- background:linear-gradient(145deg,#91ebcf,var(--aqua) 55%,var(--blue)) 45% 45% / 130% 130%;
- transition:background-position .45s ease,border-color .25s
+ border-radius:2em;border-color:color-mix(in srgb,var(--nav-ink) 26%,transparent);
+ background:linear-gradient(155deg,#ffffff24,transparent 60%),#10182a12;
+ box-shadow:inset 0 1px 1px #ffffff2b,0 2px 6px #10182a0f;
+ transition:background-color .25s,border-color .25s
 }
-.s-nav .s-contact-link:is(:hover,:focus-visible,[aria-current="page"]){border-color:var(--nav-ink);background-position:0 0;color:var(--ink)}
-.s-nav .s-contact-link .s-brand-plus{color:inherit}
+.s-nav .s-contact-link .s-brand-plus{width:.86em;color:var(--contact-accent)}
+.s-nav .s-contact-link:is(:hover,:focus-visible,[aria-current="page"]){
+ border-color:var(--contact-accent);background-color:#19887730
+}
+@media(prefers-reduced-motion:no-preference){
+ .s-contact-link .s-brand-plus{transition:transform .42s cubic-bezier(.22,.72,.24,1)}
+ .s-contact-link:is(:hover,:focus-visible) .s-brand-plus{transform:rotate(180deg)}
+}
 .s-nav :is(a,button):focus-visible{outline-color:var(--nav-ink)}
 .s-nav .s-menu span{background:var(--nav-ink)}
 /* Keep opaque fallbacks for reduced transparency and older browsers. */
@@ -764,11 +785,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
     -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)
   }
   .s-button:not(.secondary):hover{background-color:#11182de6}
-  .s-nav .s-contact-link{
-    box-shadow:inset 0 1px 1px var(--glass-edge),inset 0 -2px 5px #ffffff0b,0 3px 9px #16233b14;
-    transition:background-position .45s ease,background-color .25s,border-color .25s
-  }
-
   .s-profile-bio{
     background:linear-gradient(145deg,#ffffff9c,transparent 50%,#ffffff42),var(--bio-tint);
     box-shadow:inset 0 1px 2px #fff,inset 0 0 0 1px #ffffff80,0 8px 26px #27344e0e
@@ -853,7 +869,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
  .s-insight-filters{gap:8px}
  .s-insight-filters button{font-size:1rem;padding:.5em .65em}
  .s-footer-bottom,.s-footer-bottom nav{gap:4px 18px}
- .s-footer-email{font-size:1.0625rem}
  .s-font-choice>div{gap:4px}
  .s-font-choice button{font-size:.875rem;padding-inline:.65em}
 }
