@@ -9,34 +9,163 @@
  document.addEventListener('click',e=>{if(!header.contains(e.target))close();});
  matchMedia('(min-width:1101px)').addEventListener('change',e=>{if(e.matches)close();});
  document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('is-background',document.hidden));
- const rail=document.querySelector('.s-spectrum-rail');
- if(rail){
-  const cards=[...rail.querySelectorAll('[data-spectrum-card]')];
-  const spread=matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1101px)');
-  let hovered=null,focused=null;
-  const show=card=>{
-   const active=spread.matches?card:null;
-   rail.classList.toggle('is-browsing',Boolean(active));
-   cards.forEach(item=>item.classList.toggle('is-active',item===active));
-  };
-  const dismiss=()=>{hovered=null;focused=null;show(null);};
-  cards.forEach(card=>{
-   card.addEventListener('pointerenter',event=>{
-    if(event.pointerType==='touch')return;
-    hovered=card;show(focused||hovered);
-   });
-   card.addEventListener('focus',()=>{focused=card;show(focused);});
-   card.addEventListener('click',dismiss);
+ const hero=document.querySelector('.s-hero');
+ if(hero){
+  const faces=[...hero.querySelectorAll('.s-face')];
+  const track=hero.querySelector('.s-track');
+  const buttons=[...track.children];
+  const labels=[Array.from(hero.querySelectorAll('h1 span'),s=>s.textContent).join(' '),
+                ...buttons.map(b=>b.querySelector('.s-spine span').textContent)];
+  const controls=hero.querySelector('.s-slide-controls'), playback=hero.querySelector('.s-playback');
+  const status=hero.querySelector('[aria-live]'),counter=hero.querySelector('.s-counter');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const stacked=matchMedia('(max-width:1100px)');
+  const wrap=i=>(i+faces.length)%faces.length;
+  const clamp=n=>Math.max(0,Math.min(n));
+  const smooth=n=>clamp(n)**2*(3-2*clamp(n));
+  let current=0,paused=reduced.matches,visible=true,timer,drag,motion,animating=false,keyboard=false;
+  controls.hidden=false;
+  hero.setAttribute('aria-roledescription',en?'carousel':'Karussell');
+  const pauseLabel=playback.getAttribute('aria-label');
+  function schedule(){
+   clearTimeout(timer);
+   playback.classList.toggle('is-paused',paused);
+   playback.setAttribute('aria-label',paused?(en?'Start slideshow':'Automatischen Wechsel starten'):pauseLabel);
+   if(!paused && visible && !document.hidden && !keyboard && !drag){
+    timer=setTimeout(()=>change(1,false),5000);
+   }
+  }
+  function preview(button,index){
+   button.className='s-preview band-'+index;
+   button.querySelector('.s-spine span').textContent=labels[index];
+  }
+  // Extra strips keep the rail continuous across the wrap, in either direction.
+  function prepare(step){
+   const next=wrap(current+step), extras=[];
+   for(let i=0;i<Math.abs(step);i++){
+    const extra=buttons[0].cloneNode(true);
+    extra.inert=true;
+    preview(extra,wrap(current+i));
+    extras.push(extra);
+    if(step<0)track.prepend(extra);
+    else track.append(extra);
+   }
+   const incoming=faces[next];
+   incoming.hidden=false;
+   incoming.setAttribute('aria-hidden','true');
+   motion={step,next,incoming,extras,progress:0,marks:[...track.querySelectorAll('svg')],
+           plus:incoming.querySelector('svg'),words:[...incoming.querySelectorAll('b')]};
+   paint(0);
+  }
+  function paint(p){
+   const {step,incoming,plus,marks,words}=motion;
+   motion.progress=p;
+   const sign=Math.sign(step);
+   const offset=(step<0?p-1:-step*p)*25;
+   track.style.transform=stacked.matches?'translateY('+offset+'%)':'translateX('+offset+'%)';
+   faces[current].style.transform='translateX('+(-sign*p*100)+'%)';
+   incoming.style.transform='translateX('+(sign*(1-p)*100)+'%)';
+   const angle=sign*360*smooth((p-.12)/.8);
+   for(const mark of marks) mark.style.transform='rotate('+angle+'deg)';
+   // As in the film, the words unfold from behind the turning logo.
+   if(plus){
+    const spin=sign*360*smooth((p-.48)/.4);
+    plus.style.transform='rotate('+spin+'deg) scale('+(1+.18*Math.sin(Math.PI*p))+')';
+    words.forEach((word,i)=>word.style.transform='translateX('+((i?-1:1)*103*(1-smooth((p-.72)/.28)))+'%)');
+   }
+  }
+  function finish(commit){
+   const {next,incoming,extras,marks,words,plus}=motion;
+   for(const extra of extras)extra.remove();
+   for(const node of [track,faces[current],incoming,...marks,...words,plus]){
+    if(node)node.style.removeProperty('transform');
+   }
+   incoming.removeAttribute('aria-hidden');
+   if(commit){
+    faces[current].hidden=true;
+    current=next;
+    buttons.forEach((b,i)=>preview(b,wrap(current+i+1)));
+    counter.textContent=String(current+1).padStart(2,'0')+' / 0'+faces.length;
+    if(motion.manual)status.textContent=labels[current];
+   }else incoming.hidden=true;
+   motion=null;
+   animating=false;
+  }
+  function settle(commit,manual){
+   const from=motion.progress,to=commit?1:0;
+   const duration=(commit?820:320)*Math.sqrt(Math.abs(to-from));
+   motion.manual=manual;
+   animating=true;
+   const start=performance.now();
+   function frame(now){
+    if(reduced.matches || now-start>=duration || document.hidden){finish(commit);return;}
+    const t=clamp((now-start)/duration);
+    paint(from+(to-from)*(from===0?smooth(t):1-(1-t)**3));
+    requestAnimationFrame(frame);
+   }
+   frame(start);
+   schedule();
+  }
+  function change(step,manual=true){
+   if(motion || drag)return;
+   prepare(step);
+   settle(true,manual);
+  }
+  buttons.forEach((b,i)=>b.addEventListener('click',()=>change(i+1)));
+  controls.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>change(+b.dataset.step)));
+  playback.addEventListener('click',()=>{paused=!paused;keyboard=false;schedule();});
+  hero.addEventListener('keydown',event=>{
+   if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
+    event.preventDefault();
+    change(event.key==='ArrowRight'?1:-1);
+   }
   });
-  rail.addEventListener('pointerleave',()=>{hovered=null;show(focused);});
-  rail.addEventListener('focusout',event=>{
-   focused=rail.contains(event.relatedTarget)?event.relatedTarget?.closest('[data-spectrum-card]'):null;
-   show(focused||hovered);
+  hero.addEventListener('focusin',event=>{keyboard=event.target.matches(':focus-visible');schedule();});
+  hero.addEventListener('focusout',()=>{keyboard=false;schedule();});
+  let ignoreClick=false;
+  hero.addEventListener('pointerdown',event=>{
+   ignoreClick=false;
+   if(!event.isPrimary || event.button!==0 || event.target.closest('.s-slide-controls') || animating)return;
+   drag={id:event.pointerId,x:event.clientX,y:event.clientY,time:event.timeStamp};
+   keyboard=false;
+   schedule();
   });
-  document.addEventListener('keydown',event=>{if(event.key==='Escape')dismiss();});
-  document.addEventListener('click',event=>{if(!rail.contains(event.target))dismiss();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)dismiss();});
-  spread.addEventListener('change',dismiss);
+  hero.addEventListener('pointermove',event=>{
+   if(!drag || event.pointerId!==drag.id)return;
+   const dx=drag.x-event.clientX,dy=drag.y-event.clientY;
+   if(!motion){
+    if(Math.max(Math.abs(dx),Math.abs(dy))<7)return;
+    if(Math.abs(dy)>Math.abs(dx)){drag=null;schedule();return;}
+    hero.setPointerCapture(drag.id);
+    hero.classList.add('is-dragging');
+    ignoreClick=true;
+    prepare(Math.sign(dx));
+   }
+   const width=faces[current].offsetWidth;
+   drag.distance=dx*motion.step;
+   if(!reduced.matches)paint(clamp(drag.distance/width));
+  });
+  function release(event){
+   if(!drag || event.pointerId!==drag.id)return;
+   // Touch transfers implicit capture from the original child to the carousel.
+   if(event.type==='lostpointercapture' && event.target!==hero)return;
+   const {distance,time}=drag;
+   drag=null;
+   hero.classList.remove('is-dragging');
+   if(!motion){schedule();return;}
+   const flick=distance>24 && distance/(event.timeStamp-time)>.45;
+   settle(event.type==='pointerup' && (flick || distance>Math.min(95,faces[current].offsetWidth*.18)),true);
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,release);
+  hero.addEventListener('click',event=>{
+   if(ignoreClick && event.detail){event.preventDefault();event.stopPropagation();ignoreClick=false;}
+  },true);
+  reduced.addEventListener('change',()=>{if(reduced.matches)paused=true;schedule();});
+  document.addEventListener('visibilitychange',schedule);
+  if('IntersectionObserver' in window){
+   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule();},{threshold:0}).observe(hero);
+  }
+  schedule();
  }
  const profiles=[...document.querySelectorAll('.s-profile')];
  if(profiles.length){
