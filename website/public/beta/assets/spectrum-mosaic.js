@@ -8,66 +8,80 @@
   const columns = 21, rows = 18;
   const palette = ['#ff8b50', '#ff8974', '#ff65b7', '#f5e72d', '#bddf69', '#87d395', '#44ccb6', '#18bdd0'];
 
-  // Horizontal sections of a right-facing profile: y, left edge, right edge,
-  // then the number of facets between this section and the next one.
-  const profile = [
-    [0, 9.1, 10.95, 5],
-    [0.26, 8.15, 12.1, 8],
-    [0.72, 7.22, 13.04, 11],
-    [1.32, 6.52, 13.77, 13],
-    [2.02, 6.02, 14.21, 15],
-    [2.8, 5.69, 14.48, 16],
-    [3.6, 5.52, 14.72, 16],
-    [4.25, 5.5, 14.78, 16],
-    [4.82, 5.56, 14.5, 16],
-    [5.44, 5.68, 14.84, 16],
-    [6.15, 5.93, 15.4, 17],
-    [6.68, 6.23, 15.84, 16],
-    [6.91, 6.38, 15.78, 15],
-    [7.16, 6.58, 14.94, 14],
-    [7.59, 6.96, 14.91, 14],
-    [7.94, 7.21, 15.13, 13],
-    [8.17, 7.37, 14.74, 13],
-    [8.44, 7.52, 14.97, 13],
-    [8.73, 7.63, 14.65, 12],
-    [9.45, 7.79, 14.77, 12],
-    [9.89, 7.81, 14.56, 11],
-    [10.07, 7.8, 14.05, 10],
-    [10.25, 7.8, 12.16, 7],
-    [10.62, 7.71, 11.69, 7],
-    [11.3, 7.51, 11.71, 8],
-    [12, 7.12, 11.97, 0],
-  ];
-
-  function diamondAndHead() {
+  // Each stroke is a ribbon between two contours in the wordmark's own
+  // coordinates. Subdivide it into four-sided stones for a continuous morph.
+  function lettering() {
     const points = [];
-    // An eight-by-eight square tilted through 45 degrees, above the crown.
-    for (let j = 0; j < 8; j++) {
-      for (let i = 0; i < 8; i++) {
-        points.push({c:10 + (i-j)*.28, r:2.05 + (i+j-7)*.28,
-                     sx:.39, sy:.39, angle:45});
+    const unit = 19 / 862;
+    let offsetX = 0, offsetY = 0;
+    const mix = (a,b,t) => a.map((v,i) => v + t*(b[i]-v));
+    const line = (a,b) => t => mix(a,b,t);
+    const bend = (a,b,c) => t => mix(mix(a,b,t), mix(b,c,t), t);
+    const arc = (x,y,rx,ry,from,to) => t => {
+      const rad = (from + (to-from)*t)*Math.PI/180;
+      return [x + rx*Math.cos(rad), y + ry*Math.sin(rad)];
+    };
+    function stone(vertices) {
+      // Match the clockwise corners of the square in the resting plus.
+      // Opposite winding would pinch a stone shut halfway through the morph.
+      const [a,b,c] = vertices;
+      if ((b[0]-a[0])*(c[1]-a[1]) < (b[1]-a[1])*(c[0]-a[0])) vertices.reverse();
+      const sums = vertices.map(([x,y])=>x+y);
+      const first = sums.indexOf(Math.min(...sums));
+      vertices = vertices.slice(first).concat(vertices.slice(0,first));
+      const xs = vertices.map(p=>p[0]), ys = vertices.map(p=>p[1]);
+      const x = Math.min(...xs), y = Math.min(...ys);
+      const w = Math.max(...xs)-x, h = Math.max(...ys)-y;
+      const pct = n => (100*n).toFixed(2)+'%';
+      const polygon = vertices.map(([a,b])=>pct((a-x)/w)+' '+pct((b-y)/h)).join(',');
+      points.push({c: .5 + (offsetX+x+w/2)*unit, r:.98 + (offsetY+y+h/2)*unit,
+                   sx:w*unit*1.018, sy:h*unit*1.018, clip:'polygon('+polygon+')'});
+    }
+    function stroke(n, outside, inside, bands=2) {
+      for (let i=0; i<n; i++) {
+        const a=outside(i/n), b=outside((i+1)/n), c=inside(i/n), d=inside((i+1)/n);
+        for (let j=0; j<bands; j++) {
+          const t=j/bands, u=(j+1)/bands;
+          stone([mix(a,c,t), mix(b,d,t), mix(b,d,u), mix(a,c,u)]);
+        }
       }
     }
-    // Each strip bends with the silhouette. Clip only the individual stones,
-    // so the brow, nose and chin still read at small sizes.
-    for (let j = 0; j < profile.length - 1; j++) {
-      const [top, left, right, count] = profile[j];
-      const [bottom, nextLeft, nextRight] = profile[j+1];
-      const step = (right-left)/count, nextStep = (nextRight-nextLeft)/count;
-      for (let i = 0; i < count; i++) {
-        const a = left + step*i, b = nextLeft + nextStep*i;
-        const x = Math.min(a,b), width = Math.max(a+step,b+nextStep)-x;
-        const pct = v => ((v-x)/width*100).toFixed(2) + '%';
-        const clip = `polygon(${pct(a)} 0%,${pct(a+step)} 0%,${pct(b+nextStep)} 100%,${pct(b)} 100%)`;
-        points.push({c:x + width/2 - .5, r:5 + (top+bottom)/2,
-                     sx:width*1.006, sy:(bottom-top)*1.006, angle:0, clip});
-      }
-    }
+    const stem = (x,y,w,h,n) => stroke(n,line([x,y],[x,y+h]),line([x+w,y],[x+w,y+h]));
+    const bar = (x,y,w,h,n,bands) => stroke(n,line([x,y],[x+w,y]),line([x,y+h],[x+w,y+h]),bands);
+    const bowl = (cx,dir) => stroke(20, arc(cx,167,dir*102,97,-57,-303),
+                                       arc(cx,167,dir*50,48,0,-360));
+
+    // raute
+    stem(0,74,61,186,7);
+    stroke(3,bend([60,96],[77,68],[113,71]),bend([60,164],[62,120],[113,124]));
+    bowl(212,1);
+    stem(262,74,62,186,7);
+    stem(337,74,61,108,4);
+    stroke(10,arc(417,182,80,82,180,47),arc(434,182,36,33,180,0));
+    stem(470,74,61,186,7);
+    stem(546,0,62,193,7);
+    bar(608,74,44,49,2);
+    stroke(5,bend([546,193],[546,279],[652,259]),bend([608,193],[608,221],[652,210]));
+    stroke(22,arc(755,167,107,97,20,369),arc(755,167,49,50,40,377));
+    bar(704,147,101,35,4,1);
+
+    // kopf, centred beneath raute, with the original p descender.
+    offsetX = 66;
+    offsetY = 336;
+    stem(0,0,60,260,9);
+    stroke(6,line([60,138],[128,74]),line([60,202],[203,74]));
+    stroke(5,line([82,183],[135,260]),line([122,147],[202,260]));
+    stroke(26,arc(278,167,107,97,0,360),arc(278,167,49,48,0,360));
+    stem(389,74,60,255,9);
+    bowl(499,-1);
+    stem(624,122,62,138,5);
+    bar(597,74,132,49,5);
+    stroke(8,bend([619,74],[604,-18],[729,-12]),bend([681,74],[670,34],[729,40]));
     return points;
   }
 
   // Tile the actual 200 × 184 wordmark. The two 9 × 9 ends and 27 × 8
-  // crossbar have one destination for every diamond in the 21 × 18 field.
+  // crossbar have one destination for every stone in the 21 × 18 field.
   function plusSlots() {
     const slots = [];
     function block(x, y, width, height, nx, ny) {
@@ -115,7 +129,7 @@
       t ^= t + Math.imul(t ^ t >>> 7, t | 61);
       return ((t ^ t >>> 14) >>> 0) / 4294967296;
     }
-    const tiles = diamondAndHead().map(({c,r,sx,sy,angle,clip}) => {
+    const tiles = lettering().map(({c,r,sx,sy,clip}) => {
       const tone = random();
       const jitter = Math.round(random() * 42);
       const shade = .5 + .42 * Math.sin(.77 * r + .27 * c + Math.sin(.53 * c));
@@ -123,17 +137,15 @@
       tile.className = 's-mosaic-tile';
       tile.setAttribute('aria-hidden', 'true');
       tile.style.setProperty('--tile-position', 'translate(' + c*100 + '%, ' + r*100 + '%)');
-      if (clip) tile.style.setProperty('--facet', clip);
-      tile.style.setProperty('--angle', angle+'deg');
+      tile.style.setProperty('--facet', clip);
       tile.style.setProperty('--tile-size', 'scale(' + sx + ',' + sy + ')');
       tile.style.setProperty('--light', (.96 - .14*shade + .04*tone).toFixed(2));
       tile.style.setProperty('--fold', (shade>.5 ? 45 : 225)+'deg');
       return {tile, c, r, jitter, tone};
     });
     const slots = plusSlots();
-    // The top of the plus forms the diamond without crossing the face.
-    arrange(tiles.slice(0,64), slots.slice(0,64));
-    arrange(tiles.slice(64), slots.slice(64));
+    // Pair the two lines with the upper and lower parts of the plus.
+    arrange(tiles.slice(), slots);
     control.replaceChildren(...tiles.map(({tile}) => tile));
     return tiles;
   }
@@ -169,13 +181,13 @@
     let explicitState = null;
     let lastInput = 'keyboard';
 
-    const showProfile = () => !reducedMotion.matches &&
+    const showWords = () => !reducedMotion.matches &&
       (explicitState !== null ? explicitState : hovered || keyboardFocus || touchPinned);
 
     const render = event => {
       const fixed = reducedMotion.matches;
-      const active = showProfile();
-      const state = active ? 'profile' : 'plus';
+      const active = showWords();
+      const state = active ? 'words' : 'plus';
       if (!fixed && state !== control.dataset.mosaicState) wave(control, tiles, event);
       control.dataset.mosaicState = state;
       control.disabled = fixed;
@@ -192,7 +204,7 @@
         wrapper.removeAttribute('aria-label');
         control.removeAttribute('aria-hidden');
         control.setAttribute('aria-pressed', String(active));
-        control.setAttribute('aria-label', english ? 'Show a diamond above a head in profile' : 'Raute über einem Kopf im Profil zeigen');
+        control.setAttribute('aria-label', english ? 'Show the words “raute” and “kopf” on two lines' : '„raute“ und „kopf“ untereinander anzeigen');
       }
     };
 
@@ -244,7 +256,7 @@
 
     control.addEventListener('click', event => {
       if (reducedMotion.matches) return;
-      const nextState = !showProfile();
+      const nextState = !showWords();
       const touch = event.pointerType === 'touch' || lastInput === 'touch';
       // Don't immediately reverse the entry wave on a quick mouse click.
       if (!touch && hovered && event.detail > 0 && event.timeStamp - enteredAt < 400) return;
