@@ -13,6 +13,7 @@
  if(hero){
   const faces=[...hero.querySelectorAll('.s-face')];
   const stage=hero.querySelector('.s-stage');
+  const scrollLink=stage.querySelector('.s-scroll-link');
   const buttons=[...hero.querySelectorAll('.s-preview')];
   const labels=buttons.map(b=>b.querySelector('.s-spine span').textContent);
   const marks=buttons.map(b=>b.querySelector('svg'));
@@ -23,7 +24,7 @@
   const clamp=n=>Math.max(0,Math.min(1,n));
   const smooth=n=>clamp(n)**2*(3-2*clamp(n));
   const slideEnd=.42;
-  let current=0,paused=reduced.matches,visible=true,timer,drag,motion,animating=false,keyboard=false;
+  let current=0,paused=reduced.matches,visible=true,timer,drag,motion,animating=false,keyboard=false,overLink=false;
   controls.hidden=false;
   hero.setAttribute('aria-roledescription',en?'carousel':'Karussell');
   const pauseLabel=playback.getAttribute('aria-label');
@@ -31,7 +32,7 @@
    clearTimeout(timer);
    playback.classList.toggle('is-paused',paused);
    playback.setAttribute('aria-label',paused?(en?'Start slideshow':'Automatischen Wechsel starten'):pauseLabel);
-   if(!paused && visible && !document.hidden && !keyboard && !drag){
+   if(!paused && visible && !document.hidden && !keyboard && !drag && !overLink){
     timer=setTimeout(()=>change(1,false),4000);
    }
   }
@@ -131,8 +132,13 @@
   controls.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>change(+b.dataset.step)));
   function togglePlayback(){paused=!paused;keyboard=false;schedule();}
   playback.addEventListener('click',togglePlayback);
+  // Keep the link still while a mouse user targets it.
+  scrollLink.addEventListener('pointerenter',event=>{
+   if(event.pointerType==='mouse'){overLink=true;schedule();}
+  });
+  scrollLink.addEventListener('pointerleave',()=>{overLink=false;schedule();});
   stage.addEventListener('click',event=>{
-   if(!controls.contains(event.target))togglePlayback();
+   if(!controls.contains(event.target) && !scrollLink.contains(event.target))togglePlayback();
   });
   hero.addEventListener('keydown',event=>{
    if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
@@ -145,7 +151,7 @@
   let ignoreClick=false;
   hero.addEventListener('pointerdown',event=>{
    ignoreClick=false;
-   if(!event.isPrimary || event.button!==0 || event.target.closest('.s-slide-controls') || animating)return;
+   if(!event.isPrimary || event.button!==0 || event.target.closest('.s-slide-controls, .s-scroll-link') || animating)return;
    drag={id:event.pointerId,x:event.clientX,y:event.clientY,time:event.timeStamp};
    keyboard=false;
    schedule();

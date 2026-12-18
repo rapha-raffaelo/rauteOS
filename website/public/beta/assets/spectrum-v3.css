@@ -98,6 +98,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
 .s-face>.s-brand-plus{position:absolute;place-self:center;width:8cqw}
 .s-pair{display:flex;align-items:center;justify-self:center;gap:.12em;white-space:nowrap;letter-spacing:-.04em;font:700 min(12cqw,14svh)/1.2 var(--display)}
 .s-pair span{overflow:hidden;padding-inline:.03em}
+/* Leave space for Satoshi descenders inside the horizontal reveal. */
+.s-face:not(.band-4) .s-pair span{padding-block:.15em;margin-block:-.15em}
 .s-pair b{display:block;font-weight:inherit}
 .s-pair .s-brand-plus{width:.78em;margin-top:.05em}
 .band-1 .s-pair,.band-3 .s-pair{font-size:min(7.8cqw,12svh)}
@@ -137,6 +139,23 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
  border-radius:25px;background:#ffffff24;box-shadow:inset 0 1px 1px #ffffff70,0 2px 8px #252d410a
 }
 .s-slide-controls:not(:focus-within){opacity:0;pointer-events:none}
+/* The visible lens is slimmer than the touch target. */
+.s-scroll-link{
+ position:absolute;bottom:clamp(12px,2.8svh,36px);left:50%;transform:translateX(-50%);
+ display:grid;place-items:center;width:78px;height:44px;border-radius:24px
+}
+.s-scroll-link::before{
+ content:"";position:absolute;inset:6px 0;border-radius:inherit;
+ background:#ffffff80;border:1px solid #ffffff70;
+ box-shadow:inset 0 1px 1px #ffffffa6,inset 0 -2px 4px #ffffff30,0 3px 10px #1b254319;
+ transition:background-color .2s
+}
+.s-scroll-link svg{position:relative;width:21px;height:21px}
+.s-scroll-link:is(:hover,:focus-visible)::before{background-color:#ffffff54}
+.s-scroll-link:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.s-slide-controls:focus-within ~ .s-scroll-link{opacity:0;pointer-events:none}
+.s-home-services#leistungen{scroll-margin-top:-24px}
+@media(max-height:600px){.s-scroll-link{bottom:6px}}
 .s-slide-controls button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:transparent}
 .s-slide-controls button:is(:hover,:focus-visible){background:#ffffff40;outline-color:currentColor}
 .s-slide-controls svg{width:21px}
@@ -716,28 +735,28 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
 .s-font-choice>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 :root{
  --ink:#26333a;--nav-bg:#f8f8f4;--nav-ink:#26333a;--nav-logo:brightness(0) saturate(100%) invert(18%) sepia(8%) saturate(1198%) hue-rotate(156deg);
- --footer-bg:#304448;--contact-accent:#148076
+ --footer-bg:#304448
 }
 :root[data-ton="schiefer"]{
  --ink:#292e41;--nav-bg:#374254;--nav-ink:#fff;--nav-logo:brightness(0) invert(1);
- --footer-bg:#374254;--contact-accent:#84f2df
+ --footer-bg:#374254
 }
 .s-nav,.s-nav nav{background:var(--nav-bg);color:var(--nav-ink)}
 .s-nav .s-logo img{filter:var(--nav-logo)}
 .s-nav nav a,.s-nav nav a:is(:hover,:focus-visible,:active,[aria-current="page"]),.s-nav .s-menu,.s-nav .s-contact-link{color:var(--nav-ink)}
 .s-nav .s-contact-link{
- border-radius:2em;border-color:color-mix(in srgb,var(--nav-ink) 26%,transparent);
- background:linear-gradient(155deg,#ffffff24,transparent 60%),#10182a12;
- box-shadow:inset 0 1px 1px #ffffff2b,0 2px 6px #10182a0f;
+ border-radius:.5em;border-color:#ffffff45;color:white;font-weight:550;
+ background:#313b50;box-shadow:inset 0 1px #ffffff14,0 2px 5px #10182a0f;
  transition:background-color .25s,border-color .25s
 }
-.s-nav .s-contact-link .s-brand-plus{width:.86em;color:var(--contact-accent)}
+.s-contact-link svg{width:.89em;height:.89em}
 .s-nav .s-contact-link:is(:hover,:focus-visible,[aria-current="page"]){
- border-color:var(--contact-accent);background-color:#19887730
+ border-color:#ffffff9c;background-color:#20283b
 }
 @media(prefers-reduced-motion:no-preference){
- .s-contact-link .s-brand-plus{transition:transform .42s cubic-bezier(.22,.72,.24,1)}
- .s-contact-link:is(:hover,:focus-visible) .s-brand-plus{transform:rotate(180deg)}
+ .s-contact-link svg,.s-scroll-link svg{transition:transform .22s ease}
+ .s-contact-link:is(:hover,:focus-visible) svg{transform:translate(2px,-2px)}
+ .s-scroll-link:is(:hover,:focus-visible) svg{transform:translateY(2px)}
 }
 .s-nav :is(a,button):focus-visible{outline-color:var(--nav-ink)}
 .s-nav .s-menu span{background:var(--nav-ink)}
@@ -765,28 +784,17 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
   }
   /* Extend the actual moving backgrounds behind the sticky glass. */
   .s-hero{--overhang:var(--header)}
-  /* A clear lens over the tinted navigation, with opposite edges catching light. */
   .s-nav .s-contact-link{
-    position:relative;isolation:isolate;border-color:transparent;
-    background:
-      radial-gradient(ellipse 85% 85% at 30% -14%,#ffffff57,transparent 72%),
-      radial-gradient(ellipse 70% 68% at 85% 115%,#8efae54a,transparent 75%),
-      linear-gradient(118deg,#ffffff14,#ffffff04 62%,#ffffff17),#ffffff0d;
-    -webkit-backdrop-filter:blur(12px) saturate(150%);
-    backdrop-filter:blur(12px) saturate(150%);
-    box-shadow:inset 2px 2px 4px #ffffff2b,inset -2px -3px 5px #ffffff1a,
-               inset 0 -1px 3px #08132926,0 4px 12px #08132924;
+    background:linear-gradient(140deg,#ffffff14,transparent 65%),#20283bbb;
+    -webkit-backdrop-filter:blur(16px) saturate(55%);
+    backdrop-filter:blur(16px) saturate(55%)
   }
-  .s-nav .s-contact-link::before{
-    content:"";position:absolute;inset:-1px;pointer-events:none;border-radius:inherit;padding:1.25px;
-    background:linear-gradient(145deg,#fff 2%,#ffffff47 34%,#ffffff24 60%,#cdfff7cf 94%);
-    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-    -webkit-mask-composite:xor;mask-composite:exclude
+  .s-scroll-link::before{
+    background:radial-gradient(ellipse 82% 90% at 24% -22%,#ffffff7a,transparent 80%),
+               linear-gradient(142deg,#ffffff24,transparent 62%,#ffffff36),#ffffff19;
+    -webkit-backdrop-filter:blur(12px) saturate(125%);
+    backdrop-filter:blur(12px) saturate(125%)
   }
-  .s-nav .s-contact-link:is(:hover,:focus-visible,[aria-current="page"]){
-    background-color:#32bbaa30;border-color:#a6fff452
-  }
-  :root[data-ton="schiefer"] .s-contact-link .s-brand-plus{filter:drop-shadow(0 0 5px #71ffe74d)}
   .s-slide-controls{
     background:var(--glass-light),#ffffff2b;box-shadow:var(--glass-rim),0 4px 14px #18233614;
     -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)
