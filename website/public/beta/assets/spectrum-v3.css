@@ -73,12 +73,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
  display:grid;grid-template-columns:60% 40%;
  height:calc(100vh - var(--header));height:calc(100dvh - var(--header));
  /* Reserve space for the glass while the moving colours fill the entire hero. */
- --divider:clamp(24px,5.5svh,64px);padding-bottom:var(--divider);
+ --divider:clamp(18px,3.8svh,44px);padding-bottom:var(--divider);
  touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;color:var(--ink)
 }
 .s-hero::after{
  content:"";position:absolute;inset:auto 0 0;z-index:2;height:var(--divider);
- background:#101321;box-shadow:inset 0 1px #ffffff52,inset 0 -1px #ffffff25
+ background:#374254;box-shadow:inset 0 1px #ffffff40,inset 0 -1px #ffffff20
 }
 .s-hero button{color:inherit;border:0;padding:0;cursor:pointer}
 .s-stage,.s-queue{position:relative;overflow:hidden;isolation:isolate;min-width:0}
@@ -756,11 +756,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
   /* Extend the actual moving backgrounds behind the sticky glass. */
   .s-hero{--overhang:var(--header)}
   .s-hero::after{
-    -webkit-backdrop-filter:blur(28px) saturate(145%) brightness(.78);
-    backdrop-filter:blur(28px) saturate(145%) brightness(.78);
-    background:var(--glass-light),linear-gradient(#ffffff14,transparent 27%,#00020b26 78%,#ffffff08),#070b19b8;
-    box-shadow:inset 0 1px 1px #ffffff80,inset 0 -1px 1px #ffffff45,
-               inset 0 4px 9px #ffffff0d,0 -4px 16px #0b102414
+    -webkit-backdrop-filter:blur(28px) saturate(115%) brightness(.94);
+    backdrop-filter:blur(28px) saturate(115%) brightness(.94);
+    background:var(--glass-light),linear-gradient(#ffffff0c,transparent 40%,#080d1d0a),#0a112580;
+    box-shadow:inset 0 1px #ffffff52,inset 0 -1px #ffffff26
   }
   .s-dark,.s-footer{
     isolation:isolate;position:relative;
