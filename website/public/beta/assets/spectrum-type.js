@@ -2,7 +2,7 @@
 (() => {
  const root=document.documentElement;
  const base=new URL('../',document.currentScript.src);
- const options={schrift:['space-grotesk','geist','manrope'],ton:['schiefer','hell']};
+ const options={schrift:['satoshi','space-grotesk','geist','manrope'],ton:['schiefer','hell']};
  const initial=new URL(location.href);
  for(const [name,values] of Object.entries(options)){
    const key=initial.searchParams.get(name);

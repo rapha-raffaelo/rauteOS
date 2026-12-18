@@ -12,14 +12,13 @@
  const hero=document.querySelector('.s-hero');
  if(hero){
   const faces=[...hero.querySelectorAll('.s-face')];
-  const track=hero.querySelector('.s-track');
-  const buttons=[...track.children];
-  const labels=[Array.from(hero.querySelectorAll('h1 span'),s=>s.textContent).join(' '),
-                ...buttons.map(b=>b.querySelector('.s-spine span').textContent)];
+  const stage=hero.querySelector('.s-stage');
+  const buttons=[...hero.querySelectorAll('.s-preview')];
+  const labels=buttons.map(b=>b.querySelector('.s-spine span').textContent);
+  const marks=buttons.map(b=>b.querySelector('svg'));
   const controls=hero.querySelector('.s-slide-controls'), playback=hero.querySelector('.s-playback');
   const status=hero.querySelector('[aria-live]'),counter=hero.querySelector('.s-counter');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const stacked=matchMedia('(max-width:1100px)');
   const wrap=i=>(i+faces.length)%faces.length;
   const clamp=n=>Math.max(0,Math.min(1,n));
   const smooth=n=>clamp(n)**2*(3-2*clamp(n));
@@ -33,33 +32,20 @@
    playback.classList.toggle('is-paused',paused);
    playback.setAttribute('aria-label',paused?(en?'Start slideshow':'Automatischen Wechsel starten'):pauseLabel);
    if(!paused && visible && !document.hidden && !keyboard && !drag){
-    timer=setTimeout(()=>change(1,false),2000);
+    timer=setTimeout(()=>change(1,false),3000);
    }
   }
-  function preview(button,index){
-   button.className='s-preview band-'+index;
-   button.querySelector('.s-spine span').textContent=labels[index];
-  }
-  // Extra strips keep the rail continuous across the wrap, in either direction.
   function prepare(step){
-   const next=wrap(current+step), extras=[];
-   for(let i=0;i<Math.abs(step);i++){
-    const extra=buttons[0].cloneNode(true);
-    extra.inert=true;
-    preview(extra,wrap(current+i));
-    extras.push(extra);
-    if(step<0)track.prepend(extra);
-    else track.append(extra);
-   }
+   const next=wrap(current+step);
    const incoming=faces[next];
    incoming.hidden=false;
    incoming.setAttribute('aria-hidden','true');
    const headline=incoming.querySelector('h1');
    // The opening headline has no inline plus, so give it a temporary one.
-   const plus=incoming.querySelector('svg') || buttons[0].querySelector('svg').cloneNode(true);
+   const plus=incoming.querySelector('svg') || marks[0].cloneNode(true);
    if(headline)incoming.append(plus);
    const face=incoming.getBoundingClientRect(), mark=plus.getBoundingClientRect();
-   motion={step,next,incoming,extras,progress:0,marks:[...track.querySelectorAll('svg')],
+   motion={step,next,incoming,progress:0,
            plus,headline,words:[...incoming.querySelectorAll('b')],
            dx:face.left+face.width/2-mark.left-mark.width/2,
            dy:face.top+face.height/2-mark.top-mark.height/2,
@@ -67,14 +53,17 @@
    paint(0);
   }
   function paint(p){
-   const {step,incoming,plus,marks,words,headline,dx,dy,zoom}=motion;
+   const {next,plus,words,headline,dx,dy,zoom}=motion;
    motion.progress=p;
-   const sign=Math.sign(step);
+   const sign=Math.sign(next-current);
    const slide=clamp(p/slideEnd);
-   const offset=(step<0?slide-1:-step*slide)*25;
-   track.style.transform=stacked.matches?'translateY('+offset+'%)':'translateX('+offset+'%)';
-   faces[current].style.transform='translateX('+(-sign*slide*100)+'%)';
-   incoming.style.transform='translateX('+(sign*(1-slide)*100)+'%)';
+   // Only the two changing cards share the extra space. All five stay in order.
+   buttons[current].style.setProperty('--share',1-slide);
+   buttons[next].style.setProperty('--share',slide);
+   hero.style.setProperty('--index',current+(next-current)*slide);
+   // Fade across intervening strips on a direct jump or a restart from the last card.
+   if(Math.abs(next-current)>1)stage.style.opacity=smooth((Math.abs(slide-.5)-.36)/.14);
+   faces[current].style.opacity=1-smooth(slide*3);
    const angle=sign*360*smooth(slide);
    for(const mark of marks) mark.style.transform='rotate('+angle+'deg)';
    // Grow once at centre, turn, then settle into the measured gap between words.
@@ -88,23 +77,28 @@
    words.forEach((word,i)=>word.style.transform='translateX('+((i?-1:1)*103*(1-reveal))+'%)');
   }
   function finish(commit){
-   const {next,incoming,extras,marks,words,plus,headline}=motion;
+   const {next,incoming,words,plus,headline}=motion;
    if(headline){
     headline.style.removeProperty('opacity');
     plus.remove();
    }
-   for(const extra of extras)extra.remove();
-   for(const node of [track,faces[current],incoming,...marks,...words,plus]){
-    if(node)node.style.removeProperty('transform');
-   }
+   for(const node of [...marks,...words,plus])node.style.removeProperty('transform');
+   faces[current].style.removeProperty('opacity');
+   for(const i of [current,next])buttons[i].style.removeProperty('--share');
    incoming.removeAttribute('aria-hidden');
    if(commit){
     faces[current].hidden=true;
+    buttons[current].inert=false;
+    if(document.activeElement===buttons[next] && buttons[next].matches(':focus-visible')){
+     playback.focus({preventScroll:true});
+    }
+    buttons[next].inert=true;
     current=next;
-    buttons.forEach((b,i)=>preview(b,wrap(current+i+1)));
     counter.textContent=String(current+1).padStart(2,'0')+' / 0'+faces.length;
     if(motion.manual)status.textContent=labels[current];
    }else incoming.hidden=true;
+   hero.style.setProperty('--index',current);
+   stage.style.removeProperty('opacity');
    motion=null;
    animating=false;
   }
@@ -129,11 +123,11 @@
    schedule();
   }
   function change(step,manual=true){
-   if(motion || drag)return;
+   if(!step || motion || drag)return;
    prepare(step);
    settle(true,manual);
   }
-  buttons.forEach((b,i)=>b.addEventListener('click',()=>change(i+1)));
+  buttons.forEach((b,i)=>b.addEventListener('click',()=>change(i-current)));
   controls.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>change(+b.dataset.step)));
   playback.addEventListener('click',()=>{paused=!paused;keyboard=false;schedule();});
   hero.addEventListener('keydown',event=>{
