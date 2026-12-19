@@ -1127,31 +1127,6 @@ html[lang="de"] .s-lang span:first-child,html[lang="en"] .s-lang span:last-child
  .s-nav .s-contact-link { padding-inline:12px }
 }
 
-/* A single engraving runs across the moving leaves. */
-.s-hero { --divider:clamp(12px,2svh,22px) }
-.rk-wave { pointer-events:none; position:absolute; left:0; width:125%; bottom:0; height:36%; background:url('cadence.svg') center/100% 100% no-repeat; opacity:.69 }
-.s-stage h1 { font-size:min(11.15cqw,14.5svh); line-height:1.01; font-weight:710; letter-spacing:-.04em }
-.s-stage h1 span+span { font-weight:490 }
-.s-face { padding-bottom:10svh }
-.s-face>.s-brand-plus { top:50%; margin-top:-3.7cqw }
-.s-hero .s-card-action::after { content:attr(data-feedback); position:absolute; left:50%; bottom:6%; translate:-50% 0; font-weight:650; font-size:.92rem; line-height:1.2; color:var(--ink) }
-.s-card-action:focus-visible::after { content:attr(data-hint); background:var(--paper); border-radius:20px; padding:8px 16px }
-.rk-progress { position:absolute; inset:auto 0 0; height:3px; background:var(--ink); opacity:.65; transform:scaleX(0); transform-origin:left; pointer-events:none }
-.s-hero .s-preview .s-brand-plus { right:50%; translate:50% 0; top:calc(var(--overhang) + 2.8vw); width:clamp(22px,2vw,42px) }
-.s-preview { transition:box-shadow .25s }
-.s-preview:not([inert]):is(:hover,:focus-visible) { box-shadow:inset 0 0 0 100vmax #ffffff21 }
-@media(max-width:1100px) and (min-height:520px), (max-width:480px) {
- .s-stage h1 { font-size:min(11.45cqw,11svh); line-height:1.04 }
- .s-face { padding-bottom:3svh }
- .s-hero .s-preview .s-brand-plus { translate:none; width:1.15rem }
- .s-hero .s-preview .s-spine { font-size:clamp(1rem,4.4vw,1.25rem) }
- .s-hero .s-preview .s-spine span { line-height:1.25 }
- .s-hero .band-4 .s-spine span { display:block; line-height:0 }
- .rk-wave { display:none }
- .s-stage::before { content:""; position:absolute; inset:auto 0 0; width:100%; height:30%; background:url('cadence.svg') center/160% 100% no-repeat; opacity:.55; pointer-events:none }
-}
-@media(max-height:500px) { .s-face { padding-bottom:0 } .rk-wave { height:25% } }
-
 /* Service index and related routes */
 .rk-link,.s-insight-feature .s-text-link { display:inline-flex; align-items:center; min-height:44px; font-size:clamp(1rem,1.22vw,1.375rem); font-weight:680; background:none; border-radius:0; padding:0; gap:.7em }
 .rk-link::after,.s-insight-feature .s-text-link::after { content:""; width:.92em; height:.92em; background:currentColor; clip-path:polygon(0 45%,78% 45%,45% 11%,54% 2%,100% 50%,54% 98%,45% 89%,78% 55%,0 55%); transition:transform .23s }
@@ -1204,4 +1179,18 @@ html[lang="de"] .s-lang span:first-child,html[lang="en"] .s-lang span:last-child
 @media(prefers-reduced-motion:reduce) {
  .rk-field[open] .rk-body { animation:none }
  .spectrum-v3 *,.spectrum-v3 *::before,.spectrum-v3 *::after { transition:none!important }
+}
+
+/* Centre the visible label independently of the hidden bold width reserve. */
+.s-nav .s-contact-link {
+  justify-content:center;
+  min-height:44px;
+  padding:.55em 1em;
+  line-height:1;
+  text-align:center;
+}
+.s-contact-link .s-nav-label {place-items:center}
+.s-contact-link .s-nav-label>span {text-box:trim-both cap alphabetic}
+@media(max-width:380px) {
+  .s-nav .s-contact-link {padding-inline:.78em}
 }

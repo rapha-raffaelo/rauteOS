@@ -1093,3 +1093,17 @@ html[lang="de"] .s-lang span:first-child,html[lang="en"] .s-lang span:last-child
 @media(max-width:760px){
  .s-services-heading .s-mosaic,.s-service-intro>.s-mosaic{width:min(82%,276px);margin-top:0}
 }
+
+/* Centre the visible label independently of the hidden bold width reserve. */
+.s-nav .s-contact-link {
+  justify-content:center;
+  min-height:44px;
+  padding:.55em 1em;
+  line-height:1;
+  text-align:center;
+}
+.s-contact-link .s-nav-label {place-items:center}
+.s-contact-link .s-nav-label>span {text-box:trim-both cap alphabetic}
+@media(max-width:380px) {
+  .s-nav .s-contact-link {padding-inline:.78em}
+}
