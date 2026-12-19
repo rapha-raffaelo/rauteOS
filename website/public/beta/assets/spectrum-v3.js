@@ -4,10 +4,21 @@
  const header=document.querySelector('.s-nav'),button=document.querySelector('.s-menu'),nav=document.querySelector('#main-nav');
  const close=()=>{header.classList.remove('is-open');button.setAttribute('aria-expanded','false');button.setAttribute('aria-label',openLabel);};
  button.addEventListener('click',()=>{const open=header.classList.toggle('is-open');button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?closeLabel:openLabel);});
+ // Keep Tab order consistent with the small-screen menu trigger.
+ const compact=matchMedia('(max-width:1100px)');
+ function placeMenu(){
+  close();
+  if(compact.matches)button.after(nav);
+  else header.querySelector('.s-logo').after(nav);
+ }
+ placeMenu();
+ compact.addEventListener('change',placeMenu);
+ header.addEventListener('focusout',e=>{
+  if(e.relatedTarget && !header.contains(e.relatedTarget))close();
+ });
  nav.addEventListener('click',e=>{if(e.target.closest('a'))close();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&header.classList.contains('is-open')){close();button.focus();}});
  document.addEventListener('click',e=>{if(!header.contains(e.target))close();});
- matchMedia('(min-width:1101px)').addEventListener('change',e=>{if(e.matches)close();});
  document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('is-background',document.hidden));
  const hero=document.querySelector('.s-hero');
  if(hero){
@@ -71,12 +82,12 @@
    if(Math.abs(next-current)>1)stage.style.opacity=smooth((Math.abs(slide-.5)-.36)/.14);
    faces[current].style.opacity=1-smooth(slide*3);
    const angle=sign*360*smooth(slide);
-   for(const mark of marks) mark.style.transform='rotate('+angle+'deg)';
+   for(const mark of [marks[current],marks[next]]) mark.style.transform='rotate('+angle+'deg)';
    // Grow once at centre, turn, then settle into the measured gap between words.
-   const grow=smooth((p-.28)/.24);
-   const spin=sign*360*smooth((p-.5)/.32);
-   const dock=smooth((p-.64)/.22);
-   const reveal=smooth((p-.8)/.2);
+   const grow=smooth((p-.24)/.25);
+   const spin=sign*360*smooth((p-.46)/.32);
+   const dock=smooth((p-.60)/.22);
+   const reveal=smooth((p-.74)/.26);
    const size=grow*(zoom*(1-dock)+(headline?0:dock));
    plus.style.transform=`translate(${dx*(1-dock)}px,${dy*(1-dock)}px) rotate(${spin}deg) scale(${size})`;
    if(headline)headline.style.opacity=reveal;
@@ -90,7 +101,7 @@
     headline.style.removeProperty('opacity');
     plus.remove();
    }
-   for(const node of [...marks,...words,plus])node.style.removeProperty('transform');
+   for(const node of [marks[current],marks[next],...words,plus])node.style.removeProperty('transform');
    faces[current].style.removeProperty('opacity');
    for(const i of [current,next])buttons[i].style.removeProperty('--share');
    incoming.removeAttribute('aria-hidden');
@@ -111,7 +122,7 @@
   }
   function settle(commit,manual){
    const from=motion.progress,to=commit?1:0;
-   const duration=commit?1250*(1-from):320*Math.sqrt(from/slideEnd);
+   const duration=commit?1060*(1-from):320*Math.sqrt(from/slideEnd);
    motion.manual=manual;
    motion.commit=commit;
    animating=true;
