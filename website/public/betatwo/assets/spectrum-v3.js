@@ -30,12 +30,13 @@
   let active=0,paused=reduce.matches,onScreen=true,drag=null,suppress=false,timer;
   function schedule(){
    clearTimeout(timer);
-   play.setAttribute('aria-label',paused ? (en?'Resume slideshow':'Bildwechsel starten') : (en?'Pause slideshow':'Bildwechsel pausieren'));
+   play.setAttribute('aria-label',paused ? (en?'Resume slideshow':'Diashow starten') : (en?'Pause slideshow':'Diashow pausieren'));
    if(paused||document.hidden||!onScreen||drag||cover.querySelector(':focus-visible'))return;
    timer=setTimeout(()=>select(active+1),active===frames.length-1?4375:3500);
   }
   function select(target){
    active=(target+frames.length)%frames.length;
+   cover.dataset.slide=String(active+1);
    frames.forEach((frame,i)=>{
     frame.setAttribute('aria-hidden',String(i!==active));
     picks[i].setAttribute('aria-pressed',String(i===active));
