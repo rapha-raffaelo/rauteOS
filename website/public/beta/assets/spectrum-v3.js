@@ -23,6 +23,7 @@
   const clamp=n=>Math.max(0,Math.min(1,n));
   const smooth=n=>clamp(n)**2*(3-2*clamp(n));
   const slideEnd=.42;
+  const interval=3500;
   let current=0,paused=reduced.matches,visible=true,timer,drag,motion,animating=false,keyboard=false;
   playback.hidden=false;
   hero.setAttribute('aria-roledescription',en?'carousel':'Karussell');
@@ -33,7 +34,11 @@
    if(!paused && visible && !document.hidden && !keyboard && !drag){
     // The next interval starts as the incoming card begins to move.
     const card=motion?.commit ? motion.incoming : faces[current];
-    timer=setTimeout(()=>change(1,false),card.querySelector('.s-tagline') ? 5000 : 4000);
+    timer=setTimeout(()=>{
+     // A throttled frame may still be finishing when the timer fires.
+     if(animating)schedule();
+     else change(1,false);
+    },card.querySelector('.s-tagline') ? interval*1.25 : interval);
    }
   }
   function prepare(step){
@@ -106,7 +111,7 @@
   }
   function settle(commit,manual){
    const from=motion.progress,to=commit?1:0;
-   const duration=commit?1450*(1-from):320*Math.sqrt(from/slideEnd);
+   const duration=commit?1250*(1-from):320*Math.sqrt(from/slideEnd);
    motion.manual=manual;
    motion.commit=commit;
    animating=true;
@@ -141,10 +146,13 @@
   });
   hero.addEventListener('focusin',event=>{keyboard=event.target.matches(':focus-visible');schedule();});
   hero.addEventListener('focusout',()=>{keyboard=false;schedule();});
-  let ignoreClick=false;
+  let ignoreClick=false,transitionPress;
   hero.addEventListener('pointerdown',event=>{
+   if(!event.isPrimary || event.button!==0)return;
    ignoreClick=false;
-   if(!event.isPrimary || event.button!==0 || animating)return;
+   // A swipe begun during the logo reveal must never become a pause click.
+   transitionPress=animating ? {id:event.pointerId,x:event.clientX,y:event.clientY} : null;
+   if(animating)return;
    drag={id:event.pointerId,x:event.clientX,y:event.clientY,time:event.timeStamp};
    keyboard=false;
    schedule();
@@ -165,6 +173,10 @@
    if(!reduced.matches)paint(slideEnd*clamp(drag.distance/width));
   });
   function release(event){
+   if(transitionPress && event.pointerId===transitionPress.id && event.type!=='lostpointercapture'){
+    ignoreClick=Math.hypot(event.clientX-transitionPress.x,event.clientY-transitionPress.y)>=7;
+    transitionPress=null;
+   }
    if(!drag || event.pointerId!==drag.id)return;
    // Touch transfers implicit capture from the original child to the carousel.
    if(event.type==='lostpointercapture' && event.target!==hero)return;
@@ -176,11 +188,24 @@
    settle(event.type==='pointerup' && (flick || distance>Math.min(95,faces[current].offsetWidth*.18)),true);
   }
   for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,release);
+  function cancelDrag(){
+   transitionPress=null;
+   if(!drag)return;
+   ignoreClick=true;
+   drag=null;
+   hero.classList.remove('is-dragging');
+   if(motion)finish(false);
+   schedule();
+  }
+  window.addEventListener('blur',cancelDrag);
   hero.addEventListener('click',event=>{
    if(ignoreClick && event.detail){event.preventDefault();event.stopPropagation();ignoreClick=false;}
   },true);
   reduced.addEventListener('change',()=>{if(reduced.matches)paused=true;schedule();});
-  document.addEventListener('visibilitychange',schedule);
+  document.addEventListener('visibilitychange',()=>{
+   if(document.hidden)cancelDrag();
+   schedule();
+  });
   if('IntersectionObserver' in window){
    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule();},{threshold:0}).observe(hero);
   }
