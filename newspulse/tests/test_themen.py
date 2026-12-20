@@ -299,11 +299,11 @@ def test_a_thema_exports_with_its_deep_dive(web, session, mandate):
     assert "Was ist passiert?" in text and "Warum für Remexian Pharma GmbH relevant?" in text and "bitte ergänzen" in text
 
 
-def test_drive_puts_the_file_into_the_clients_folder_under_7_assets(tmp_path, monkeypatch):
+def test_drive_puts_the_file_into_the_mandates_folder_under_mandaten(session, mandate, tmp_path, monkeypatch):
     from newspulse import config
 
     monkeypatch.setattr(config, "DATABASE_PATH", tmp_path / "db.sqlite")
-    monkeypatch.setattr(config, "DRIVE_ASSETS_FOLDER", "root-folder")
+    monkeypatch.setattr(config, "DRIVE_CLIENTS_FOLDER", "root-folder")
     drive_link._write({"refresh_token": "r", "access_token": "a", "expires_at": "2999-01-01T00:00:00+00:00"})
     calls = []
 
@@ -315,11 +315,12 @@ def test_drive_puts_the_file_into_the_clients_folder_under_7_assets(tmp_path, mo
             return {"id": "f1", "webViewLink": "https://drive.google.com/file/d/f1/view"}
         return {"id": "folder-1"}
 
-    url = drive_link.upload("Remexian Pharma GmbH", "a.docx", asset_export.DOCX, b"bytes", call=call)
+    url = drive_link.upload(session, mandate, "a.docx", asset_export.DOCX, b"bytes", call=call)
     assert url == "https://drive.google.com/file/d/f1/view"
     made = json.loads(calls[1][1]["body"])
     assert made == {"name": "Remexian Pharma GmbH", "mimeType": "application/vnd.google-apps.folder", "parents": ["root-folder"]}
     assert b'"parents": ["folder-1"]' in calls[2][1]["body"] and "supportsAllDrives=true" in calls[2][0]
+    assert mandate.drive_folder_id == "folder-1"
 
 
 def test_without_a_drive_connection_the_export_says_so(web, session, mandate, tmp_path, monkeypatch):

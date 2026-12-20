@@ -33,7 +33,7 @@ export function WritingProgress({kind,operation='generate',onDismiss,error,faile
 }
 
 // Export one asset or a whole Thema: as Word or PDF, downloaded or put into
-// the shared Drive folder "7. Assets" under the client's own sub-folder.
+// the mandate's own Drive folder under "5. Mandaten".
 export function ExportBox({base,label='Exportieren',logo='keiner'}){
  const [open,setOpen]=useState(false),[format,setFormat]=useState('docx'),[busy,setBusy]=useState(false),[result,setResult]=useState(null),[error,setError]=useState('');
  async function drive(){setBusy(true);setError('');setResult(null);
@@ -50,7 +50,7 @@ export function ExportBox({base,label='Exportieren',logo='keiner'}){
     <a className="btn btn--quiet" href={`${base}/export.${format}${logo!=='keiner'?`?logo=${logo}`:''}`} download>Herunterladen</a>
     <button type="button" className="btn" disabled={busy} onClick={drive}>{busy?'Wird abgelegt…':'In Drive ablegen'}</button>
    </div>
-   {result&&<p role="status">Abgelegt in {result.folder}. <a href={result.url} target="_blank" rel="noreferrer">In Drive öffnen ↗</a></p>}
+   {result&&<p role="status">Abgelegt in {result.folder_url?<a href={result.folder_url} target="_blank" rel="noreferrer">{result.folder}</a>:result.folder}. <a href={result.url} target="_blank" rel="noreferrer">In Drive öffnen ↗</a></p>}
    {error&&<p className="twin-error" role="alert">{error}{/verbunden|Einstellungen/.test(error)&&<> <a href="/settings#drive">Drive verbinden</a></>}</p>}
   </div>}
  </div>;

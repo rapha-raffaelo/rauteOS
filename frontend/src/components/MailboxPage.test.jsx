@@ -21,7 +21,7 @@ function mailbox(extra={}){
   if(url.includes('/mailbox/threads?'))return json({threads:[THREAD],next_page_token:'',total:1496,unread_inbox:12});
   if(url.includes('/mailbox/threads/modify'))return json({changed:1});
   if(url.includes('/mailbox/threads/t1'))return json({messages:[MESSAGE]});
-  if(url.includes('/mailbox/assets'))return json({folder:'7. Assets › Remexian',files:[{id:'f1',name:'Statement.pdf',mime:'application/pdf',size:2048}]});
+  if(url.includes('/mailbox/assets'))return json({folder:'5. Mandaten › Remexian',files:[{id:'f1',name:'Statement.pdf',mime:'application/pdf',size:2048}]});
   if(url.endsWith('/mailbox/send'))return json({message_id:'m9',thread_id:'t1'});
   if(url.endsWith('/mailbox/draft'))return json({draft_id:'d1'});
   return json({});}));

@@ -107,7 +107,8 @@ def assets(client: int, response: Response, session: Session = Depends(get_db)):
     response.headers["Cache-Control"] = "no-store"
     row = mandate_or_404(session, client)
     try:
-        return dict(files=drive_link.client_files(row.name), folder=f"7. Assets › {row.name}")
+        return dict(files=drive_link.client_files(session, row),
+                    folder=f"{drive_link.ROOT_LABEL} › {drive_link.folder_name(row.name)}")
     except drive_link.DriveError as exc:
         raise HTTPException(409, str(exc)) from exc
 

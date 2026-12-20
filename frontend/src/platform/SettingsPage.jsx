@@ -636,7 +636,7 @@ export function SettingsPage({ data: d, onData }) {
           {d.drive?.connected ? (
             <>
               <p>{t("Verbunden als")} {d.drive.email}{d.drive.connected_at && ` · ${date(d.drive.connected_at)}`}</p>
-              <p>{t("Exporte landen im gemeinsamen Ordner „7. Assets“, je Kunde in einem eigenen Unterordner.")}</p>
+              <p>{t("Jeder neue Mandant bekommt sofort einen eigenen Ordner unter „5. Mandaten“. Exporte landen dort.")}</p>
               <Action action="/settings/drive/disconnect" label="Drive trennen" />
             </>
           ) : (

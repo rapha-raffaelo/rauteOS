@@ -750,10 +750,13 @@ def gmail_configured() -> bool:
     return bool(gmail_client_id() and gmail_client_secret())
 
 
-#: Spec 12: the shared drive folder "7. Assets" where exports land, one
-#: sub-folder per client. The id from the folder's link; overridable per deployment.
-DRIVE_ASSETS_FOLDER: str = os.environ.get(
-    "NEWSPULSE_DRIVE_ASSETS_FOLDER", "1fbSJobOCTD9nW-mQCKf9KHWQMMP_vHnD"
+#: The shared drive folder "5. Mandaten" (raute+kopf › 5. Mandaten): one
+#: sub-folder per mandate, made when the mandate is created, and where exported
+#: assets land. The id from the folder's link; overridable per deployment. A new
+#: variable name on purpose: the old NEWSPULSE_DRIVE_ASSETS_FOLDER pointed at
+#: "2. rauteOS › 3. Assets" and must not quietly win.
+DRIVE_CLIENTS_FOLDER: str = os.environ.get(
+    "NEWSPULSE_DRIVE_CLIENTS_FOLDER", "1NiVMxSOd7O2AbHLFnKfoPgC8mef9ekcR"
 ).strip()
 
 

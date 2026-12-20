@@ -1,8 +1,13 @@
-"""Google Drive for the asset export (Spec 12): one shared folder, a folder per client.
+"""Google Drive for the mandates: a folder per mandate under "5. Mandaten".
 
-Exports land in the shared drive folder "7. Assets"
-(:data:`config.DRIVE_ASSETS_FOLDER`), in a sub-folder named after the client,
-created on first use. Connected once under Einstellungen, like Gmail, with the
+Every mandate gets its own folder in the shared folder "5. Mandaten"
+(:data:`config.DRIVE_CLIENTS_FOLDER`) the moment it is created
+(:func:`provide_folder`), and exported assets land in it. A folder already
+there under the mandate's name is taken over rather than doubled. The folder
+is remembered by id on the client (``Client.drive_folder_id``), so renaming
+either side does not lose it. Competitors are clients too and get no folder.
+
+Connected once under Einstellungen, like Gmail, with the
 same OAuth client and the same registered callback: the ``state`` of a Drive
 consent starts with :data:`STATE_PREFIX`, which is how the shared callback
 tells the two apart. Nothing new has to be registered in the Cloud console.
@@ -18,6 +23,7 @@ import datetime as dt
 import json
 import logging
 import os
+import re
 import secrets
 import urllib.error
 import urllib.parse
@@ -56,7 +62,7 @@ class Link:
 
 
 def configured() -> bool:
-    return config.gmail_configured() and bool(config.DRIVE_ASSETS_FOLDER)
+    return config.gmail_configured() and bool(config.DRIVE_CLIENTS_FOLDER)
 
 
 def token_path() -> Path:
@@ -202,28 +208,94 @@ def _quote(value: str) -> str:
     return value.replace("\\", "\\\\").replace("'", "\\'")
 
 
-def client_folder(name: str, *, access: str, call=_call) -> str:
-    """The client's folder under "7. Assets", created when it is missing."""
-    root = config.DRIVE_ASSETS_FOLDER
-    query = (f"'{_quote(root)}' in parents and name = '{_quote(name)}' and mimeType = '{_FOLDER}' and trashed = false")
+ROOT_LABEL = "5. Mandaten"
+
+
+def folder_name(name: str) -> str:
+    """The folder's name for a mandate: its name, a pasted website as its domain."""
+    text = " ".join(str(name or "").split())
+    if re.match(r"(?i)^https?://", text):
+        host = urllib.parse.urlsplit(text).hostname or text
+        text = host.removeprefix("www.")
+    return text.replace("/", "-").strip() or "Mandant"
+
+
+def folder_url(folder_id: str) -> str:
+    return f"https://drive.google.com/drive/folders/{urllib.parse.quote(folder_id, safe='')}"
+
+
+def _usable(folder_id: str, *, access: str, call) -> bool:
+    """Whether a remembered folder still exists, out of the bin."""
+    meta = call(f"{_FILES}/{urllib.parse.quote(folder_id, safe='')}?fields=id,trashed,mimeType&supportsAllDrives=true",
+                token=access)
+    return not meta.get("error") and not meta.get("trashed") and meta.get("mimeType") == _FOLDER
+
+
+def ensure_folder(name: str, known: str = "", *, access: str, call=_call) -> str:
+    """The mandate's folder under "5. Mandaten": the remembered one, else the one
+    already there under its name, else a new one."""
+    if known and _usable(known, access=access, call=call):
+        return known
+    root, wanted = config.DRIVE_CLIENTS_FOLDER, folder_name(name)
+    query = (f"'{_quote(root)}' in parents and name = '{_quote(wanted)}' and mimeType = '{_FOLDER}' and trashed = false")
     found = call(f"{_FILES}?" + urllib.parse.urlencode({
         "q": query, "fields": "files(id,name)", "supportsAllDrives": "true",
         "includeItemsFromAllDrives": "true", "corpora": "allDrives"}), token=access)
     if found.get("error"):
-        raise DriveError(f"Ordner „7. Assets“ nicht lesbar ({_error(found)})")
+        raise DriveError(f"Ordner „{ROOT_LABEL}“ nicht lesbar ({_error(found)})")
     if found.get("files"):
         return str(found["files"][0]["id"])
     made = call(f"{_FILES}?supportsAllDrives=true", body=json.dumps(
-        {"name": name, "mimeType": _FOLDER, "parents": [root]}).encode(), content_type="application/json", token=access)
+        {"name": wanted, "mimeType": _FOLDER, "parents": [root]}).encode(), content_type="application/json", token=access)
     if made.get("error") or not made.get("id"):
-        raise DriveError(f"Kundenordner nicht anlegbar ({_error(made)})")
+        raise DriveError(f"Mandantenordner nicht anlegbar ({_error(made)})")
     return str(made["id"])
 
 
-def upload(client_name: str, filename: str, mime: str, data: bytes, *, call=_call) -> str:
-    """Put one file into the client's folder; returns the link to open it."""
+def client_folder(session, client, *, access: str = "", call=_call) -> str:
+    """The mandate's folder id, made or found and remembered on the client."""
+    access = access or token(call=call)
+    folder = ensure_folder(client.name, client.drive_folder_id or "", access=access, call=call)
+    if folder != client.drive_folder_id:
+        client.drive_folder_id = folder
+        session.commit()
+    return folder
+
+
+def provide_folder(client_id: int) -> None:
+    """Make a new mandate's folder right away. Run on a worker thread after the
+    mandate is created; quiet when Drive is not connected, because the folder is
+    then made on the first export instead."""
+    if not configured() or connected() is None:
+        return
+    from . import db
+    from .models import Client
+
+    with db.session_factory()() as session:
+        client = session.get(Client, client_id)
+        if client is None or client.is_competitor:
+            return
+        try:
+            client_folder(session, client)
+        except DriveError as exc:
+            _log.warning("Drive folder for client %s not made: %s", client_id, exc)
+
+
+def provide_folder_later(client_id: int) -> None:
+    """:func:`provide_folder` on a daemon thread, so creating a mandate never waits on Drive."""
+    import threading
+
+    try:
+        threading.Thread(target=provide_folder, args=(client_id,), daemon=True,
+                         name=f"newspulse-drive-folder-{client_id}").start()
+    except RuntimeError:
+        _log.warning("Drive folder for client %s deferred to the first export", client_id)
+
+
+def upload(session, client, filename: str, mime: str, data: bytes, *, call=_call) -> str:
+    """Put one file into the mandate's folder; returns the link to open it."""
     access = token(call=call)
-    folder = client_folder(client_name, access=access, call=call)
+    folder = client_folder(session, client, access=access, call=call)
     boundary = f"rauteos-{uuid.uuid4().hex}"
     meta = json.dumps({"name": filename, "parents": [folder]}).encode()
     body = (f"--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n".encode() + meta
@@ -250,10 +322,10 @@ _EXPORTS = {"application/vnd.google-apps.document": ("application/pdf", ".pdf"),
             "application/vnd.google-apps.presentation": ("application/pdf", ".pdf")}
 
 
-def client_files(client_name: str, *, call=_call) -> list[dict]:
-    """The files in the client's folder under "7. Assets", newest first."""
+def client_files(session, client, *, call=_call) -> list[dict]:
+    """The files in the mandate's folder under "5. Mandaten", newest first."""
     access = token(call=call)
-    folder = client_folder(client_name, access=access, call=call)
+    folder = client_folder(session, client, access=access, call=call)
     found = call(f"{_FILES}?" + urllib.parse.urlencode({
         "q": f"'{_quote(folder)}' in parents and trashed = false and mimeType != '{_FOLDER}'",
         "fields": "files(id,name,mimeType,size,modifiedTime,webViewLink)", "orderBy": "modifiedTime desc",

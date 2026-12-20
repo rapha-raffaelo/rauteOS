@@ -338,6 +338,10 @@ class Client(Base):
     contact_email: Mapped[str] = mapped_column(String(320), default='', server_default='', nullable=False)
     contact_role: Mapped[str] = mapped_column(String(255), default='', server_default='', nullable=False)
     contact_phone: Mapped[str] = mapped_column(String(80), default='', server_default='', nullable=False)
+    #: The mandate's own folder in Google Drive, under "5. Mandaten". Kept by
+    #: id, not found by name, so renaming the mandate or the folder does not
+    #: start a second, empty one. Empty until Drive has made or found it.
+    drive_folder_id: Mapped[str] = mapped_column(String(128), default='', server_default='', nullable=False)
     # An optional logo. Stored as a URL rather than a blob: the dashboard is the
     # only consumer, and a client's own CDN logo is always more current than a
     # copy. Empty is the normal case — a generated monogram stands in, so the

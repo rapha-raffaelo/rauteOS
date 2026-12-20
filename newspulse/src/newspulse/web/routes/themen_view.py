@@ -272,15 +272,16 @@ def _download(document, fmt: str) -> Response:
         "Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}"})
 
 
-def _to_drive(document, fmt: str) -> dict:
+def _to_drive(session: Session, client, document, fmt: str) -> dict:
     from ... import asset_export, drive_link
 
     try:
-        url = drive_link.upload(document.client, asset_export.filename(document, fmt), asset_export.MIME[fmt],
+        url = drive_link.upload(session, client, asset_export.filename(document, fmt), asset_export.MIME[fmt],
                                 asset_export.render(document, fmt))
     except drive_link.DriveError as exc:
         raise HTTPException(409, str(exc)) from exc
-    return dict(url=url, folder=f"7. Assets › {document.client}")
+    return dict(url=url, folder=f"{drive_link.ROOT_LABEL} › {drive_link.folder_name(client.name)}",
+                folder_url=drive_link.folder_url(client.drive_folder_id))
 
 
 class DriveInput(BaseModel):
@@ -300,7 +301,8 @@ def export_text(client_id: int, text_type: Literal["asset", "outreach"], text_id
 def drive_text(client_id: int, text_type: Literal["asset", "outreach"], text_id: int, body: DriveInput,
                session: Session = Depends(get_db)):
     client = mandate_or_404(session, client_id)
-    return _to_drive(_with_logo(_text_document(session, client, text_type, text_id), client, body.logo), body.format)
+    return _to_drive(session, client, _with_logo(_text_document(session, client, text_type, text_id), client, body.logo),
+                     body.format)
 
 
 @router.get("/api/v1/clients/{client_id}/themen/{kind}/{identity}/export.{fmt}")
@@ -314,7 +316,8 @@ def export_thema(client_id: int, kind: Literal["detected", "developed"], identit
 def drive_thema(client_id: int, kind: Literal["detected", "developed"], identity: int, body: DriveInput,
                 session: Session = Depends(get_db)):
     client = mandate_or_404(session, client_id)
-    return _to_drive(_with_logo(_thema_document(session, client, kind, identity), client, body.logo), body.format)
+    return _to_drive(session, client, _with_logo(_thema_document(session, client, kind, identity), client, body.logo),
+                     body.format)
 
 
 @router.get('/api/v1/news-alerts')

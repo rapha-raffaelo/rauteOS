@@ -10,7 +10,7 @@ export const SIGNATURE_CLASS='gm-signature';
 export const signatureBlock=html=>html?`<div class="${SIGNATURE_CLASS}">-- <br>${html}</div>`:'';
 const isEmpty=html=>!String(html||'').replace(/<div class="gm-signature">[\s\S]*$/,'').replace(/<[^>]+>|&nbsp;|\s/g,'');
 
-// The client's files in the Drive folder "7. Assets", ticked to go along.
+// The mandate's files in its Drive folder under "5. Mandaten", ticked to go along.
 export function DriveAssets({client,selected,onChange}){
  const [data,setData]=useState(null),[error,setError]=useState('');
  useEffect(()=>{if(!client)return;setData(null);setError('');

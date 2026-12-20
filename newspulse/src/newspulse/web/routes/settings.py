@@ -908,7 +908,7 @@ def _feeds_by_tier(feeds) -> list[tuple[str, list]]:
 
 
 def _drive_state() -> dict[str, object]:
-    """Spec 12: whether exports can go to the shared folder "7. Assets"."""
+    """Spec 12: whether mandates get their folder under "5. Mandaten" and exports go there."""
     from ... import drive_link
     link = drive_link.connected()
     return {"configured": drive_link.configured(), "connected": link is not None,
@@ -1661,6 +1661,8 @@ def create_client_from_mask(
                           error='Bitte Ansprechpartner und E-Mail prüfen.' if isinstance(exc, ValidationError) else str(exc), **raw_contact),
         )
     _start_onboarding(created.id, created.name)
+    from ... import drive_link
+    drive_link.provide_folder_later(created.id)
     return RedirectResponse(f"/client/{created.id}/twin#kunden-onboarding", status_code=_SEE_OTHER)
 
 
@@ -1700,6 +1702,8 @@ def add_client_route(
         onboarding_workflow.enqueue(session, created)
         session.commit()
         _start_onboarding(created.id, created.name)
+        from ... import drive_link
+        drive_link.provide_folder_later(created.id)
     except ValueError as exc:
         return _render_settings(request, session, client_error=str(exc))
     return RedirectResponse("/settings", status_code=_SEE_OTHER)
