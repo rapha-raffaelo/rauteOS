@@ -34,7 +34,7 @@
   const clamp=n=>Math.max(0,Math.min(1,n));
   const smooth=n=>clamp(n)**2*(3-2*clamp(n));
   const slideEnd=.42;
-  const speed=1.15;
+  const speed=1.2075;
   const interval=3500/speed;
   let current=0,paused=reduced.matches,visible=true,timer,drag,motion,animating=false,keyboard=false;
   playback.hidden=false;
