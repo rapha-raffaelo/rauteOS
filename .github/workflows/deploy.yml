@@ -28,7 +28,11 @@ jobs:
           ssh root@"$HOST" "set -e
             cd /srv/rauteos/repo
             git fetch --quiet origin main && git reset --hard --quiet ${{ github.sha }}
-            cd deploy && docker compose up -d --build --remove-orphans
+            cd deploy
+            if [ -n \"\$(docker compose ps --status running -q app)\" ]; then
+              docker compose exec -T app uv run python - < backup-before-deploy.py
+            fi
+            docker compose up -d --build --remove-orphans
             # Caddy is not restarted by a changed Caddyfile; reload picks it up.
             docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile
             docker image prune -f >/dev/null
