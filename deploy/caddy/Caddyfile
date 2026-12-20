@@ -22,9 +22,9 @@
 		Referrer-Policy strict-origin-when-cross-origin
 		-Server
 	}
-	# The next website sits unlinked at /beta until launch day. Nothing there
+	# Both website previews stay unlinked until launch day. Nothing there
 	# should reach a search index, images and llms.txt included.
-	@beta path /beta /beta/*
+	@beta path /beta /beta/* /betatwo /betatwo/*
 	header @beta X-Robots-Tag "noindex, nofollow"
 	# Always revalidate, so a review never shows yesterday's page from the browser cache.
 	header @beta Cache-Control "no-cache"

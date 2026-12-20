@@ -14,11 +14,12 @@ Codebasis. Übernommen werden Aufbau und Aussehen, nicht sein Code.
 
 1. **Zwei Modi, ein Aufbau.** Navigation, Reiter und Seitenaufbau sind in
    beiden Modi gleich. Der Modus wechselt nur Farben, Radien und Schatten.
-2. **Hell = das heutige RauteOS.** Violetter Akzent, helle Seitenleiste.
-   Standard für jeden, der nichts umstellt.
+2. **Hell = das bisherige RauteOS.** Violetter Akzent, helle Seitenleiste.
+   Bleibt als ausdrücklich gewählte Alternative erhalten.
 3. **Dunkel = der Prototyp-Look.** Schwarze Seitenleiste `#181a19`, Lime
    `#d5f563` als Auswahl und für Ask RAUTE, heller Inhalt `#f5f6f4`, schwarze
-   Hauptknöpfe, Radius 16 px.
+   Hauptknöpfe, Radius 16 px. Seit 16. Dezember 2026 der Standard ohne
+   gespeicherte Wahl; eine ausdrücklich gewählte helle Ansicht bleibt erhalten.
 4. **Ein Licht-Button oben rechts** schaltet um. Die Wahl gilt pro Browser
    und wird gesetzt, bevor die Seite gezeichnet wird (kein Aufblitzen).
 5. **Farben nur über Tokens.** Jede Farbe einer App-Seite kommt aus den
@@ -95,7 +96,10 @@ und ausgerollt. Ein Schritt ist erst fertig, wenn er live ist.
 Tokens; `test_theme.py` verhindert neue. Hell trägt die bisherigen Werte,
 Dunkel die des Prototyps, der Rahmen hat eigene Rollen-Tokens (`--side-*`,
 `--action`, `--assist`, `--mark`). Der Licht-Button sitzt rechts neben DE/EN
-und merkt sich die Wahl im Browser (`raute-theme`); ohne Wahl gilt Hell.
+und merkt sich die Wahl im Browser (`raute-theme`); ursprünglich galt ohne Wahl
+Hell. Seit 16. Dezember 2026 startet die ursprüngliche schwarze/Lime-Ansicht
+auch ohne gespeicherte Wahl oder bei blockiertem Browserspeicher. Bestehende
+explizite Hell/Dunkel-Einstellungen werden nicht überschrieben.
 
 **Schritt 2, 5. November 2026.** Seitenleiste in den Gruppen Arbeitsplatz
 (Desk, Kunden) und Kommunikation (Intelligence, Stories & Content, Media &
