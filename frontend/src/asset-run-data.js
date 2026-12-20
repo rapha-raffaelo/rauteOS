@@ -3,6 +3,7 @@ import {useCallback,useRef,useState} from 'react';
 function olderRun(incoming,current){
  if(!current?.id)return false;
  if(!incoming?.id||incoming.id<current.id)return true;
+ if(incoming.id===current.id&&(incoming.attempt||0)!==(current.attempt||0))return (incoming.attempt||0)<(current.attempt||0);
  return incoming.id===current.id&&current.status!=='running'&&incoming.status==='running';
 }
 

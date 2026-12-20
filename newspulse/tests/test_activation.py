@@ -34,6 +34,7 @@ def db():
 
 @pytest.fixture
 def web(db,monkeypatch):
+    monkeypatch.setattr(activation.briefing,'review',lambda *args,**kwargs:[])
     monkeypatch.setattr(api,'start_or_release',lambda *args,**kwargs:None)
     app=create_app();app.dependency_overrides[get_db]=lambda:db
     with TestClient(app) as client:yield client
@@ -346,39 +347,42 @@ def test_topic_selection_requires_at_least_one_active_same_client_topic(web,db):
     inactive=add_topic(db,status='draft')
     data=web.get(path()).json()
     assert data['default_topic_id']==1
-    assert {t['id'] for t in data['topics']}=={1,selected.id}
-    for ids in ([],[foreign.id],[inactive.id],[999]):
+    assert {t['id'] for t in data['topics']}=={1}
+    for ids in ([],[selected.id],[1,selected.id],[foreign.id],[inactive.id],[999]):
         assert web.post(path(),json={'kind':'kundenmail','topic_ids':ids}).status_code==422
     assert db.scalar(select(func.count()).select_from(OpportunityAssetRun))==0
 
 
-def test_selected_topics_drive_asset_content_and_rechecks_without_mutating_themes(web,db):
-    selected=add_topic(db)
+def test_only_open_topic_drives_asset_content_and_rechecks(web,db):
+    other=add_topic(db)
+    other.data={'workflow':{'completed_at':'2026-12-20','result':'UNRELATED_RETROSPECTIVE'}}
+    db.commit()
     prompts=[]
-    identity=launch(web,'kundenmail',topic_ids=[selected.id])
+    identity=launch(web,'kundenmail',topic_ids=[1])
     def write(prompt,**kwargs):
         prompts.append(prompt);return draft()
     activation.run(db,identity,invoke=write,review_invoke=reviewer)
-    assert 'SECOND_TOPIC_ONLY' in prompts[0]
-    assert 'Study proposal' not in prompts[0]
+    assert 'SECOND_TOPIC_ONLY' not in prompts[0]
+    assert 'UNRELATED_RETROSPECTIVE' not in prompts[0]
+    assert 'Study proposal' in prompts[0]
+    assert 'Vermische es nicht mit anderen Themen' in prompts[0]
     job=db.get(OpportunityAssetRun,identity)
-    assert job.context['topic_ids']==[selected.id]
-    assert job.context['topics'][0]['title']=='Ausgewähltes zweites Thema'
-    assert db.get(Angle,1).message=='Study proposal'
+    assert job.context['topic_ids']==[1]
     asset=db.get(Asset,job.asset_id)
-    assert asset.angle_id==1  # Filed in the open theme, with chosen content recorded.
+    assert asset.angle_id==1
     assert web.get(path()).json()['texts'][0]['quality_stale'] is False
     assert web.post(path()+f'/asset/{asset.id}/check').status_code==202
     check=db.scalar(select(OpportunityAssetRun).order_by(OpportunityAssetRun.id.desc()))
-    assert check.context['topic_ids']==[selected.id]
+    assert check.context['topic_ids']==[1]
     activation.run(db,check.id,review_invoke=reviewer)
-    db.get(Angle,selected.angle_id).overclaim='A changed rejected claim';db.commit()
+    db.get(Angle,1).overclaim='A changed rejected claim';db.commit()
     assert web.get(path()).json()['texts'][0]['quality_stale'] is True
 
 
 def test_development_notes_follow_selected_topics_and_invalidate_checks(web,db):
-    selected=add_topic(db)
-    db.get(OpportunityWorkspace,1).data={'development_notes':'UNSELECTED_TOPIC_NOTES'}
+    other=add_topic(db)
+    other.data={'development_notes':'UNSELECTED_TOPIC_NOTES'}
+    selected=db.get(OpportunityWorkspace,1)
     selected.data={'development_notes':'SELECTED_TOPIC_NOTES: explain the cost perspective.'}
     db.commit()
     prompts=[]
@@ -397,10 +401,10 @@ def test_development_notes_follow_selected_topics_and_invalidate_checks(web,db):
     assert web.get(path()).json()['texts'][0]['quality_stale'] is True
 
 
-def test_multiple_topics_are_combined_and_an_author_is_not_required(web,db):
+def test_single_topic_statement_does_not_require_an_author(web,db):
     selected=add_topic(db)
     db.get(OpportunityWorkspace,1).speaker_statement_id=None;db.commit()
-    identity=launch(web,'statement',topic_ids=[1,selected.id])
+    identity=launch(web,'statement',topic_ids=[1])
     prompts=[]
     def write(prompt,**kwargs):
         prompts.append(prompt)
@@ -408,6 +412,17 @@ def test_multiple_topics_are_combined_and_an_author_is_not_required(web,db):
     activation.run(db,identity,invoke=write,review_invoke=reviewer)
     job=db.get(OpportunityAssetRun,identity)
     assert job.status=='complete'
-    assert 'SECOND_TOPIC_ONLY' in prompts[0] and 'Study proposal' in prompts[0]
+    assert 'SECOND_TOPIC_ONLY' not in prompts[0] and 'Study proposal' in prompts[0]
     assert db.get(Asset,job.asset_id).speaker==''
-    assert len(job.context['topics'])==2
+    assert len(job.context['topics'])==1
+
+
+def test_worker_rejects_previously_queued_mixed_generation(web,db):
+    other=add_topic(db)
+    job=OpportunityAssetRun(workspace_id=1,kind='kundenmail',context={'topic_ids':[1,other.id]})
+    db.add(job);db.commit()
+    calls=[]
+    with pytest.raises(ValueError,match='genau einem Thema'):
+        activation.run(db,job.id,invoke=lambda *args,**kwargs:calls.append(args))
+    assert not calls
+    assert job.asset_id is None

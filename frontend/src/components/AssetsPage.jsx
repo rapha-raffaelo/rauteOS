@@ -4,11 +4,12 @@ import {useAssetRunData} from '../asset-run-data.js';
 import {setTopicActive} from '../topic-actions.js';
 import {PageHeading} from './PageHeading.jsx';
 import {journalistRequest as request} from '../journalists-api.js';
+import {BriefingDialog} from './BriefingDialog.jsx';
 import {EvidenceReview} from './ActivationPanel.jsx';
-import {AssetTopicPicker,useAssetTopics} from './AssetTopicPicker.jsx';
+import {AssetTopicContext,assetTopicIds} from './AssetTopicPicker.jsx';
 import {copyAsset} from '../asset-clipboard.js';
-
 import {DriveStatus} from './DriveStatus.jsx';
+
 // Spec 12: an activated Thema is written here. RAUTE drafts each asset from
 // Thema, pitch and profile; approval and delivery continue in the topic workflow.
 export const KINDS=[['kundenmail','Kundenmail','Abstimmung mit dem Kunden'],['statement','Statement','Zitierfähige Position'],
@@ -18,16 +19,16 @@ export const KINDS=[['kundenmail','Kundenmail','Abstimmung mit dem Kunden'],['st
 const LABEL=Object.fromEntries(KINDS.map(([k,l])=>[k,l]));
 const NEEDS_CONTACT=new Set(['pitch','interviewangebot','interview_briefing']);
 
-export function WritingProgress({kind,operation='generate',onDismiss,error,failed=false}){
+export function WritingProgress({kind,operation='generate',onDismiss,error,failed=false,briefing=false}){
  const dialog=useRef(null);
  const checking=operation==='check';
  useEffect(()=>{const element=dialog.current;element.showModal();return()=>{if(element.open)element.close();};},[]);
  return <dialog ref={dialog} className="asset-writing-dialog" aria-labelledby="asset-writing-title" aria-describedby="asset-writing-description"
   onCancel={event=>{event.preventDefault();onDismiss();}}>
   <div className="asset-writing-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9"/></svg></div>
-  <h2 id="asset-writing-title">{failed?(checking?'Prüfung konnte nicht gestartet werden':'Asset konnte nicht gestartet werden'):checking?'Aussagen werden geprüft…':`RAUTE schreibt ${LABEL[kind]||'deinen Entwurf'}…`}</h2>
-  <p id="asset-writing-description">{failed?'Bitte prüfe den folgenden Hinweis und versuche es erneut.':checking?'RAUTE gleicht die gespeicherte Fassung mit den Quellen und dem Kundenprofil ab. Dein Text bleibt unverändert.':'Dein Entwurf entsteht aus Thema, Pitch und Kundenprofil.'}</p>
-  {!failed&&<div className="asset-writing-progress" role="progressbar" aria-label={checking?'Aussagen werden geprüft':'Entwurf wird erstellt'}><span/></div>}
+  <h2 id="asset-writing-title">{failed?(checking?'Prüfung konnte nicht gestartet werden':'Asset konnte nicht gestartet werden'):checking?'Aussagen werden geprüft…':briefing?'RAUTE prüft dein Briefing…':`RAUTE schreibt ${LABEL[kind]||'deinen Entwurf'}…`}</h2>
+  <p id="asset-writing-description">{failed?'Bitte prüfe den folgenden Hinweis und versuche es erneut.':checking?'RAUTE gleicht die gespeicherte Fassung mit den Quellen und dem Kundenprofil ab. Dein Text bleibt unverändert.':briefing?'RAUTE prüft, ob wesentliche Angaben fehlen oder Rückfragen zum Guide und zur geplanten Aktion nötig sind.':'Dein Entwurf entsteht aus Thema, Pitch und Kundenprofil.'}</p>
+  {!failed&&<div className="asset-writing-progress" role="progressbar" aria-label={checking?'Aussagen werden geprüft':briefing?'Briefing wird geprüft':'Entwurf wird erstellt'}><span/></div>}
   {error&&<p role="alert">{error}</p>}
   <button type="button" className="btn btn--quiet" onClick={onDismiss}>{failed?'Schließen':'Im Hintergrund weiterarbeiten'}</button>
  </dialog>;
@@ -53,8 +54,8 @@ export function ExportBox({base,label='Exportieren',logo='keiner',drive=null,onD
     <a className="btn btn--quiet" href={`${base}/export.${format}${logo!=='keiner'?`?logo=${logo}`:''}`} download>Herunterladen</a>
     {drive===true&&<button type="button" className="btn" disabled={busy} onClick={toDrive}>{busy?'Wird abgelegt…':'In Drive ablegen'}</button>}
    </div>
-   {result&&<p role="status">Abgelegt in {result.folder_url?<a href={result.folder_url} target="_blank" rel="noreferrer">{result.folder}</a>:result.folder}. <a href={result.url} target="_blank" rel="noreferrer">In Drive öffnen ↗</a></p>}
    {drive===false&&<p className="drive-status__muted">In Drive erst nach der Freigabe.</p>}
+   {result&&<p role="status">Abgelegt in {result.folder_url?<a href={result.folder_url} target="_blank" rel="noreferrer">{result.folder}</a>:result.folder}. <a href={result.url} target="_blank" rel="noreferrer">In Drive öffnen ↗</a></p>}
    {error&&<p className="twin-error" role="alert">{error}{/verbunden|Einstellungen/.test(error)&&<> <a href="/settings#drive">Drive verbinden</a></>}</p>}
   </div>}
  </div>;
@@ -89,8 +90,8 @@ export function Editor({text,path,onSaved,exportBase,onCheck,checking=false,busy
  const logoImage=useRef(null);
  const [title,setTitle]=useState(text.title),[body,setBody]=useState(text.body);
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[saving,setSaving]=useState(false),[copying,setCopying]=useState(false);
- const logoKey=`asset-logo:${text.type}-${text.id}`;
  const [driveDoc,setDriveDoc]=useState(null);
+ const logoKey=`asset-logo:${text.type}-${text.id}`;
  const [logo,setLogo]=useState(()=>storedLogo(logoKey,text.kind==='pressemitteilung'?(client.logo?'kunde':'raute'):'keiner'));
  const dirty=title!==text.title||body!==text.body;
  useEffect(()=>{onDirtyChange?.(dirty);return()=>onDirtyChange?.(false);},[dirty,onDirtyChange]);
@@ -122,8 +123,8 @@ export function Editor({text,path,onSaved,exportBase,onCheck,checking=false,busy
    </div>
   </header>
   {error&&<p className="twin-error" role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
-  <div className="asset-doc">
   {exportBase&&released&&<DriveStatus base={exportBase} drive={driveDoc} setDrive={setDriveDoc}/>}
+  <div className="asset-doc">
    <div className="asset-doc__head">
     {logo==='keiner'?<span/>:logoSrc?<img ref={logoImage} className="asset-doc__logo" src={logoSrc} alt={logo==='kunde'?`Logo ${client.name||''}`:'raute+kopf'}/>
      :<span className="asset-doc__logo-missing">Kein Kunden-Logo hinterlegt</span>}
@@ -136,11 +137,11 @@ export function Editor({text,path,onSaved,exportBase,onCheck,checking=false,busy
  </article>;
 }
 
-function NewAsset({scope,detail,topics,defaultTopicId,running,operation='generate',onCreate,error,allowedKinds,initialInstruction='',initialContact='',existing=0,anchorId}){
+function NewAsset({scope,detail,topics,defaultTopicId,running,pending=false,operation='generate',onCreate,error,allowedKinds,initialInstruction='',initialContact='',existing=0,anchorId}){
  const headingId=useId();
  const [kind,setKind]=useState(''),[contact,setContact]=useState(''),[startFailed,setStartFailed]=useState(false);
  const [instruction,setInstruction,clearInstruction]=useAssetInstruction({scope,format:kind,contact,initialInstruction,initialContact});
- const [topicIds,toggleTopic]=useAssetTopics({scope,format:kind,contact,topics,defaultTopicId});
+ const topicIds=assetTopicIds(topics,defaultTopicId);
  useEffect(()=>{if(initialContact){setContact(String(initialContact));setKind('pitch');}},[initialContact,initialInstruction]);
  const needsContact=NEEDS_CONTACT.has(kind);
  const requiresContact=needsContact&&kind!=='pitch';
@@ -149,15 +150,15 @@ function NewAsset({scope,detail,topics,defaultTopicId,running,operation='generat
   {startFailed&&<WritingProgress kind={kind} failed error={error||'Die Erstellung konnte nicht gestartet werden. Bitte erneut versuchen.'} onDismiss={()=>setStartFailed(false)}/>}
   <p>RAUTE schreibt einen Entwurf aus Thema, Pitch und Kundenprofil. Jedes Asset wird als eigener Entwurf gespeichert, auch mehrere vom selben Format. Du bearbeitest ihn direkt im Fenster.</p>
   <div className="asset-kinds" role="group" aria-label="Asset wählen">{KINDS.filter(([key])=>!allowedKinds||allowedKinds.includes(key)).map(([key,label,note])=>
-   <button key={key} type="button" className={`asset-kind${key==='custom'?' asset-kind--custom':''}`} aria-pressed={kind===key} disabled={running} onClick={()=>setKind(key)}>
+   <button key={key} type="button" className={`asset-kind${key==='custom'?' asset-kind--custom':''}`} aria-pressed={kind===key} disabled={running||pending} onClick={()=>setKind(key)}>
     <strong>{label}</strong><span>{note}</span></button>)}</div>
   {kind&&<form className="asset-new__form" onSubmit={async e=>{e.preventDefault();if(!topicIds.length)return;setStartFailed(false);if(await onCreate({kind,contact_id:needsContact&&contact?Number(contact):null,instruction,topic_ids:topicIds}))clearInstruction();else setStartFailed(true);}}>
-   <AssetTopicPicker topics={topics} selected={topicIds} onToggle={toggleTopic} disabled={running}/>
-   {needsContact&&<label>Journalist:in{kind==='pitch'?' (optional)':''}<select aria-label="Journalist:in" disabled={running} required={requiresContact} value={contact} onChange={e=>setContact(e.target.value)}>
+   <AssetTopicContext topics={topics} selected={topicIds}/>
+   {needsContact&&<label>Journalist:in{kind==='pitch'?' (optional)':''}<select aria-label="Journalist:in" disabled={running||pending} required={requiresContact} value={contact} onChange={e=>setContact(e.target.value)}>
     <option value="">{kind==='pitch'?'Ohne Journalist:in':'Bitte wählen'}</option>{(detail.contacts||[]).filter(c=>!allowedKinds||detail.contact_ids.includes(c.id)||String(c.id)===String(initialContact)).map(c=><option key={c.id} value={c.id}>{c.name}{c.outlet?` · ${c.outlet}`:''}</option>)}</select></label>}
-   <label>{kind==='custom'?'Dein Auftrag':'Zusätzlicher Auftrag (optional)'}<textarea aria-label="Auftrag" disabled={running} required={kind==='custom'} value={instruction} onChange={e=>setInstruction(e.target.value)}
+   <label>{kind==='custom'?'Dein Auftrag':'Zusätzlicher Auftrag (optional)'}<textarea aria-label="Auftrag" disabled={running||pending} required={kind==='custom'} value={instruction} onChange={e=>setInstruction(e.target.value)}
     placeholder={kind==='custom'?'Was soll der Text sagen, und für wen?':'Zum Beispiel: kürzer, mit Fokus auf Apotheken'}/></label>
-   <button className="btn btn--go" disabled={running||!topicIds.length||(requiresContact&&!contact)}>{running?(operation==='check'?'Aussagen werden geprüft…':'RAUTE schreibt…'):`${LABEL[kind]} schreiben lassen`}</button>
+   <button className="btn btn--go" disabled={running||pending||!topicIds.length||(requiresContact&&!contact)}>{pending?'Briefing-Klärung offen':running?(operation==='check'?'Aussagen werden geprüft…':'RAUTE schreibt…'):`${LABEL[kind]} schreiben lassen`}</button>
    {error&&!startFailed&&<p className="twin-error" role="alert">{error}</p>}
    <small>Der zusätzliche Auftrag gilt nur für diesen Entwurf.</small>
   </form>}
@@ -201,6 +202,7 @@ export function Workspace({clientId,client={},kind,identity,initialText='',embed
  const dirty=useRef(false),trackDirty=useCallback(value=>{dirty.current=value;onDirtyChange?.(value);},[onDirtyChange]);
  const waiting=useRef(false);
  useEffect(()=>{if(!visible)return;let active=true;request(base).then(v=>{if(active)setDetail(v);}).catch(e=>{if(active)setError(e.message);});request(path).then(v=>{if(active)acceptRead(v);}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[base,path,visible,contextRevision,acceptRead]);
+ const pending=data?.latest?.status==='clarification';
  const running=data?.latest?.status==='running'&&Date.now()-new Date(data.latest.started_at).getTime()<1200000;
  useEffect(()=>{if(!running)return;let active=true;const timer=setInterval(()=>request(path).then(v=>{
   if(!active||!acceptRead(v))return;
@@ -242,15 +244,16 @@ export function Workspace({clientId,client={},kind,identity,initialText='',embed
   </header>}
   {error&&<p className="twin-error" role="alert">{error}</p>}
   {notice&&<p role="status" className="topic-notice">{notice}</p>}
-  {visible&&working&&!progressHidden&&<WritingProgress kind={startingOperation?writingKind:data.latest.kind} operation={operation} error={error} onDismiss={()=>setProgressHidden(true)}/>}
-  {working&&progressHidden&&<p role="status">{operation==='check'?'Aussagen werden geprüft…':`RAUTE schreibt ${LABEL[startingOperation?writingKind:data.latest.kind]||'den Text'}…`} <button className="btn btn--quiet" onClick={()=>setProgressHidden(false)}>Fortschritt anzeigen</button></p>}
+  {visible&&working&&!progressHidden&&<WritingProgress kind={startingOperation?writingKind:data.latest.kind} operation={operation} briefing={startingOperation==='generate'||data.latest?.briefing?.status==='checking'} error={error} onDismiss={()=>setProgressHidden(true)}/>}
+  {working&&progressHidden&&<p role="status">{operation==='check'?'Aussagen werden geprüft…':data.latest?.briefing?.status==='checking'?'RAUTE prüft dein Briefing…':`RAUTE schreibt ${LABEL[startingOperation?writingKind:data.latest.kind]||'den Text'}…`} <button className="btn btn--quiet" onClick={()=>setProgressHidden(false)}>Fortschritt anzeigen</button></p>}
+  {visible&&pending&&<BriefingDialog key={data.latest.id} run={data.latest} path={path} disabled={inactive||closed} onUpdate={job=>{setData(v=>({...v,latest:job}));if(job.status==='running'){waiting.current=true;setProgressHidden(false);}}}/>}
   {data.latest?.status==='failed'&&<p role="alert" className="twin-error">{data.latest.note||(operation==='check'?'Die Aussagenprüfung ist fehlgeschlagen. Dein Text bleibt erhalten.':'Der Entwurf ist fehlgeschlagen.')}</p>}
   {shown.length>0&&<section aria-labelledby={listId}><div className="assets-section-head"><h2 id={listId} className="assets-section-title">Assets zu diesem Thema</h2><span className="assets-count">{shown.length===1?'1 Asset':`${shown.length} Assets`}</span>{!inactive&&!closed&&<a className="btn btn--quiet" href={`#${newId}`}>+ Weiteres Asset</a>}</div>
    <div className="assets-list">{shown.map(text=>{const key=`${text.type}-${text.id}`;const status=textStatus(text);const others=(text.topics||[]).filter(t=>Number(t.id)!==Number(topicId));const foreign=others.length>0&&others.length===(text.topics||[]).length;return <div key={key} className="asset-card-wrap"><button type="button" className="asset-card" aria-pressed={open===key} onClick={()=>pickText(key)}>
     <span>{LABEL[text.kind]||text.kind}<em className={`themen-tag${['Freigegeben','Versendet'].includes(status)?' themen-tag--on':''}`}>{status}</em></span>
     <strong>{text.title||'Ohne Titel'}</strong>{others.length>0&&<small className={`asset-card__topics${foreign?' asset-card__topics--foreign':''}`}>{foreign?'Geschrieben aus: ':'Auch aus: '}{others.map(t=>t.title).join(' · ')}</small>}<small>{({offen:'Offen',in_arbeit:'In Arbeit',review:'Review',erledigt:'Done'})[text.stage||'offen']}</small></button><button type="button" className="asset-trash" aria-label={`${text.title||'Asset'} in den Papierkorb`} title="In den Papierkorb" disabled={busy||running} onClick={()=>trashText(text)}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v7m4-7v7"/></svg></button></div>;})}</div></section>}
   {current&&<Editor key={`${open}-${current.digest}`} client={client} readOnly={closed||inactive} text={current} path={path} exportBase={exportBase(current)} onSaved={value=>{setData(value);onCompleted?.();}} onDirtyChange={trackDirty} workflowHref={!inactive&&!closed?`${workflowBase}&step=${current.type==='outreach'?'pitches':'freigabe'}&text=${current.type}-${current.id}`:undefined}
-   busy={running||busy} checking={working&&operation==='check'} onCheck={async t=>{setError('');setBusy(true);setWritingKind(t.kind);setStartingOperation('check');setProgressHidden(false);try{const job=await request(`${path}/${t.type}/${t.id}/check`,{method:'POST'});setData(v=>({...v,latest:{...job,kind:t.kind,operation:'check',started_at:new Date().toISOString()}}));}catch(e){setError(e.message);}finally{setBusy(false);setStartingOperation('');}}}/>}
-  {inactive?<p className="topic-notice">Das Thema ist deaktiviert. Assets und Verlauf bleiben erhalten. <a href={`/client/${clientId}/themen`}>Unter Themen wieder aktivieren →</a></p>:closed?<p className="topic-notice">Dieses Thema ist abgeschlossen. <a href={`/client/${clientId}/themen?kind=${kind}&context=${identity}&step=ergebnis`}>Ergebnis ansehen oder wieder öffnen →</a></p>:<NewAsset scope={base} detail={detail} topics={data.topics??[{id:detail.id||identity,title:detail.title,summary:detail.storyline||detail.situation}]} defaultTopicId={data.default_topic_id??detail.id??identity} running={running||busy} operation={operation} error={creationError} onCreate={create} allowedKinds={allowedKinds} initialInstruction={initialInstruction} initialContact={initialContact} existing={shown.length} anchorId={newId}/>}
+   busy={running||busy||pending} checking={working&&operation==='check'} onCheck={async t=>{setError('');setBusy(true);setWritingKind(t.kind);setStartingOperation('check');setProgressHidden(false);try{const job=await request(`${path}/${t.type}/${t.id}/check`,{method:'POST'});setData(v=>({...v,latest:{...job,kind:t.kind,operation:'check',started_at:new Date().toISOString()}}));}catch(e){setError(e.message);}finally{setBusy(false);setStartingOperation('');}}}/>}
+  {inactive?<p className="topic-notice">Das Thema ist deaktiviert. Assets und Verlauf bleiben erhalten. <a href={`/client/${clientId}/themen`}>Unter Themen wieder aktivieren →</a></p>:closed?<p className="topic-notice">Dieses Thema ist abgeschlossen. <a href={`/client/${clientId}/themen?kind=${kind}&context=${identity}&step=ergebnis`}>Ergebnis ansehen oder wieder öffnen →</a></p>:<NewAsset scope={base} detail={detail} topics={data.topics??[{id:detail.id||identity,title:detail.title,summary:detail.storyline||detail.situation}]} defaultTopicId={data.default_topic_id??detail.id??identity} running={running||busy} pending={pending} operation={operation} error={creationError} onCreate={create} allowedKinds={allowedKinds} initialInstruction={initialInstruction} initialContact={initialContact} existing={shown.length} anchorId={newId}/>}
  </div>;
 }

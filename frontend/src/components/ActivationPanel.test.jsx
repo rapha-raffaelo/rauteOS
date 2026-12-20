@@ -113,14 +113,14 @@ it('keeps the additional instruction available after a rejected creation',async(
 });
 
 
-it('requires a topic selection and passes selected tiles to asset generation',async()=>{
+it('pins generation to the open topic even when other topics are returned',async()=>{
  const topics=[{id:21,title:'Regulierung'},{id:22,title:'Finanzierung'}];
  const fetch=vi.fn().mockResolvedValueOnce(response({...data,texts:[],topics,default_topic_id:21})).mockResolvedValue(response({id:2,status:'running'}));
  vi.stubGlobal('fetch',fetch);render(<ActivationPanel clientId={1} kind="developed" identity={1}/>);
- fireEvent.click(await screen.findByRole('checkbox',{name:'Regulierung'}));
- expect(screen.getByRole('button',{name:'Entwurf erstellen'}).disabled).toBe(true);
- fireEvent.click(screen.getByRole('checkbox',{name:'Finanzierung'}));
+ await screen.findByText('Regulierung');
+ expect(screen.queryByText('Finanzierung')).toBeNull();
+ expect(screen.queryByRole('checkbox')).toBeNull();
  fireEvent.click(screen.getByRole('button',{name:'Entwurf erstellen'}));
  await screen.findByText('In Arbeit');
- expect(JSON.parse(fetch.mock.calls[1][1].body).topic_ids).toEqual([22]);
+ expect(JSON.parse(fetch.mock.calls[1][1].body).topic_ids).toEqual([21]);
 });

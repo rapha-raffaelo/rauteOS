@@ -8,7 +8,7 @@ from pydantic import BaseModel,ConfigDict,Field
 from sqlalchemy import select,update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session,sessionmaker
-from ... import activation,asset_evidence,assets,prose,workspaces
+from ... import activation,briefing,asset_evidence,assets,prose,workspaces
 from ...models import Angle,Client,Asset,OpportunityAssetRun,OpportunityEvent,OpportunityWorkspace,Outreach
 from ..app import get_db
 from ..mandates import mandate_or_404
@@ -23,7 +23,7 @@ class DraftInput(BaseModel):
     kind:str=Field(max_length=40)
     contact_id:int|None=Field(default=None,gt=0)
     instruction:str=Field(default='',max_length=5000)
-    topic_ids:list[Annotated[int,Field(gt=0)]]|None=Field(default=None,min_length=1,max_length=100)
+    topic_ids:list[Annotated[int,Field(gt=0)]]|None=Field(default=None,min_length=1,max_length=1)
 
 
 class TextInput(BaseModel):
@@ -41,21 +41,32 @@ def workspace_or_404(session,client_id,kind,identity):
     return row
 
 
-def failed(factory,identity):
+def failed(factory,identity,attempt=None):
     with factory() as session:
-        session.execute(update(OpportunityAssetRun).where(OpportunityAssetRun.id==identity,OpportunityAssetRun.status=='running')
+        job=session.get(OpportunityAssetRun,identity)
+        if job is None or (attempt is not None and job.context.get('attempt',0)!=attempt):return
+        session.execute(update(OpportunityAssetRun).where(OpportunityAssetRun.id==identity,
+            OpportunityAssetRun.status=='running',OpportunityAssetRun.context==job.context)
             .values(status='failed',finished_at=dt.datetime.now(dt.UTC),note='Der Arbeitsschritt konnte nicht abgeschlossen werden. Vorhandene Texte bleiben erhalten.'))
         session.commit()
 
 
-def worker(factory,identity):
+def worker(factory,identity,attempt=0):
     try:
-        with factory() as session:activation.run(session,identity)
-    except Exception:failed(factory,identity)
+        with factory() as session:
+            job=session.get(OpportunityAssetRun,identity)
+            if job is None or job.context.get('attempt',0)!=attempt:return
+            activation.run(session,identity)
+    except Exception:failed(factory,identity,attempt)
 
 
 def launch(session,workspace,kind,context,*,asset_id=None,outreach_id=None):
     now=dt.datetime.now(dt.UTC)
+    if session.scalar(select(OpportunityAssetRun.id).where(OpportunityAssetRun.workspace_id==workspace.id,
+            OpportunityAssetRun.status=='clarification')):
+        raise HTTPException(409,'Für dieses Thema ist eine Briefing-Klärung offen. Bitte fortsetzen oder verwerfen.')
+    if context.get('operation','generate') != 'check':
+        context={**context,'attempt':0,'briefing':dict(status='checking',questions=[],answers=[])}
     session.execute(update(OpportunityAssetRun).where(OpportunityAssetRun.workspace_id==workspace.id,
         OpportunityAssetRun.status=='running',OpportunityAssetRun.started_at<now-dt.timedelta(minutes=20))
         .values(status='failed',finished_at=now,note='Arbeitsschritt unterbrochen oder Zeitlimit überschritten.'))
@@ -66,9 +77,9 @@ def launch(session,workspace,kind,context,*,asset_id=None,outreach_id=None):
         session.rollback();raise HTTPException(409,'Für diese Gelegenheit läuft bereits ein Arbeitsschritt.')
     identity=job.id
     factory=sessionmaker(bind=session.get_bind(),expire_on_commit=False)
-    try:start_or_release(worker,args=(factory,identity),name=f'opportunity-asset-{identity}',release=lambda:failed(factory,identity))
+    try:start_or_release(worker,args=(factory,identity,0),name=f'opportunity-asset-{identity}',release=lambda:failed(factory,identity,0))
     except RuntimeError:raise HTTPException(503,'Arbeitsschritt konnte nicht gestartet werden.')
-    return {'id':identity,'status':'running','operation':context.get('operation','generate')}
+    return activation.run_data(job)
 
 
 @router.get('')
@@ -102,6 +113,62 @@ def generate(client_id:int,kind:Kind,identity:int,body:DraftInput,session:Sessio
             facts=activation.writing_facts(session,workspace,context),target=target)
         if not ready.ok:raise HTTPException(422,ready.reason)
     return launch(session,workspace,body.kind,{**body.model_dump(),'topic_ids':context['topic_ids']})
+
+
+@router.post('/briefing/{run_id}')
+def resolve_briefing(client_id:int,kind:Kind,identity:int,run_id:int,body:briefing.Resolution,
+                     session:Session=Depends(get_db)):
+    workspace=workspace_or_404(session,client_id,kind,identity)
+    job=session.get(OpportunityAssetRun,run_id)
+    if job is None or job.workspace_id!=workspace.id:
+        raise HTTPException(404,'Briefing-Prüfung nicht gefunden.')
+    if job.status!='clarification' or job.context.get('attempt',0)!=body.attempt:
+        raise HTTPException(409,'Diese Briefing-Klärung wurde inzwischen geändert. Bitte neu laden.')
+    previous=dict(job.context)
+    check=dict(previous.get('briefing') or {})
+    try:
+        answers=briefing.answers_for(check.get('questions',[]),body.answers,allow_partial=body.action!='continue')
+    except ValueError as exc:
+        raise HTTPException(422,str(exc)) from exc
+    status='clarification'
+    context={**previous,'attempt':body.attempt+1,'briefing':{**check,'answers':answers}}
+    note=job.note
+    if body.action=='cancel':
+        status='cancelled';note='Erstellung verworfen. Es wurde kein Asset erstellt.'
+    elif body.action in {'continue','retry'}:
+        try:
+            current,_=activation.context_for(session,workspace,contact_id=previous.get('contact_id'),
+                instruction=previous.get('instruction',''),topic_ids=previous.get('topic_ids'),require_active_topics=True)
+        except ValueError as exc:
+            raise HTTPException(409,str(exc)) from exc
+        if body.action=='continue' and current['fingerprint']!=check.get('fingerprint'):
+            raise HTTPException(409,'Thema, Profil oder Guide wurden geändert. Bitte die Briefing-Prüfung erneut starten.')
+        context['briefing']={**check,'answers':answers,
+            'status':'approved' if body.action=='continue' else 'checking'}
+        status='running';note=''
+    stmt=update(OpportunityAssetRun).where(OpportunityAssetRun.id==job.id,
+        OpportunityAssetRun.status=='clarification',OpportunityAssetRun.context==previous).values(
+        status=status,context=context,note=note,
+        **({'started_at':dt.datetime.now(dt.UTC)} if status=='running' else {}))
+    if not session.execute(stmt).rowcount:
+        session.rollback()
+        raise HTTPException(409,'Diese Briefing-Klärung wurde inzwischen geändert. Bitte neu laden.')
+    session.commit()
+    if status=='running':
+        factory=sessionmaker(bind=session.get_bind(),expire_on_commit=False)
+        def release_resume():
+            # No thread was started. Keep the answers and the editor's version
+            # so the person can retry without losing this clarification round.
+            session.execute(update(OpportunityAssetRun).where(OpportunityAssetRun.id==job.id,
+                OpportunityAssetRun.status=='running',OpportunityAssetRun.context==context).values(
+                status='clarification',context={**previous,'briefing':{**check,'answers':answers}},note='Start fehlgeschlagen. Bitte erneut fortsetzen.'))
+            session.commit()
+        try:
+            start_or_release(worker,args=(factory,job.id,body.attempt+1),name=f'opportunity-asset-{job.id}',release=release_resume)
+        except RuntimeError:
+            raise HTTPException(503,'Die Erstellung konnte nicht gestartet werden. Deine Antworten bleiben gespeichert.')
+    session.refresh(job)
+    return activation.run_data(job)
 
 
 def linked_text(session,workspace,text_type,text_id):

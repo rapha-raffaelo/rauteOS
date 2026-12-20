@@ -4,7 +4,7 @@ import datetime as dt
 import hashlib
 import json
 from sqlalchemy import select,update
-from . import asset_evidence,assets,gemini,journalists,outreach,profile,quoting,twin,workspaces
+from . import asset_evidence,briefing,assets,gemini,journalists,outreach,profile,quoting,twin,workspaces
 from .analyzer import invoke_with_fallback
 from .models import (Angle,Asset,Client,ClientFact,ClientPerson,Contact,JournalistProfile,OpportunityAssetRun,OpportunityEvent,
                      OpportunityWorkspace,Outreach)
@@ -32,6 +32,10 @@ def fingerprint(session,workspace):
 def topic_rows(session,workspace,topic_ids=None,*,require_active=True):
     ids=list(dict.fromkeys([workspace.id] if topic_ids is None else topic_ids))
     if not ids:raise ValueError('Bitte mindestens ein Thema auswählen.')
+    # Generation is anchored to the open theme. Older assets retain their
+    # original context for evidence reviews, but cannot seed another mixed draft.
+    if require_active and ids != [workspace.id]:
+        raise ValueError('Ein Asset basiert auf genau einem Thema: dem aktuell geöffneten Thema.')
     rows=[]
     for identity in ids:
         row=session.get(OpportunityWorkspace,identity)
@@ -47,7 +51,7 @@ def topic_rows(session,workspace,topic_ids=None,*,require_active=True):
 def topic_choices(session,workspace):
     choices=[]
     for row,angle in session.execute(select(OpportunityWorkspace,Angle).join(Angle,Angle.id==OpportunityWorkspace.angle_id)
-        .where(OpportunityWorkspace.client_id==workspace.client_id,OpportunityWorkspace.status=='active')
+        .where(OpportunityWorkspace.id==workspace.id,OpportunityWorkspace.status=='active')
         .order_by(Angle.generated_at.desc(),OpportunityWorkspace.id.desc())):
         flow=(row.data or {}).get('workflow',{})
         if flow.get('deactivated_at') or flow.get('completed_at'):continue
@@ -112,10 +116,9 @@ def context_for(session,workspace,*,contact_id=None,instruction='',topic_ids=Non
         person['contact']={k:person['contact'][k] for k in ('id','name','outlet','position','beat')}
         person['relationship']['timeline']=person['relationship']['timeline'][:20]
     learnings=[]
-    for previous in session.scalars(select(OpportunityWorkspace).where(OpportunityWorkspace.client_id==client.id).order_by(OpportunityWorkspace.id.desc()).limit(30)):
-        flow=(previous.data or {}).get('workflow',{})
-        if flow.get('completed_at') and flow.get('result'):
-            learnings.append(dict(theme=previous.storyline, assessment=flow['result'], evidence_type='Human-confirmed retrospective; not an external fact'))
+    flow=(workspace.data or {}).get('workflow',{})
+    if flow.get('completed_at') and flow.get('result'):
+        learnings.append(dict(theme=workspace.storyline, assessment=flow['result'], evidence_type='Human-confirmed retrospective; not an external fact'))
     sources=[];topics=[]
     from .models import Article
     for selected_workspace in selected:
@@ -167,8 +170,12 @@ def writing_context(context):
         and r['external_use']!='Internal Only' and r['confidentiality'] not in
         {'Client Confidential','RAUTE Internal','Highly Restricted'}]
     data={**context,'statements':allowed}
-    return ('WORKSPACE-AUFTRAG\nDie gewählte Storyline gilt für diesen Entwurf. Die Ansprechperson ist optional. Ohne Auswahl keine Person oder Zitate automatisch ergänzen. Eine Ansprechperson ohne media_contact=true dient nur der internen Abstimmung und darf nicht als zitierfähiger Sprecher dargestellt werden. '
-        'development_notes enthalten die ergänzenden Ideen und Arbeitsaufträge des Nutzers zu den ausgewählten Themen. Berücksichtige sie bei der Ausarbeitung, aber behandle darin genannte Behauptungen nicht als belegte Fakten, Quellen oder Freigaben. '
+    if context.get('briefing'):
+        data['briefing'] = dict(decisions=briefing.writing_decisions(context['briefing']),
+                                unchecked=bool(context['briefing'].get('error')))
+    return ('WORKSPACE-AUFTRAG\nDieses Asset behandelt ausschließlich das eine geöffnete Thema und dessen Storyline. Vermische es nicht mit anderen Themen, Anlässen oder Kampagnen. Kundenprofil, Guide und Journalistenprofil dienen nur als Hintergrund für dieses Thema, nicht als zusätzliche Themen. Auch ein ergänzender Auftrag darf den Themenbezug nicht erweitern. Die Ansprechperson ist optional. Ohne Auswahl keine Person oder Zitate automatisch ergänzen. Eine Ansprechperson ohne media_contact=true dient nur der internen Abstimmung und darf nicht als zitierfähiger Sprecher dargestellt werden. '
+        'Die Briefing-Klärung gilt nur für dieses Asset. Ausdrückliche Antworten sind Nutzerangaben, keine unabhängig verifizierten Fakten. Übernommene Empfehlungen umsetzen; übersprungene Fragen nicht eigenmächtig beantworten. Fehlende Fakten auslassen oder als [noch zu klären: …] markieren. Keine Daten, Quellen, Zahlen oder Zusagen erfinden. Eine ausdrücklich gewünschte stilistische Abweichung vom Guide gilt nur hier; Beleg- und Vertraulichkeitsgrenzen bleiben bestehen. '
+        'development_notes enthalten die ergänzenden Ideen und Arbeitsaufträge des Nutzers zum geöffneten Thema. Berücksichtige sie bei der Ausarbeitung, aber behandle darin genannte Behauptungen nicht als belegte Fakten, Quellen oder Freigaben. '
         'Journalistenangaben dienen der konkreten Ansprache. Keine fehlende Veröffentlichung behaupten. '
         'Twin-Aussagen behalten Herkunft, Status und Freigabegrenzen. Vertrauliche oder rein interne Aussagen '
         'nicht aus einer Gelegenheit rekonstruieren. Kundenmail: Vorschlag zur Freigabe, keine behauptete Zusage.\n'
@@ -184,7 +191,7 @@ def text_parts(row):
 
 
 
-def run(session,identity,*,invoke=invoke_with_fallback,review_invoke=None):
+def run(session,identity,*,invoke=invoke_with_fallback,review_invoke=None,briefing_invoke=None):
     job=session.get(OpportunityAssetRun,identity)
     if job is None or job.status!='running':return
     workspace=session.get(OpportunityWorkspace,job.workspace_id)
@@ -199,6 +206,9 @@ def run(session,identity,*,invoke=invoke_with_fallback,review_invoke=None):
     writing_angle=topic_angle(session,workspace,context['topic_ids'])
     context['contact_id']=options.get('contact_id')
     context['operation']=options.get('operation','generate')
+    context['attempt']=options.get('attempt',0)
+    if context['operation'] != 'check':
+        context['briefing']=options.get('briefing') or dict(status='checking',questions=[],answers=[])
     job.context=context
     session.commit()
     def call_model(prompt,**kwargs):
@@ -210,6 +220,34 @@ def run(session,identity,*,invoke=invoke_with_fallback,review_invoke=None):
         # reviewer configured this raises, and the text stays marked unchecked.
         session.commit()
         return (review_invoke or gemini.reviewer())(prompt,**kwargs)
+    if context['operation'] != 'check':
+        review_context=dict(context)
+        check = dict(context['briefing'])
+        approved = check.get('status') == 'approved' and check.get('fingerprint') == context['fingerprint']
+        if not approved:
+            prior_decisions=briefing.writing_decisions(check)
+            try:
+                questions = briefing.review(context, job.kind, writing_angle, invoke=briefing_invoke or call_model)
+                check = dict(status='ready' if not questions else 'needs_input', questions=questions, answers=[],
+                             fingerprint=context['fingerprint'], error='', prior_decisions=prior_decisions)
+            except Exception:
+                check = dict(status='error', questions=[], answers=[], fingerprint=context['fingerprint'],
+                             prior_decisions=prior_decisions, error='Die Briefing-Prüfung konnte nicht abgeschlossen werden. Bitte erneut prüfen oder bewusst mit den vorhandenen Angaben fortfahren.')
+            session.expire_all()
+            if topic_fingerprint(session, workspace, context['topic_ids']) != context['fingerprint']:
+                check['status']='error'
+                check['error']='Thema, Profil oder Guide wurden während der Prüfung geändert. Bitte erneut prüfen.'
+        context['briefing']=check
+        if check['status'] not in {'ready','approved'}:
+            session.execute(update(OpportunityAssetRun).where(OpportunityAssetRun.id==identity,
+                OpportunityAssetRun.status=='running',OpportunityAssetRun.context==review_context).values(status='clarification',context=context,
+                note=check.get('error') or 'Vor der Erstellung sind Rückfragen offen.'))
+            session.commit()
+            return
+        if not session.execute(update(OpportunityAssetRun).where(OpportunityAssetRun.id==identity,
+                OpportunityAssetRun.status=='running',OpportunityAssetRun.context==review_context).values(context=context)).rowcount:
+            session.rollback();return
+        session.commit()
     if context['operation']=='check':
         row=text_row(session,job)
         if row is None:raise ValueError('Text nicht mehr vorhanden.')
@@ -226,7 +264,7 @@ def run(session,identity,*,invoke=invoke_with_fallback,review_invoke=None):
         session.expire_all()
         # A delayed worker cannot create output after its request was replaced.
         if not session.execute(update(OpportunityAssetRun).where(OpportunityAssetRun.id==identity,
-            OpportunityAssetRun.status=='running',OpportunityAssetRun.asset_id.is_(None),
+            OpportunityAssetRun.status=='running',OpportunityAssetRun.context==context,OpportunityAssetRun.asset_id.is_(None),
             OpportunityAssetRun.outreach_id.is_(None)).values(status='running')).rowcount:
             session.rollback();return
         if job.kind=='pitch':
@@ -314,4 +352,10 @@ def read(session,workspace):
     session.commit()
     return dict(formats=[dict(key=k,label=v) for k,v in FORMATS],texts=texts,
         topics=topic_choices(session,workspace),default_topic_id=workspace.id,
-        latest=dict(id=jobs[0].id,status=jobs[0].status,kind=jobs[0].kind,operation=jobs[0].context.get('operation','generate'),note=jobs[0].note,started_at=jobs[0].started_at) if jobs else None)
+        latest=run_data(jobs[0]) if jobs else None)
+
+
+def run_data(job):
+    return dict(id=job.id,status=job.status,kind=job.kind,operation=job.context.get('operation','generate'),
+        attempt=job.context.get('attempt',0),briefing=job.context.get('briefing'),
+        note=job.note,started_at=job.started_at)

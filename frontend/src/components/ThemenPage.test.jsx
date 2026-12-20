@@ -345,43 +345,32 @@ it('keeps a rejected second asset visible and lets the user correct and retry',a
 });
 
 
-it('selects at least one topic tile for each asset format and sends only those topics',async()=>{
+it('uses only the open theme across asset formats',async()=>{
  const topics=[{id:7,title:'Banklizenz',summary:'Folgen für KMU'},{id:12,title:'Liquiditätsplanung',summary:'Konkrete Maßnahmen'}];
  const calls=routes({'/opportunities/developed/7':{...detail,id:7},
   '/opportunities/developed/7/activation':o=>o.method==='POST'?{id:2,status:'running'}:{topics,default_topic_id:7,texts:[],latest:null}});
  render(<Workspace clientId={1} kind="developed" identity={7}/>);
  fireEvent.click(await screen.findByRole('button',{name:/^Kundenmail/}));
- expect(screen.getByRole('checkbox',{name:'Banklizenz'}).checked).toBe(true);
- fireEvent.click(screen.getByRole('checkbox',{name:'Banklizenz'}));
- expect(screen.getByText('Wähle mindestens ein Thema aus.')).toBeTruthy();
- expect(screen.getByRole('button',{name:'Kundenmail schreiben lassen'}).disabled).toBe(true);
- fireEvent.click(screen.getByRole('checkbox',{name:'Liquiditätsplanung'}));
- fireEvent.click(screen.getByRole('button',{name:/^Statement/}));
- expect(screen.getByRole('checkbox',{name:'Banklizenz'}).checked).toBe(true);
- expect(screen.getByRole('checkbox',{name:'Liquiditätsplanung'}).checked).toBe(false);
- fireEvent.click(screen.getByRole('checkbox',{name:'Liquiditätsplanung'}));
- fireEvent.click(screen.getByRole('button',{name:/^Kundenmail/}));
- expect(screen.getByRole('checkbox',{name:'Banklizenz'}).checked).toBe(false);
- expect(screen.getByRole('checkbox',{name:'Liquiditätsplanung'}).checked).toBe(true);
+ expect(screen.getByText('Banklizenz')).toBeTruthy();
+ expect(screen.queryByText('Liquiditätsplanung')).toBeNull();
+ expect(screen.queryByRole('checkbox')).toBeNull();
  fireEvent.click(screen.getByRole('button',{name:/^Statement/}));
  fireEvent.click(screen.getByRole('button',{name:'Statement schreiben lassen'}));
  await waitFor(()=>expect(calls.some(c=>c.method==='POST')).toBe(true));
- expect(JSON.parse(calls.find(c=>c.method==='POST').body).topic_ids).toEqual([7,12]);
- expect(screen.getByRole('checkbox',{name:'Banklizenz'}).disabled).toBe(true);
+ expect(JSON.parse(calls.find(c=>c.method==='POST').body).topic_ids).toEqual([7]);
 });
 
-it('keeps pitch topic choices separate for each journalist',async()=>{
+it('keeps the same theme when changing a pitch recipient',async()=>{
  const topics=[{id:7,title:'Thema A'},{id:12,title:'Thema B'}];
  routes({'/opportunities/developed/7':{...detail,id:7,contact_ids:[10,11],contacts:[{id:10,name:'Anna'},{id:11,name:'Ben'}]},
   '/opportunities/developed/7/activation':{topics,default_topic_id:7,texts:[],latest:null}});
  render(<Workspace clientId={1} kind="developed" identity={7}/>);
  fireEvent.click(await screen.findByRole('button',{name:/^Pitch/}));
  fireEvent.change(screen.getByLabelText('Journalist:in'),{target:{value:'10'}});
- fireEvent.click(screen.getByRole('checkbox',{name:'Thema B'}));
+ expect(screen.getByText('Thema A')).toBeTruthy();
  fireEvent.change(screen.getByLabelText('Journalist:in'),{target:{value:'11'}});
- expect(screen.getByRole('checkbox',{name:'Thema B'}).checked).toBe(false);
- fireEvent.change(screen.getByLabelText('Journalist:in'),{target:{value:'10'}});
- expect(screen.getByRole('checkbox',{name:'Thema B'}).checked).toBe(true);
+ expect(screen.getByText('Thema A')).toBeTruthy();
+ expect(screen.queryByText('Thema B')).toBeNull();
 });
 
 it('shows how many assets a topic has, where a foreign-topic asset came from and invites another one',async()=>{

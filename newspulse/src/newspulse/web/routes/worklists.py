@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import secrets
+from zoneinfo import ZoneInfo
 from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -16,7 +17,7 @@ from fastapi.responses import JSONResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
 from ... import config, desk, linkedin_link, worklists, workspaces
-from ...models import DEAL_STAGES, POST_STATES, TASK_PRIORITIES, TASK_STATES, Asset, Deal, LinkedInPost, Task, TaskBoard, TaskSubtask
+from ...models import DEAL_STAGES, POST_STATES, TASK_PRIORITIES, TASK_STATES, Asset, Deal, DealMeeting, LinkedInPost, Task, TaskBoard, TaskSubtask
 from .. import redirects
 from ..app import get_db
 from ..react_pages import render as render_react
@@ -61,7 +62,14 @@ def _source_href(session: Session, p: LinkedInPost) -> str:
 def _deal(d: Deal) -> dict:
     return dict(id=d.id, company=d.company, contact_name=d.contact_name, contact_email=d.contact_email,
                 stage=d.stage, value_eur=d.value_eur, owner=d.owner, next_step=d.next_step,
-                next_step_on=d.next_step_on, note=d.note, closed_at=d.closed_at)
+                next_step_on=d.next_step_on, note=d.note, closed_at=d.closed_at,
+                reminders=[_task(task) for task in d.reminders],
+                meetings=[_meeting(m) for m in d.meetings])
+
+
+def _meeting(m: DealMeeting) -> dict:
+    return dict(id=m.id, title=m.title, starts_at=m.starts_at.astimezone(ZoneInfo(worklists.SALES_ZONE)).strftime("%Y-%m-%dT%H:%M"),
+                participants=m.participants, location=m.location, note=m.note, status=m.status)
 
 
 def _row_or_404(session: Session, model, row_id: int):
@@ -413,14 +421,17 @@ def delete_post(post_id: int, session: Session = Depends(get_db)) -> Response:
 # --- Sales CRM ------------------------------------------------------------------
 
 
-def _deals_page(request: Request, session: Session, *, error: str = "", draft: dict | None = None) -> Response:
+def _deals_page(request: Request, session: Session, *, error: str = "", draft: dict | None = None, activity_draft: dict | None = None) -> Response:
     rows = worklists.deals(session)
     columns = worklists.pipeline(rows)
     return render_react(request, "sales", dict(
         pipeline=[dict(c, deals=[_deal(d) for d in c["deals"]]) for c in columns],
         stages=[[s, worklists.DEAL_STAGE_LABELS[s]] for s in DEAL_STAGES],
         open_value=sum(c["value"] for c in columns if c["stage"] not in worklists.CLOSED_STAGES),
-        error=error, draft=draft or {}))
+        team=[[key, name] for key, name, _ in worklists.TEAM],
+        me=worklists.member_for(request.scope.get("user_email")) or "lucas",
+        today=worklists._now().astimezone(ZoneInfo(worklists.SALES_ZONE)).date(),
+        activity_draft=activity_draft, error=error, draft=draft or {}))
 
 
 @router.get("/sales")
@@ -451,7 +462,11 @@ async def update_deal(deal_id: int, request: Request, session: Session = Depends
             worklists.save_deal(session, form, deal)
     except worklists.Invalid as exc:
         session.rollback()
+        if "application/json" in request.headers.get("accept", ""):
+            return JSONResponse({"error": str(exc)}, status_code=422)
         return _deals_page(request, session, error=str(exc))
+    if "application/json" in request.headers.get("accept", ""):
+        return JSONResponse({"id": deal.id, "stage": deal.stage})
     return RedirectResponse(f"/sales#deal-{deal.id}", status_code=_SEE_OTHER)
 
 
@@ -460,6 +475,43 @@ def delete_deal(deal_id: int, session: Session = Depends(get_db)) -> Response:
     session.delete(_row_or_404(session, Deal, deal_id))
     session.commit()
     return RedirectResponse("/sales", status_code=_SEE_OTHER)
+
+
+def _sales_activity(session: Session, deal_id: int, kind: str, activity_id: int | None = None):
+    deal = _row_or_404(session, Deal, deal_id)
+    model = {"reminders": Task, "meetings": DealMeeting}.get(kind)
+    if model is None:
+        raise HTTPException(status_code=404, detail="Not found")
+    row = _row_or_404(session, model, activity_id) if activity_id is not None else None
+    if row is not None and row.deal_id != deal.id:
+        raise HTTPException(status_code=404, detail="Not found")
+    return deal, row
+
+
+@router.post("/sales/{deal_id}/{kind}")
+@router.post("/sales/{deal_id}/{kind}/{activity_id}")
+async def save_sales_activity(deal_id: int, kind: str, request: Request, activity_id: int | None = None,
+                              session: Session = Depends(get_db)) -> Response:
+    deal, row = _sales_activity(session, deal_id, kind, activity_id)
+    form = await _form(request)
+    try:
+        if kind == "reminders":
+            worklists.save_deal_reminder(session, deal, form, row)
+        else:
+            worklists.save_deal_meeting(session, deal, form, row)
+    except worklists.Invalid as exc:
+        session.rollback()
+        return _deals_page(request, session, error=str(exc),
+                           activity_draft=dict(deal_id=deal_id, kind=kind, id=activity_id, values=form))
+    return RedirectResponse(f"/sales#deal-{deal_id}", status_code=_SEE_OTHER)
+
+
+@router.post("/sales/{deal_id}/{kind}/{activity_id}/delete")
+def delete_sales_activity(deal_id: int, kind: str, activity_id: int, session: Session = Depends(get_db)) -> Response:
+    _, row = _sales_activity(session, deal_id, kind, activity_id)
+    session.delete(row)
+    session.commit()
+    return RedirectResponse(f"/sales#deal-{deal_id}", status_code=_SEE_OTHER)
 
 
 @router.get('/api/v1/tasks/overdue')

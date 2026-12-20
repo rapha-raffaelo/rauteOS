@@ -1079,7 +1079,7 @@ class OpportunityAssetRun(Base):
     """A draft/check attempt with the exact opportunity context it used."""
     __tablename__ = "opportunity_asset_runs"
     __table_args__ = (Index("uq_opportunity_asset_running", "workspace_id", unique=True,
-        sqlite_where=text("status = 'running'"), postgresql_where=text("status = 'running'")),)
+        sqlite_where=text("status IN ('running','clarification')"), postgresql_where=text("status IN ('running','clarification')")),)
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     workspace_id: Mapped[int] = mapped_column(ForeignKey("opportunity_workspaces.id", ondelete="CASCADE"), index=True)
     kind: Mapped[str] = mapped_column(String(40))
@@ -4683,6 +4683,7 @@ class Task(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     client_id: Mapped[int | None] = mapped_column(
         ForeignKey("clients.id", ondelete="CASCADE"), nullable=True, index=True)
+    deal_id: Mapped[int | None] = mapped_column(ForeignKey("deals.id", ondelete="CASCADE"), nullable=True, index=True)
     board_id: Mapped[int | None] = mapped_column(ForeignKey("task_boards.id", ondelete="RESTRICT"), nullable=True, index=True)
     source_key: Mapped[str | None] = mapped_column(String(100), nullable=True, unique=True)
     source_kind: Mapped[str] = mapped_column(String(40), nullable=False, default="", server_default="")
@@ -4786,6 +4787,24 @@ class Deal(Base):
     created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime(), nullable=False, default=_utcnow)
     updated_at: Mapped[dt.datetime] = mapped_column(UTCDateTime(), nullable=False, default=_utcnow)
     closed_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+
+
+    reminders: Mapped[list["Task"]] = relationship(cascade="all, delete-orphan", lazy="selectin", order_by="Task.due_on, Task.id")
+    meetings: Mapped[list["DealMeeting"]] = relationship(cascade="all, delete-orphan", lazy="selectin", order_by="DealMeeting.starts_at, DealMeeting.id")
+
+
+class DealMeeting(Base):
+    """A planned or recorded sales conversation; times are stored in UTC."""
+    __tablename__ = "deal_meetings"
+    __table_args__ = (CheckConstraint("status IN ('geplant','erledigt','abgesagt')", name="ck_deal_meetings_status"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    deal_id: Mapped[int] = mapped_column(ForeignKey("deals.id", ondelete="CASCADE"), nullable=False, index=True)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    starts_at: Mapped[dt.datetime] = mapped_column(UTCDateTime(), nullable=False)
+    participants: Mapped[str] = mapped_column(String(300), nullable=False, default="")
+    location: Mapped[str] = mapped_column(String(300), nullable=False, default="")
+    note: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="geplant")
 
 
 class ClientPerson(Base):

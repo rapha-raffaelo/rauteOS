@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from . import config, linkedin_link
 from .models import (
     DEAL_STAGES, POST_STATES, TASK_PRIORITIES, TASK_STATES,
-    Asset, Client, Deal, LinkedInPost, Task, TaskBoard, DismissedTaskSource,
+    Asset, Client, Deal, DealMeeting, LinkedInPost, Task, TaskBoard, DismissedTaskSource,
 )
 
 #: How the pages name each value. One place, so the Desk says the same words.
@@ -330,6 +330,8 @@ def save_task(session: Session, form: Mapping, task: Task | None = None) -> Task
     if not task.source_key:
         task.context_href = _href(form, "context_href")
         task.client_id = _mandate(session, form)
+    if task.deal_id:
+        task.context_href = f"/sales#deal-{task.deal_id}"
     set_task_status(task, status)
     session.add(task)
     session.commit()
@@ -665,3 +667,40 @@ def asset_task(session, row, text_type='asset', *, boards=None):
         note='Asset bearbeiten und abstimmen.',priority='mittel',status='offen',owner='',assignees=[],
         context_href=workspaces.text_href(session,row,text_type),created_at=_now()).on_conflict_do_nothing(index_elements=['source_key']))
     return session.scalar(select(Task).where(Task.source_key==key))
+
+
+SALES_ZONE = "Europe/Zurich"
+
+
+def save_deal_reminder(session: Session, deal: Deal, form: Mapping, task: Task | None = None) -> Task:
+    if not _date(form, "due_on"):
+        raise Invalid("Bitte ein Fälligkeitsdatum wählen.")
+    if not _assignees(form):
+        raise Invalid("Bitte eine zuständige Person wählen.")
+    task = task or Task(deal_id=deal.id)
+    values = dict(form, context_href=f"/sales#deal-{deal.id}")
+    return save_task(session, values, task)
+
+
+def save_deal_meeting(session: Session, deal: Deal, form: Mapping, meeting: DealMeeting | None = None) -> DealMeeting:
+    from zoneinfo import ZoneInfo
+    meeting = meeting or DealMeeting(deal_id=deal.id)
+    meeting.title = _text(form, "title", 200, required="Bitte einen Meeting-Titel eingeben.")
+    try:
+        raw = str(form.get("starts_at") or "")
+        local = dt.datetime.fromisoformat(raw)
+        if "T" not in raw or local.tzinfo is not None:
+            raise ValueError
+        aware = local.replace(tzinfo=ZoneInfo(SALES_ZONE))
+        meeting.starts_at = aware.astimezone(dt.UTC)
+        if meeting.starts_at.astimezone(ZoneInfo(SALES_ZONE)).replace(tzinfo=None) != local:
+            raise ValueError
+    except ValueError:
+        raise Invalid("Bitte ein gültiges Datum mit Uhrzeit wählen.") from None
+    meeting.participants = _text(form, "participants", 300)
+    meeting.location = _text(form, "location", 300)
+    meeting.note = _text(form, "note", 5000)
+    meeting.status = _choice(form, "status", ("geplant", "erledigt", "abgesagt"), "geplant")
+    session.add(meeting)
+    session.commit()
+    return meeting

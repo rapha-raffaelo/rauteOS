@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { PageHeading } from "../components/PageHeading.jsx";
 import { Action, Field, Notice, t } from "./shared.jsx";
+import { SalesActivities } from "./SalesActivities.jsx";
 import { clip } from "../text.js";
 
 // Spec 10: Aufgaben, LinkedIn and Sales CRM. Plain forms that post and come
@@ -51,9 +52,9 @@ function postFields(d, v = {}) {
   );
 }
 
-function Board({ columns, render }) {
+function Board({ columns, render, columnProps = () => ({}) }) {
   return <div className="wl-board">{columns.map((c) => (
-    <section key={c.key} className="wl-col" aria-label={c.label}>
+    <section key={c.key} className="wl-col" aria-label={c.label} {...columnProps(c.key)}>
       <header><h2>{c.label}</h2><span>{c.note}</span></header>
       {c.items.map(render)}
       {!c.items.length && <p className="wl-empty">{t("Leer")}</p>}
@@ -247,23 +248,69 @@ function dealFields(d, v = {}) {
 export function SalesPage({ data: d }) {
   const [adding, setAdding] = useState(!!d.error && !!Object.keys(d.draft || {}).length);
   const [editing, setEditing] = useState(null);
-  const keys = d.stages.map(([k]) => k);
-  const columns = d.pipeline.map((c) => ({ key: c.stage, label: t(c.label), note: c.value ? euro(c.value) : "", items: c.deals }));
+  const [deals, setDeals] = useState(() => d.pipeline.flatMap(c => c.deals));
+  const [dragging, setDragging] = useState(null);
+  const [target, setTarget] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [moveError, setMoveError] = useState("");
+  const [message, setMessage] = useState("");
+  const dragId = useRef(null), savingRef = useRef(false);
+  const columns = d.stages.map(([key, label]) => {
+    const items = deals.filter(x => x.stage === key);
+    const value = items.reduce((sum, x) => sum + (x.value_eur || 0), 0);
+    return { key, label: t(label), note: value ? euro(value) : "", items };
+  });
+  const openValue = deals.filter(x => !["gewonnen", "verloren"].includes(x.stage)).reduce((sum, x) => sum + (x.value_eur || 0), 0);
+  function endDrag() { dragId.current = null; setDragging(null); setTarget(null); }
+  async function moveDeal(id, stage) {
+    const deal = deals.find(x => x.id === id);
+    if (!deal || deal.stage === stage || savingRef.current) return;
+    savingRef.current = true; setSaving(true); setMoveError("");
+    setMessage(`${deal.company}: Phase wird gespeichert …`);
+    setDeals(rows => rows.map(x => x.id === id ? { ...x, stage } : x));
+    try {
+      const response = await fetch(`/sales/${id}`, { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ stage }) });
+      const result = await response.json();
+      if (!response.ok || result.id !== id || result.stage !== stage) throw new Error(result.error || "Die neue Phase konnte nicht bestätigt werden. Bitte erneut versuchen oder die Seite neu laden.");
+      setMessage(`${deal.company}: ${t(d.stages.find(([key]) => key === stage)[1])} gespeichert.`);
+    } catch (error) {
+      setDeals(rows => rows.map(x => x.id === id ? { ...x, stage: deal.stage } : x));
+      setMoveError(error.message || "Die Phase konnte nicht gespeichert werden."); setMessage("");
+    } finally { savingRef.current = false; setSaving(false); }
+  }
+  const dropProps = stage => ({
+    className: `wl-col${target === stage ? " wl-col--drop" : ""}`,
+    onDragOver: event => { if (dragId.current == null || savingRef.current) return; event.preventDefault(); event.dataTransfer.dropEffect = "move"; setTarget(stage); },
+    onDragLeave: event => { if (!event.currentTarget.contains(event.relatedTarget)) setTarget(current => current === stage ? null : current); },
+    onDrop: event => {
+      event.preventDefault();
+      const id = dragId.current;
+      endDrag();
+      if (id != null && event.dataTransfer.getData("application/x-raute-deal") === String(id)) moveDeal(id, stage);
+    },
+  });
   return (
     <section className="worklist">
-      <PageHeading eyebrow="WACHSTUM" title="Sales CRM" description={`${t("Offenes Potenzial")}: ${euro(d.open_value)} ${t("pro Monat")}`} />
-      <Notice>{d.error}</Notice>
+      <PageHeading eyebrow="WACHSTUM" title="Sales CRM" description={`${t("Offenes Potenzial")}: ${euro(openValue)} ${t("pro Monat")}`} />
+      <Notice>{d.error || moveError}</Notice>
+      <p className="wl-hint">{t("Karten in die gewünschte Phase ziehen. Alternativ die Phase unter Bearbeiten ändern.")}</p>
+      <p className="sales-move-status" role="status" aria-live="polite">{message}</p>
       <div className="wl-bar"><span /><Toggle open={adding} onClick={() => setAdding(!adding)}>+ Neuer Deal</Toggle></div>
       {adding && <div className="wl-card"><Form action="/sales" fields={dealFields(d, d.draft)} submit="Deal anlegen" onCancel={() => setAdding(false)} /></div>}
-      <Board columns={columns} render={(x) => (
-        <article key={x.id} id={`deal-${x.id}`} className="wl-item">
+      <Board columns={columns} columnProps={dropProps} render={(x) => (
+        <article key={x.id} id={`deal-${x.id}`} className={`wl-item sales-deal${dragging === x.id ? " sales-deal--dragging" : ""}`} draggable={!saving && editing !== x.id}
+          onDragStart={event => {
+            if (savingRef.current || event.target.closest("button, a, input, select, textarea") || event.currentTarget.querySelector(".wl-form")) { event.preventDefault(); return; }
+            dragId.current = x.id; event.dataTransfer.setData("application/x-raute-deal", String(x.id)); event.dataTransfer.effectAllowed = "move"; setDragging(x.id); setMoveError("");
+          }} onDragEnd={endDrag}>
+          <span className="sales-deal__grip" aria-hidden="true">⠿</span>
           <h3>{x.company}</h3>
           <p>{[x.contact_name, x.value_eur != null && `${euro(x.value_eur)}/Monat`, x.owner].filter(Boolean).join(" · ")}</p>
           {x.next_step && <p className="wl-note">{t("Nächster Schritt")}: {x.next_step}{x.next_step_on ? ` (${day(x.next_step_on)})` : ""}</p>}
           <div className="wl-item__acts">
-            <Move action={`/sales/${x.id}`} field="stage" keys={keys} current={x.stage} />
             <button type="button" className="btn btn--quiet" onClick={() => setEditing(editing === x.id ? null : x.id)}>{t("Bearbeiten")}</button>
           </div>
+          <SalesActivities deal={x} data={d} />
           {editing === x.id && <><Form action={`/sales/${x.id}`} fields={dealFields(d, x)} submit="Speichern" onCancel={() => setEditing(null)} />
             <Action action={`/sales/${x.id}/delete`} label="Deal löschen" className="wl-del" /></>}
         </article>
