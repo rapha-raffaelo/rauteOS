@@ -98,7 +98,13 @@ def connected() -> Link | None:
     return Link(email=str(stored.get("email") or ""), connected_at=str(stored.get("connected_at") or ""))
 
 
-def _call(url: str, *, form: dict | None = None, body: bytes | None = None, content_type: str = "",
+def _call(url: str, **kwargs) -> dict[str, Any]:
+    """Every Drive request goes through here, looked up when it is made, so a
+    test that replaces :func:`_http` reaches no network through a default argument."""
+    return _http(url, **kwargs)
+
+
+def _http(url: str, *, form: dict | None = None, body: bytes | None = None, content_type: str = "",
           method: str = "", token: str = "") -> dict[str, Any]:
     headers = {"Accept": "application/json"}
     data = None
@@ -292,19 +298,92 @@ def provide_folder_later(client_id: int) -> None:
         _log.warning("Drive folder for client %s deferred to the first export", client_id)
 
 
-def upload(session, client, filename: str, mime: str, data: bytes, *, call=_call) -> str:
-    """Put one file into the mandate's folder; returns the link to open it."""
+DOC = "application/vnd.google-apps.document"
+
+
+def upload(session, client, filename: str, mime: str, data: bytes, *, as_doc: bool = False,
+           call=_call) -> tuple[str, str]:
+    """Put one file into the mandate's folder; ``(file id, link to open it)``.
+
+    ``as_doc`` has Drive turn a Word file into a Google Doc, which is what lets
+    the client comment on it and change it in the browser.
+    """
     access = token(call=call)
     folder = client_folder(session, client, access=access, call=call)
     boundary = f"rauteos-{uuid.uuid4().hex}"
-    meta = json.dumps({"name": filename, "parents": [folder]}).encode()
+    fields = {"name": filename.removesuffix(".docx") if as_doc else filename, "parents": [folder]}
+    if as_doc:
+        fields["mimeType"] = DOC
+    meta = json.dumps(fields).encode()
     body = (f"--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n".encode() + meta
             + f"\r\n--{boundary}\r\nContent-Type: {mime}\r\n\r\n".encode() + data + f"\r\n--{boundary}--".encode())
     made = call(f"{_UPLOAD}?uploadType=multipart&supportsAllDrives=true&fields=id,webViewLink", body=body,
                 content_type=f"multipart/related; boundary={boundary}", token=access)
     if made.get("error") or not made.get("id"):
         raise DriveError(f"Datei nicht hochgeladen ({_error(made)})")
-    return str(made.get("webViewLink") or f"https://drive.google.com/file/d/{made['id']}/view")
+    return str(made["id"]), str(made.get("webViewLink") or f"https://docs.google.com/document/d/{made['id']}/edit")
+
+
+@dataclass(frozen=True)
+class Revision:
+    """What Drive says about a document now."""
+    gone: bool
+    modified_at: str = ""
+    modified_by: str = ""
+    by_us: bool = False
+
+
+def file_state(file_id: str, *, call=_call) -> Revision:
+    access = token(call=call)
+    quoted = urllib.parse.quote(file_id, safe="")
+    meta = call(f"{_FILES}/{quoted}?fields=trashed,modifiedTime,lastModifyingUser(displayName,emailAddress,me)"
+                "&supportsAllDrives=true", token=access)
+    error = meta.get("error")
+    if isinstance(error, dict) and error.get("code") == 404:
+        return Revision(gone=True)
+    if error:
+        raise DriveError(f"Dokument nicht lesbar ({_error(meta)})")
+    user = meta.get("lastModifyingUser") or {}
+    return Revision(gone=bool(meta.get("trashed")), modified_at=str(meta.get("modifiedTime") or ""),
+                    modified_by=str(user.get("displayName") or user.get("emailAddress") or ""),
+                    by_us=bool(user.get("me")))
+
+
+def doc_text(file_id: str, *, call=_call, fetch=None) -> str:
+    """A Google Doc's text as it stands, suggestions not yet accepted left out."""
+    access = token(call=call)
+    quoted = urllib.parse.quote(file_id, safe="")
+    raw = (fetch or _bytes)(f"{_FILES}/{quoted}/export?mimeType=text%2Fplain", access=access)
+    return raw.decode("utf-8-sig", "replace").replace("\r\n", "\n").strip()
+
+
+def comments(file_id: str, *, call=_call) -> list[dict]:
+    """The comments on a document, each with its replies, oldest first."""
+    access = token(call=call)
+    quoted = urllib.parse.quote(file_id, safe="")
+    fields = ("comments(id,content,resolved,createdTime,quotedFileContent/value,author/displayName,"
+              "replies(content,createdTime,author/displayName)),nextPageToken")
+    found: list[dict] = []
+    page = ""
+    for _ in range(10):
+        query = {"fields": fields, "pageSize": "100", "includeDeleted": "false"}
+        if page:
+            query["pageToken"] = page
+        answer = call(f"{_FILES}/{quoted}/comments?" + urllib.parse.urlencode(query), token=access)
+        if answer.get("error"):
+            raise DriveError(f"Kommentare nicht lesbar ({_error(answer)})")
+        for row in answer.get("comments") or ():
+            found.append(dict(
+                id=str(row.get("id") or ""), author=str((row.get("author") or {}).get("displayName") or ""),
+                text=str(row.get("content") or ""), quoted=str((row.get("quotedFileContent") or {}).get("value") or ""),
+                resolved=bool(row.get("resolved")), at=str(row.get("createdTime") or ""),
+                replies=[dict(author=str((reply.get("author") or {}).get("displayName") or ""),
+                              text=str(reply.get("content") or ""), at=str(reply.get("createdTime") or ""))
+                         for reply in row.get("replies") or ()]))
+        page = str(answer.get("nextPageToken") or "")
+        if not page:
+            break
+    return found
 
 
 def _bytes(url: str, *, access: str) -> bytes:

@@ -169,6 +169,16 @@ Alle sechs Phasen sind gebaut. Abweichungen und Entscheidungen beim Bauen:
   bekommt seinen Ordner direkt beim Anlegen; ein gleichnamiger Ordner wird
   übernommen. RauteOS merkt sich den Ordner per ID (`clients.drive_folder_id`),
   eine Umbenennung trennt also nichts. Wettbewerber bekommen keinen Ordner.
+- **Nur finale Assets in Drive (20.12.2026):** „In Drive ablegen“ gibt es nur
+  für freigegebene Texte (`released_at`), und zwar als Google Doc, damit der
+  Kunde kommentieren und ändern kann. Ein Text kommt einmal hinein; erneutes
+  Ablegen liefert dasselbe Dokument. Themen bleiben in der Datenbank und gehen
+  nicht mehr nach Drive (nur noch Word/PDF-Download).
+- **Rückweg aus Drive:** `drive_documents` merkt sich je Text das Dokument und
+  liest alle 15 Minuten (Scheduler) und beim Öffnen des Assets Text, letzte
+  Bearbeitung und Kommentare zurück. Der freigegebene Text in RauteOS wird nie
+  überschrieben; die Seite zeigt „In Drive geändert“, wer wann, die offenen
+  Kommentare und auf Wunsch die Fassung aus Drive.
 - **Logo im Export:** noch nicht. Logos liegen nur als URL vor; Word und PDF
   tragen den Kundennamen im Kopf.
 - **Senden** ist sichtbar und gesperrt.

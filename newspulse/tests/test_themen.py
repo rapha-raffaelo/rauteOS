@@ -315,8 +315,8 @@ def test_drive_puts_the_file_into_the_mandates_folder_under_mandaten(session, ma
             return {"id": "f1", "webViewLink": "https://drive.google.com/file/d/f1/view"}
         return {"id": "folder-1"}
 
-    url = drive_link.upload(session, mandate, "a.docx", asset_export.DOCX, b"bytes", call=call)
-    assert url == "https://drive.google.com/file/d/f1/view"
+    file_id, url = drive_link.upload(session, mandate, "a.docx", asset_export.DOCX, b"bytes", call=call)
+    assert (file_id, url) == ("f1", "https://drive.google.com/file/d/f1/view")
     made = json.loads(calls[1][1]["body"])
     assert made == {"name": "Remexian Pharma GmbH", "mimeType": "application/vnd.google-apps.folder", "parents": ["root-folder"]}
     assert b'"parents": ["folder-1"]' in calls[2][1]["body"] and "supportsAllDrives=true" in calls[2][0]
@@ -329,6 +329,8 @@ def test_without_a_drive_connection_the_export_says_so(web, session, mandate, tm
     monkeypatch.setattr(config, "DATABASE_PATH", tmp_path / "db.sqlite")
     article = _article(session, "Bundestag schränkt Medizinalcannabis ein", "https://ex.de/radar-009", radar=mandate)
     asset = _asset(session, mandate, themen.star(session, mandate, article).context_id)
+    asset.released_at = dt.datetime.now(dt.UTC)
+    session.commit()
     refused = web.post(f"/api/v1/clients/{mandate.id}/assets/asset/{asset.id}/drive", json={"format": "pdf"})
     assert refused.status_code == 409 and "nicht verbunden" in refused.json()["detail"]
 

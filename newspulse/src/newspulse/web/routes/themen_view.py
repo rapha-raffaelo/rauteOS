@@ -272,16 +272,30 @@ def _download(document, fmt: str) -> Response:
         "Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}"})
 
 
-def _to_drive(session: Session, client, document, fmt: str) -> dict:
-    from ... import asset_export, drive_link
+def _text_row(session: Session, client, text_type: str, text_id: int):
+    from ...models import Asset, Outreach
 
+    row = session.get(Asset if text_type == "asset" else Outreach, text_id)
+    if row is None or row.client_id != client.id:
+        raise HTTPException(404, "Text nicht gefunden.")
+    return row
+
+
+def _to_drive(session: Session, client, text_type: str, text_id: int, document) -> dict:
+    """A released text into the mandate's folder, as a Google Doc the client can
+    comment on and change. Themen stay in RauteOS and never go here."""
+    from ... import asset_export, drive_documents, drive_link
+
+    row = _text_row(session, client, text_type, text_id)
     try:
-        url = drive_link.upload(session, client, asset_export.filename(document, fmt), asset_export.MIME[fmt],
-                                asset_export.render(document, fmt))
+        stored = drive_documents.put(session, client, text_type, row, asset_export.filename(document, "docx"),
+                                     asset_export.render(document, "docx"))
+    except drive_documents.Refused as exc:
+        raise HTTPException(409, str(exc)) from exc
     except drive_link.DriveError as exc:
         raise HTTPException(409, str(exc)) from exc
-    return dict(url=url, folder=f"{drive_link.ROOT_LABEL} › {drive_link.folder_name(client.name)}",
-                folder_url=drive_link.folder_url(client.drive_folder_id))
+    return dict(url=stored.url, folder=f"{drive_link.ROOT_LABEL} › {drive_link.folder_name(client.name)}",
+                folder_url=drive_link.folder_url(client.drive_folder_id), drive=drive_documents.view(stored))
 
 
 class DriveInput(BaseModel):
@@ -301,8 +315,30 @@ def export_text(client_id: int, text_type: Literal["asset", "outreach"], text_id
 def drive_text(client_id: int, text_type: Literal["asset", "outreach"], text_id: int, body: DriveInput,
                session: Session = Depends(get_db)):
     client = mandate_or_404(session, client_id)
-    return _to_drive(session, client, _with_logo(_text_document(session, client, text_type, text_id), client, body.logo),
-                     body.format)
+    return _to_drive(session, client, text_type, text_id,
+                     _with_logo(_text_document(session, client, text_type, text_id), client, body.logo))
+
+
+@router.get("/api/v1/clients/{client_id}/assets/{text_type}/{text_id}/drive")
+def drive_state(client_id: int, text_type: Literal["asset", "outreach"], text_id: int, fresh: bool = False,
+                session: Session = Depends(get_db)):
+    """The text's Google Doc as the client left it: changed or not, by whom, the open comments.
+
+    Read back from Drive when the last reading is older than a minute, or at once
+    with ``fresh``; a Drive that cannot be reached answers with the last reading.
+    """
+    from ... import drive_documents, drive_link
+
+    client = mandate_or_404(session, client_id)
+    _text_row(session, client, text_type, text_id)
+    stored = drive_documents.find(session, text_type, text_id)
+    if stored is not None and not stored.gone:
+        try:
+            stored = drive_documents.refresh(session, stored) if fresh else drive_documents.refresh_if_stale(session, stored)
+        except drive_link.DriveError as exc:
+            session.rollback()
+            return dict(drive=drive_documents.view(stored), error=str(exc))
+    return dict(drive=drive_documents.view(stored))
 
 
 @router.get("/api/v1/clients/{client_id}/themen/{kind}/{identity}/export.{fmt}")
@@ -310,14 +346,6 @@ def export_thema(client_id: int, kind: Literal["detected", "developed"], identit
                  logo: Logo = "keiner", session: Session = Depends(get_db)):
     client = mandate_or_404(session, client_id)
     return _download(_with_logo(_thema_document(session, client, kind, identity), client, logo), fmt)
-
-
-@router.post("/api/v1/clients/{client_id}/themen/{kind}/{identity}/drive")
-def drive_thema(client_id: int, kind: Literal["detected", "developed"], identity: int, body: DriveInput,
-                session: Session = Depends(get_db)):
-    client = mandate_or_404(session, client_id)
-    return _to_drive(session, client, _with_logo(_thema_document(session, client, kind, identity), client, body.logo),
-                     body.format)
 
 
 @router.get('/api/v1/news-alerts')

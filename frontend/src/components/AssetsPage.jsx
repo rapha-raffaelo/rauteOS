@@ -8,6 +8,7 @@ import {EvidenceReview} from './ActivationPanel.jsx';
 import {AssetTopicPicker,useAssetTopics} from './AssetTopicPicker.jsx';
 import {copyAsset} from '../asset-clipboard.js';
 
+import {DriveStatus} from './DriveStatus.jsx';
 // Spec 12: an activated Thema is written here. RAUTE drafts each asset from
 // Thema, pitch and profile; approval and delivery continue in the topic workflow.
 export const KINDS=[['kundenmail','Kundenmail','Abstimmung mit dem Kunden'],['statement','Statement','Zitierfähige Position'],
@@ -32,12 +33,14 @@ export function WritingProgress({kind,operation='generate',onDismiss,error,faile
  </dialog>;
 }
 
-// Export one asset or a whole Thema: as Word or PDF, downloaded or put into
-// the mandate's own Drive folder under "5. Mandaten".
-export function ExportBox({base,label='Exportieren',logo='keiner'}){
+// Export one asset or a whole Thema as Word or PDF. Only a released asset goes
+// into the mandate's Drive folder under "5. Mandaten", as a Google Doc the
+// client can comment on; a Thema stays in RauteOS (drive=null), a draft says why
+// it cannot go yet (drive=false).
+export function ExportBox({base,label='Exportieren',logo='keiner',drive=null,onDrive}){
  const [open,setOpen]=useState(false),[format,setFormat]=useState('docx'),[busy,setBusy]=useState(false),[result,setResult]=useState(null),[error,setError]=useState('');
- async function drive(){setBusy(true);setError('');setResult(null);
-  try{setResult(await request(base.replace('/api/v1/','')+'/drive',{method:'POST',body:JSON.stringify({format,logo})}));}
+ async function toDrive(){setBusy(true);setError('');setResult(null);
+  try{const answer=await request(base.replace('/api/v1/','')+'/drive',{method:'POST',body:JSON.stringify({format,logo})});setResult(answer);onDrive?.(answer.drive);}
   catch(e){setError(e.message);}finally{setBusy(false);}}
  return <div className="asset-export">
   <button type="button" className="btn btn--quiet" aria-expanded={open} onClick={()=>setOpen(!open)}>{label}</button>
@@ -48,9 +51,10 @@ export function ExportBox({base,label='Exportieren',logo='keiner'}){
    </fieldset>
    <div className="asset-export__acts">
     <a className="btn btn--quiet" href={`${base}/export.${format}${logo!=='keiner'?`?logo=${logo}`:''}`} download>Herunterladen</a>
-    <button type="button" className="btn" disabled={busy} onClick={drive}>{busy?'Wird abgelegt…':'In Drive ablegen'}</button>
+    {drive===true&&<button type="button" className="btn" disabled={busy} onClick={toDrive}>{busy?'Wird abgelegt…':'In Drive ablegen'}</button>}
    </div>
    {result&&<p role="status">Abgelegt in {result.folder_url?<a href={result.folder_url} target="_blank" rel="noreferrer">{result.folder}</a>:result.folder}. <a href={result.url} target="_blank" rel="noreferrer">In Drive öffnen ↗</a></p>}
+   {drive===false&&<p className="drive-status__muted">In Drive erst nach der Freigabe.</p>}
    {error&&<p className="twin-error" role="alert">{error}{/verbunden|Einstellungen/.test(error)&&<> <a href="/settings#drive">Drive verbinden</a></>}</p>}
   </div>}
  </div>;
@@ -86,6 +90,7 @@ export function Editor({text,path,onSaved,exportBase,onCheck,checking=false,busy
  const [title,setTitle]=useState(text.title),[body,setBody]=useState(text.body);
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[saving,setSaving]=useState(false),[copying,setCopying]=useState(false);
  const logoKey=`asset-logo:${text.type}-${text.id}`;
+ const [driveDoc,setDriveDoc]=useState(null);
  const [logo,setLogo]=useState(()=>storedLogo(logoKey,text.kind==='pressemitteilung'?(client.logo?'kunde':'raute'):'keiner'));
  const dirty=title!==text.title||body!==text.body;
  useEffect(()=>{onDirtyChange?.(dirty);return()=>onDirtyChange?.(false);},[dirty,onDirtyChange]);
@@ -109,7 +114,7 @@ export function Editor({text,path,onSaved,exportBase,onCheck,checking=false,busy
     <label className="asset-stage">Stadium <select aria-label="Stadium des Assets" value={text.stage||'offen'} disabled={saving||checking||busy} onChange={e=>changeStage(e.target.value)}><option value="offen">Offen</option><option value="in_arbeit">In Arbeit</option><option value="review">Review</option><option value="erledigt">Done</option></select></label>
     <div className="asset-logo-switch" role="group" aria-label="Logo">{LOGOS.map(([key,name])=>
      <button key={key} type="button" aria-pressed={logo===key} onClick={()=>pickLogo(key)}>{name}</button>)}</div>
-    {exportBase&&<ExportBox base={exportBase} logo={logo}/>}
+    {exportBase&&<ExportBox base={exportBase} logo={logo} drive={released} onDrive={setDriveDoc}/>}
     {!locked&&onCheck&&<button type="button" className="btn btn--quiet" disabled={dirty||checking||busy} title={dirty?'Erst speichern, dann prüfen':''} onClick={()=>onCheck(text)}>{checking?'Wird geprüft…':'Aussagen prüfen'}</button>}
     <button type="button" className="btn btn--quiet" disabled={copying} onClick={copy}>{copying?'Wird kopiert…':'Kopieren'}</button>
     {workflowHref&&<a className="btn" href={workflowHref}>{text.type==='outreach'?'Zu Pitches & Versand →':'Zur Freigabe →'}</a>}
@@ -118,6 +123,7 @@ export function Editor({text,path,onSaved,exportBase,onCheck,checking=false,busy
   </header>
   {error&&<p className="twin-error" role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
   <div className="asset-doc">
+  {exportBase&&released&&<DriveStatus base={exportBase} drive={driveDoc} setDrive={setDriveDoc}/>}
    <div className="asset-doc__head">
     {logo==='keiner'?<span/>:logoSrc?<img ref={logoImage} className="asset-doc__logo" src={logoSrc} alt={logo==='kunde'?`Logo ${client.name||''}`:'raute+kopf'}/>
      :<span className="asset-doc__logo-missing">Kein Kunden-Logo hinterlegt</span>}

@@ -4834,3 +4834,36 @@ def _capture_deleted_records(session, flush_context, instances):
     if session.deleted or session.dirty:
         from .recycle_bin import capture_deleted
         capture_deleted(session)
+class DriveDocument(Base):
+    """A released text as a Google Doc in the mandate's Drive folder.
+
+    Only a released text gets one: Drive is where the client reads, comments on
+    and changes the final version, so a draft there would be read as final. The
+    released row in RauteOS stays the record of what was released; what the
+    client did to it since lives here, read back from Drive (``drive_text``,
+    ``comments``) and never written over the asset.
+    """
+
+    __tablename__ = "drive_documents"
+    __table_args__ = (UniqueConstraint("text_type", "text_id", name="uq_drive_documents_text"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    client_id: Mapped[int] = mapped_column(ForeignKey("clients.id", ondelete="CASCADE"), nullable=False, index=True)
+    #: ``asset`` or ``outreach``, the table ``text_id`` points into.
+    text_type: Mapped[str] = mapped_column(String(16), nullable=False)
+    text_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    file_id: Mapped[str] = mapped_column(String(128), nullable=False, unique=True)
+    url: Mapped[str] = mapped_column(String(512), nullable=False, default="")
+    uploaded_at: Mapped[dt.datetime] = mapped_column(UTCDateTime(), nullable=False, default=_utcnow)
+    #: The document's text as Drive gave it back right after the upload: what
+    #: "changed in Drive" is measured against, header and all.
+    baseline_text: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    drive_text: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    drive_modified_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    drive_modified_by: Mapped[str] = mapped_column(String(200), nullable=False, default="")
+    comments: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    #: When RauteOS last asked Drive; ``gone`` once the file was deleted there.
+    checked_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    gone: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+

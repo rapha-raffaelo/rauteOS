@@ -441,3 +441,16 @@ def no_live_codex_usage_query(monkeypatch):
     """Opening the settings would otherwise start ``codex app-server`` on a
     developer machine that has Codex logged in."""
     monkeypatch.setenv("NEWSPULSE_AI_USAGE_QUERY", "0")
+
+
+@pytest.fixture(autouse=True)
+def no_real_drive(monkeypatch):
+    """No test reaches Google Drive. A test about Drive replaces ``_http`` itself
+    and wins, because its own ``monkeypatch.setattr`` comes after this one."""
+    from newspulse import drive_link
+
+    def refuse(url, **kwargs):
+        raise drive_link.DriveError("Drive is closed in tests")
+
+    monkeypatch.setattr(drive_link, "_http", refuse)
+    monkeypatch.setattr(drive_link, "_bytes", lambda url, *, access: refuse(url))

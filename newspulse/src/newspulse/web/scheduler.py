@@ -401,6 +401,24 @@ def _topic_loop(stop):
             _log.exception("Topic follow-up research failed; retry on next tick")
 
 
+#: How often the released texts in Drive are read back for the client's changes.
+_DRIVE_SECONDS = 15 * 60
+
+
+def _drive_loop(stop):
+    """Read the client's changes and comments back from Drive. No run guard: it
+    fetches no feed and calls no model, and a Drive that is down waits its turn."""
+    from .. import drive_documents
+    while not stop.wait(_DRIVE_SECONDS):
+        try:
+            with get_session() as session:
+                read = drive_documents.refresh_all(session)
+            if read:
+                _log.info("read %d document(s) back from Drive", read)
+        except Exception:  # noqa: BLE001 — this thread must outlive every failure
+            _log.exception("reading Drive back failed; retry next interval")
+
+
 def _suggestions_loop(stop):
     from .. import topic_suggestions
     while not stop.wait(_TICK_SECONDS):
@@ -456,6 +474,7 @@ def start() -> threading.Event | None:
     threading.Thread(target=_condense_at_start, daemon=True, name="newspulse-condense").start()
     threading.Thread(target=_suggestions_loop, args=(stop,), daemon=True, name="newspulse-suggestions").start()
     threading.Thread(target=_topic_loop, args=(stop,), daemon=True, name="newspulse-topics").start()
+    threading.Thread(target=_drive_loop, args=(stop,), daemon=True, name="newspulse-drive").start()
     return stop
 
 
