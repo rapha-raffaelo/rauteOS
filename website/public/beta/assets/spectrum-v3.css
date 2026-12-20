@@ -74,7 +74,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
  height:calc(100vh - var(--header));height:calc(100dvh - var(--header));
  /* Reserve space for the glass while the moving colours fill the entire hero. */
  --divider:clamp(18px,3.8svh,44px);padding-bottom:var(--divider);
- touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;color:#101945
+ touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;color:#1c1c1c
 }
 .s-hero::after{
  content:"";position:absolute;inset:auto 0 0;z-index:2;height:var(--divider);
