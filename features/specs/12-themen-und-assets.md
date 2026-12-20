@@ -164,6 +164,11 @@ Alle sechs Phasen sind gebaut. Abweichungen und Entscheidungen beim Bauen:
   Einstellungen › Allgemein › Google Drive, über den schon registrierten
   Gmail-Callback (der `state` beginnt mit `drive.`). Scope ist `drive`, weil
   `drive.file` nicht in einen fremden Ordner schreiben darf.
+- **Drive, ab 20.12.2026:** Ablage nicht mehr in „7. Assets“, sondern in
+  „raute+kopf › 5. Mandaten“ (`NEWSPULSE_DRIVE_CLIENTS_FOLDER`). Jeder Mandant
+  bekommt seinen Ordner direkt beim Anlegen; ein gleichnamiger Ordner wird
+  übernommen. RauteOS merkt sich den Ordner per ID (`clients.drive_folder_id`),
+  eine Umbenennung trennt also nichts. Wettbewerber bekommen keinen Ordner.
 - **Logo im Export:** noch nicht. Logos liegen nur als URL vor; Word und PDF
   tragen den Kundennamen im Kopf.
 - **Senden** ist sichtbar und gesperrt.
