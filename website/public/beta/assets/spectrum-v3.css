@@ -74,7 +74,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
  height:calc(100vh - var(--header));height:calc(100dvh - var(--header));
  /* Reserve space for the glass while the moving colours fill the entire hero. */
  --divider:clamp(18px,3.8svh,44px);padding-bottom:var(--divider);
- touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;color:var(--ink)
+ touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;color:#101945
 }
 .s-hero::after{
  content:"";position:absolute;inset:auto 0 0;z-index:2;height:var(--divider);
@@ -219,14 +219,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
 .s-dark{background:var(--ink);color:var(--paper)}
 .s-dark .s-text-link:hover{color:var(--lilac)}
 .s-industries{--sector-gap:4vw}
-.s-industries .s-section-side{font-size:clamp(1.0625rem,1.4vw,1.65rem);text-wrap:pretty}
+.s-industries .s-section-head{align-items:baseline}
 @media(min-width:801px){
- .s-industries .s-section-head{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:baseline;gap:var(--sector-gap)}
- .s-industries .s-section-side{max-width:none;margin:0}
+ .s-industries .s-section-side{flex:0 0 50%;max-width:none;padding-left:1em;text-wrap:pretty}
 }
 @media(min-width:1081px){
- .s-industries .s-section-head{grid-template-columns:repeat(3,minmax(0,1fr))}
- .s-industries .s-section-head>div{grid-column:span 2}
+ .s-industries .s-section-side{flex-basis:calc(100% / 3);padding-left:0}
 }
 .s-industry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3.5vw,80px) var(--sector-gap)}
 .s-industry{--mark:clamp(30px,2.4vw,48px);display:grid;grid-template-columns:var(--mark) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;gap:14px clamp(14px,1.25vw,28px);padding:0}
@@ -681,7 +679,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
 }
 
 /* Compact, code-native brand visuals keep each page's illustrations sharp. */
-.s-home-services .s-service-intro .s-mosaic{margin-top:0;max-width:clamp(220px,20vw,380px);margin-inline:0 auto}
+.s-home-services .s-service-intro .s-mosaic{margin-top:0;max-width:clamp(275px,25vw,475px);margin-inline:0 auto}
 .s-approach-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(40px,5vw,120px);align-items:center}
 .s-approach-visual{width:100%;max-width:1000px;border-radius:6px;overflow:hidden;background:var(--method-field);padding:clamp(20px,2vw,48px)}
 .s-approach-visual .s-service-art{margin-top:0;background:transparent}
@@ -851,9 +849,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
  .s-menu{height:44px;width:44px;align-items:center}
  .s-menu span{width:25px}
  .s-label{margin-bottom:14px}
- .s-service-intro{grid-template-columns:minmax(0,1fr) 29%;column-gap:8px}
+ .s-service-intro{grid-template-columns:minmax(0,1fr) 33%;column-gap:8px}
  .s-service-intro h2{font-size:clamp(1.5rem,6.2vw,2.5rem);letter-spacing:-.04em}
- .s-home-services .s-service-intro>.s-mosaic{width:114%;margin-left:-10%}
+ .s-home-services .s-service-intro>.s-mosaic{width:110%;margin-left:-5%}
  .s-section-head{margin-bottom:24px}
  .s-page-head:not(.s-services-head){padding-block:36px}
  .s-page-head h1,.s-contact-lead h1,.s-article-header h1,.s-legacy h1,.s-facts h1{font-size:clamp(2rem,8.6vw,3.5rem)}

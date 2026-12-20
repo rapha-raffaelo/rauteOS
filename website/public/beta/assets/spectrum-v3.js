@@ -34,7 +34,8 @@
   const clamp=n=>Math.max(0,Math.min(1,n));
   const smooth=n=>clamp(n)**2*(3-2*clamp(n));
   const slideEnd=.42;
-  const interval=3500;
+  const speed=1.15;
+  const interval=3500/speed;
   let current=0,paused=reduced.matches,visible=true,timer,drag,motion,animating=false,keyboard=false;
   playback.hidden=false;
   hero.setAttribute('aria-roledescription',en?'carousel':'Karussell');
@@ -122,7 +123,7 @@
   }
   function settle(commit,manual){
    const from=motion.progress,to=commit?1:0;
-   const duration=commit?1060*(1-from):320*Math.sqrt(from/slideEnd);
+   const duration=commit?(1060/speed)*(1-from):320*Math.sqrt(from/slideEnd);
    motion.manual=manual;
    motion.commit=commit;
    animating=true;
