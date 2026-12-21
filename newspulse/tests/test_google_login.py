@@ -335,17 +335,13 @@ def test_an_empty_secret_file_is_taken_over_rather_than_crashing(configured):
 @pytest.mark.parametrize(
     "person",
     [
-        "raphaelmankopf@gmail.com",
-        "lucas.neurauter@gmail.com",
         "r.mankopf@raute-kopf.com",
         "l.neurauter@raute-kopf.com",
         "L.Neurauter@Raute-Kopf.com",  # Google returns the registered spelling
     ],
 )
-def test_the_shipped_list_admits_both_mailboxes_of_both_people(monkeypatch, person):
-    """Two accounts per person, the private one and the one at the agency. They
-    are separate Google accounts, so each has to be named — ``canonical`` folds
-    the spellings of one Gmail mailbox, never two mailboxes into one person."""
+def test_the_shipped_list_admits_both_agency_accounts(monkeypatch, person):
+    """Since 21.12.2026 RauteOS is reached through raute-kopf.com accounts only."""
     monkeypatch.delenv("NEWSPULSE_ALLOWED_EMAILS", raising=False)
     monkeypatch.setattr(config, "ALLOWED_EMAILS", config._DEFAULT_ALLOWED_EMAILS)
 
@@ -359,10 +355,12 @@ def test_the_shipped_list_admits_both_mailboxes_of_both_people(monkeypatch, pers
         "neurauter@raute-kopf.com",  # nor is a surname on its own
         "l.neurauter@raute-kopf.com.evil.test",
         "l.neurauter@gmail.com",     # same local part, different mailbox
+        "raphaelmankopf@gmail.com",  # the private accounts it was set up under
+        "lucas.neurauter@gmail.com",
     ],
 )
 def test_naming_the_agency_did_not_open_its_domain(monkeypatch, stranger):
-    """A list of four addresses, not a rule about a domain. Everyone at
+    """A list of two addresses, not a rule about a domain. Everyone at
     raute-kopf.com shares a mailserver with these two, and the tool holds a
     client's crisis material."""
     monkeypatch.delenv("NEWSPULSE_ALLOWED_EMAILS", raising=False)

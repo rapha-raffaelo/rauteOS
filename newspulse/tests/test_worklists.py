@@ -329,9 +329,10 @@ def test_the_star_changes_only_the_priority(web, session):
     assert task.due_on == dt.date(2026, 12, 1)
 
 
-def test_the_signed_in_person_is_known_by_either_address():
+def test_the_signed_in_person_is_known_by_the_agency_address():
     assert worklists.member_for("L.Neurauter@raute-kopf.com") == "lucas"
-    assert worklists.member_for("raphaelmankopf@gmail.com") == "raphael"
+    assert worklists.member_for("r.mankopf@raute-kopf.com") == "raphael"
+    assert worklists.member_for("raphaelmankopf@gmail.com") is None
     assert worklists.member_for("someone@else.example") is None
 
 

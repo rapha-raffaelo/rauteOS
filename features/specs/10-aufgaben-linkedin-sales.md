@@ -37,6 +37,17 @@ priorisiert“ zeigt zuerst überfällige und heute fällige Aufgaben, dann die
 offenen Entscheidungen. Seite `/aufgaben` mit Anlegen, Status ändern,
 Erledigen, Löschen und Filter nach Status und Mandant.
 
+Asset-Karten auf „Offene Entscheidungen“ (21.12.2026): Die Pressemitteilung,
+die RauteOS für jedes neue Thema automatisch vorbereitet, ist ein Angebot und
+bekommt keine Karte. Eine Karte entsteht erst, wenn jemand an dem Text arbeitet:
+ein im Thema bestellter Text, ein von Hand bearbeiteter oder freigegebener Text,
+oder wer die Stufe eines Textes setzt. Das Öffnen eines Themas legt keine Karte
+an. Eine Karte, mit der jemand etwas gemacht hat (verschoben, zugewiesen,
+datiert, favorisiert, Priorität, Notiz oder Unteraufgabe), bleibt bestehen.
+Unberührte Karten automatischer Entwürfe entfallen, ebenso die automatischer
+Entwürfe verworfener Themen. Vorher hatte Qonto allein 243 offene Karten für
+Entwürfe, die nie jemand geöffnet hatte.
+
 ## LinkedIn (`linkedin_posts`)
 
 | Feld | Bedeutung |

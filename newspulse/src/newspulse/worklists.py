@@ -100,8 +100,8 @@ def mandates(session: Session) -> list[Client]:
 #: The people who work in RauteOS, as tags on a task. Each has the addresses
 #: they sign in with, so "Mir zugewiesen" knows who is looking.
 TEAM: tuple[tuple[str, str, tuple[str, ...]], ...] = (
-    ("raphael", "Raphael", ("raphaelmankopf@gmail.com", "r.mankopf@raute-kopf.com")),
-    ("lucas", "Lucas", ("lucas.neurauter@gmail.com", "l.neurauter@raute-kopf.com")),
+    ("raphael", "Raphael", ("r.mankopf@raute-kopf.com",)),
+    ("lucas", "Lucas", ("l.neurauter@raute-kopf.com",)),
 )
 TEAM_KEYS = tuple(key for key, _, _ in TEAM)
 
@@ -193,10 +193,22 @@ def sync_decision_tasks(session: Session, decisions, boards: list[TaskBoard]) ->
             task.source_open = True
             task.source_kind = decision.kind
             task.context_href = decision.href
-    from .models import Outreach, OutreachState
+    from .models import Angle, Outreach, OutreachState
+    dismissed_angles = set(session.scalars(select(Angle.id).where(Angle.dismissed_at.is_not(None))))
     for model, text_type in ((Asset,'asset'),(Outreach,'outreach')):
         for row in session.scalars(select(model).join(Client,Client.id==model.client_id).where(Client.active.is_(True),Client.is_competitor.is_(False))):
             if text_type=='outreach' and row.state!=OutreachState.ENTWURF:
+                continue
+            key = f'{text_type}:{row.id}'
+            task = by_key.get(key)
+            if text_type=='asset' and not worked_on(row, dismissed_angles) and not (task and task_touched(task)):
+                # The press release RauteOS prepares for every new topic is an
+                # offer, not a job: nobody asked for it yet. A card for each one
+                # buried the board under hundreds of drafts nobody opened. Its
+                # untouched card holds nothing a person put there, so it goes.
+                if task is not None and task.source_open:
+                    session.delete(task)
+                    active.add(key)
                 continue
             task = asset_task(session,row,text_type,boards=boards)
             if task is not None:
@@ -653,6 +665,36 @@ def overdue_for(session, member, *, today=None):
             and task.source_open is not False]
 
 
+ASSET_TASK_NOTE = 'Asset bearbeiten und abstimmen.'
+
+
+def worked_on(row, dismissed_angles=frozenset()) -> bool:
+    """Whether a person has put work into this asset, so it earns a card.
+
+    A draft somebody ordered (an independent draft from the topic workflow),
+    edited by hand or released is work in progress. The automatic draft of a
+    topic that nobody opened is not, unless its topic was dismissed, in which
+    case nothing about it is.
+    """
+    if row.released_at is not None or row.edited_at is not None:
+        return True
+    if row.angle_id in dismissed_angles:
+        return False
+    return bool(row.independent_draft)
+
+
+def task_touched(task) -> bool:
+    """Whether someone did anything with a mirrored card: moved, assigned, dated it."""
+    return bool(task.status != 'offen' or task.assignees or task.due_on or task.favorite
+                or task.owner or task.priority != 'mittel' or task.subtasks
+                or (task.note or '') != ASSET_TASK_NOTE)
+
+
+def find_asset_task(session, row, text_type='asset'):
+    """The card of a text if it has one. Reading never creates one."""
+    return session.scalar(select(Task).where(Task.source_key==f'{text_type}:{row.id}'))
+
+
 def asset_task(session, row, text_type='asset', *, boards=None):
     """One shared work stage for an asset and its card on the decisions board."""
     key = f'{text_type}:{row.id}'
@@ -664,7 +706,7 @@ def asset_task(session, row, text_type='asset', *, boards=None):
     board_id = next(b.id for b in boards if b.system_key=='decisions')
     session.execute(sqlite_insert(Task).values(board_id=board_id, source_key=key, source_kind='asset',
         source_open=True, client_id=row.client_id, title=(getattr(row,'title','') or getattr(row,'subject','') or 'Asset ohne Titel')[:200],
-        note='Asset bearbeiten und abstimmen.',priority='mittel',status='offen',owner='',assignees=[],
+        note=ASSET_TASK_NOTE,priority='mittel',status='offen',owner='',assignees=[],
         context_href=workspaces.text_href(session,row,text_type),created_at=_now()).on_conflict_do_nothing(index_elements=['source_key']))
     return session.scalar(select(Task).where(Task.source_key==key))
 
