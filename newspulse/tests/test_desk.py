@@ -746,3 +746,33 @@ def test_desk_retains_all_open_topics_for_scrolling_newest_first(session):
     session.commit()
     chances=desk.build(session,now=_NOW).chances
     assert [chance.title for chance in chances]==[f'Topic {index}' for index in range(12)]
+
+
+def test_home_opens_the_desk_and_keeps_portfolio_available(web):
+    assert 'id="react-desk"' in web.get('/').text
+    assert web.get('/portfolio').status_code == 200
+
+
+def test_desk_meetings_use_local_day_and_only_planned_status(factory, monkeypatch):
+    from zoneinfo import ZoneInfo
+    from newspulse.models import Deal, DealMeeting
+    from newspulse.web.routes.desk_api import todays_meetings
+    from newspulse import config
+    monkeypatch.setattr(config, 'local_zone', lambda: ZoneInfo('Europe/Berlin'))
+    now = dt.datetime(2026, 12, 22, 12, tzinfo=dt.UTC)
+    with factory() as session:
+        lead = Deal(company='Testkunde')
+        session.add(lead)
+        session.flush()
+        for title, hour, day, status in [
+            ('Start des lokalen Tages', 23, 21, 'geplant'),
+            ('Gespräch', 14, 22, 'geplant'),
+            ('Morgen', 23, 22, 'geplant'),
+            ('Abgesagt', 15, 22, 'abgesagt'),
+            ('Erledigt', 16, 22, 'erledigt'),
+        ]:
+            session.add(DealMeeting(deal_id=lead.id,title=title,starts_at=dt.datetime(2026,12,day,hour,tzinfo=dt.UTC),status=status))
+        session.flush()
+        rows = todays_meetings(session, now)
+        assert [m.title for m in rows] == ['Start des lokalen Tages', 'Gespräch']
+        assert all(m.company == 'Testkunde' and m.href == f'/sales#deal-{lead.id}' for m in rows)

@@ -771,7 +771,7 @@ def test_a_portfolio_of_zeroes_says_why_it_is_empty(factory, client):
         )
         s.commit()
 
-    body = _content(rendered(client.get("/")))
+    body = _content(rendered(client.get("/portfolio")))
 
     assert "Zuletzt Berichterstattung am" in body
     assert (today - dt.timedelta(days=2)).strftime("%d.%m.%Y") in body
@@ -789,7 +789,7 @@ def test_a_portfolio_with_coverage_today_says_nothing_extra(factory, client):
         )
         s.commit()
 
-    body = _content(rendered(client.get("/")))
+    body = _content(rendered(client.get("/portfolio")))
 
     assert "Zuletzt Berichterstattung am" not in body
 

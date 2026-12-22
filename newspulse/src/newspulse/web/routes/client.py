@@ -554,6 +554,12 @@ def _portfolio_counts(
 # always which one. The day view keeps its own address at /today for the mornings
 # when the question really is "what happened anywhere".
 @router.get("/", response_class=HTMLResponse)
+def home(request: Request, session: Session = Depends(get_db)) -> HTMLResponse:
+    from .desk_view import desk_view
+    return desk_view(request, session)
+
+
+@router.get("/portfolio", response_class=HTMLResponse)
 def clients_index(
     request: Request, session: Session = Depends(get_db)
 ) -> HTMLResponse:

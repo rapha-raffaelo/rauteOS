@@ -8,14 +8,14 @@ import { createPortal } from "react-dom";
 import { t, Action } from "./platform/shared.jsx";
 import { ClientLogo } from "./components/ClientLogo.jsx";
 export function ThemeSwitch() {
-  // Match the document bootstrap: original black/lime unless light was chosen.
+  // Match the new design preference; old prototype choices are intentionally separate.
   const root = globalThis.document?.documentElement;
   const [dark, setDark] = useState(root?.getAttribute("data-theme") === "dark");
   function flip() {
     const next = dark ? "light" : "dark";
     root.setAttribute("data-theme", next);
     try {
-      localStorage.setItem("raute-theme", next);
+      localStorage.setItem("raute-glass-theme", next);
     } catch (e) {
       // Private window or blocked storage: the switch still works for this page.
     }
@@ -129,7 +129,8 @@ export function ClientTabs({ data, path = window.location.pathname }) {
 export function Shell({ data, portals = true }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef();
-  const { path, query, clients, crumbs, language, assistant } = data;
+  const { path: rawPath, query, clients, crumbs, language, assistant } = data;
+  const path = rawPath === "/" ? "/desk" : rawPath;
   useEffect(() => {
     const side = document.getElementById("react-sidebar");
     side?.classList.add("has-menu-toggle");
@@ -190,23 +191,6 @@ export function Shell({ data, portals = true }) {
       }}
       style={{ display: "contents" }}
     >
-      <a className="side__brand" href="/" aria-label="RauteOS – Startseite">
-        <img className="brand-wordmark" src="/static/brand/raute-kopf-wordmark.svg" alt="raute+kopf" width="148" height="28" />
-        <span className="brand-product">RauteOS</span>
-      </a>
-      <button
-        ref={toggle}
-        className="side__toggle"
-        type="button"
-        aria-label={t(open ? "Menü schließen" : "Menü öffnen")}
-        aria-expanded={open}
-        aria-controls="workspace-navigation workspace-account"
-        onClick={() => setOpen(!open)}
-      >
-        <svg className="ico" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </button>
       <nav
         id="workspace-navigation"
         className="side__nav"
@@ -284,6 +268,25 @@ export function Shell({ data, portals = true }) {
   );
   const topbar = (
     <div className="topbar">
+      <a className="side__brand" href="/" aria-label="RauteOS – Startseite">
+        <img className="brand-wordmark" src="/static/brand/raute-kopf-wordmark.svg" alt="raute+kopf" width="148" height="28" />
+        <span className="brand-product">RauteOS</span>
+      </a>
+      <button
+        ref={toggle}
+        className="side__toggle"
+        type="button"
+        aria-label={t(open ? "Menü schließen" : "Menü öffnen")}
+        aria-expanded={open}
+        aria-controls="workspace-navigation workspace-account"
+        onClick={() => setOpen(!open)}
+        onKeyDown={event => { if (event.key === "Escape") { setOpen(false); toggle.current?.focus(); } }}
+      >
+        <svg className="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
       <nav className="crumbs" aria-label={t("Pfad")}>
         {crumbs.mandate ? (
           <>
@@ -297,7 +300,7 @@ export function Shell({ data, portals = true }) {
             </a>
           </>
         ) : (
-          <span className="crumbs__here">{t(crumbs.area)}</span>
+          <span className="crumbs__here">{t(rawPath === "/" ? "Desk" : crumbs.area)}</span>
         )}
       </nav>
       <div className="topbar__r">

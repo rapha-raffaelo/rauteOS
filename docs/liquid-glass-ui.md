@@ -18,8 +18,8 @@ and shell styles. Its fingerprint invalidates browser caches on changes.
 Colours: coral #ff8b50 for actions, lime #bddf69 for selected navigation,
 pink #ff65b7 and mint #e7f3ef as supporting brand colours. Reading surfaces are
 opaque; navigation chrome uses gentle translucency. Dark mode has its own
-surface, ink and status tokens. New visitors default to light; explicit theme
-preferences remain respected.
+surface, ink and status tokens. The approved design starts light, independently of the old prototype setting.
+Explicit choices in this design use the new `raute-glass-theme` preference.
 
 Cards use 22px radii, CRM cards 18px, fields 14px, buttons 24px. No decorative
 link arrows. Directional pagination and state movement keep their affordances.
@@ -39,3 +39,13 @@ Desktop/mobile renders: Desk, Intelligence, Sales CRM, briefing dialog and login
 Dark-mode Desk checked separately. Regression suites cover themes, navigation,
 authentication, CRM activities, Desk, assets and topics. Artwork equality is
 checked against the original website files.
+
+## Composition and entry point
+
+The shared rounded application window has a full-width header, a 224px sidebar,
+and an inset reading surface. The root route renders the Desk; the original
+portfolio remains at `/portfolio`. The Desk uses the approved split focus panel,
+open task list and a calendar with today's planned CRM meetings, bounded by the
+configured local timezone. All counters and agenda entries come from live data.
+The original logo is in the shared header, including mobile. Legacy page
+headers use the same surface token in both themes.

@@ -7,17 +7,17 @@ import { ThemeSwitch } from "./shell.jsx";
 
 it("switches between Hell and Dunkel and remembers it", () => {
   document.documentElement.setAttribute("data-theme", "light");
-  localStorage.removeItem("raute-theme");
+  localStorage.removeItem("raute-glass-theme");
   render(<ThemeSwitch />);
   const button = screen.getByRole("button", { name: "Dunkler Modus" });
   expect(button.getAttribute("aria-pressed")).toBe("false");
   fireEvent.click(button);
   expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-  expect(localStorage.getItem("raute-theme")).toBe("dark");
+  expect(localStorage.getItem("raute-glass-theme")).toBe("dark");
   expect(button.getAttribute("aria-pressed")).toBe("true");
   fireEvent.click(button);
   expect(document.documentElement.getAttribute("data-theme")).toBe("light");
-  expect(localStorage.getItem("raute-theme")).toBe("light");
+  expect(localStorage.getItem("raute-glass-theme")).toBe("light");
 });
 
 const baseTemplate = readFileSync(resolve(process.cwd(), "../newspulse/src/newspulse/web/templates/base.html"), "utf8");
@@ -45,4 +45,13 @@ it("keeps the light default when browser storage is unavailable", () => {
   );
   expect(element.getAttribute("data-theme")).toBe("light");
   expect(baseTemplate).toContain('data-theme="light"');
+});
+
+it('does not import the old prototype theme into the approved light design', () => {
+  const element = document.createElement('html');
+  new Function('document', 'localStorage', themeBootstrap)(
+    {documentElement: element},
+    {getItem: key => key === 'raute-theme' ? 'dark' : null},
+  );
+  expect(element.getAttribute('data-theme')).toBe('light');
 });

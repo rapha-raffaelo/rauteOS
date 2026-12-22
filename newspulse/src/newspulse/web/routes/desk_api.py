@@ -6,7 +6,9 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict
+from sqlalchemy import select
 from sqlalchemy.orm import Session
+from ...models import Deal, DealMeeting
 
 from ... import config, desk, desk_brief, worklists
 from ...analyzer import AnalyzerError
@@ -101,7 +103,29 @@ class InFlightSummary(ReadModel):
     href: str
 
 
+class MeetingSummary(ReadModel):
+    id: int
+    title: str
+    company: str
+    starts_at: dt.datetime
+    href: str
+
+
+def todays_meetings(session: Session, now: dt.datetime) -> list[MeetingSummary]:
+    zone = config.local_zone()
+    day = now.astimezone(zone).date()
+    start = dt.datetime.combine(day, dt.time.min, tzinfo=zone).astimezone(dt.UTC)
+    end = dt.datetime.combine(day + dt.timedelta(days=1), dt.time.min, tzinfo=zone).astimezone(dt.UTC)
+    rows = session.execute(select(DealMeeting.id, DealMeeting.title, Deal.company, DealMeeting.starts_at, Deal.id)
+        .join(Deal, Deal.id == DealMeeting.deal_id)
+        .where(DealMeeting.status == "geplant", DealMeeting.starts_at >= start, DealMeeting.starts_at < end)
+        .order_by(DealMeeting.starts_at, DealMeeting.id)).all()
+    return [MeetingSummary(id=m.id, title=m.title, company=m.company, starts_at=m.starts_at,
+                           href=f"/sales#deal-{m[4]}") for m in rows]
+
+
 class DeskResponse(ReadModel):
+    meetings: list[MeetingSummary] = []
     rows: list[MandateSummary]
     decisions: list[DecisionSummary]
     in_flight: list[InFlightSummary]
@@ -129,8 +153,8 @@ def read_desk(request: Request, response: Response, session: Session = Depends(g
     board = desk.build(session, member=member)
     # No dataclasses.asdict(): a Client contains private notes and strategy.
     values = {name: getattr(board, name) for name in DeskResponse.model_fields
-              if name not in ("timezone", "briefing_ai")}
-    return DeskResponse.model_validate({**values, "timezone": str(config.local_zone()),
+              if name not in ("timezone", "briefing_ai", "meetings")}
+    return DeskResponse.model_validate({**values, "meetings": todays_meetings(session, board.generated_at), "timezone": str(config.local_zone()),
                                         "briefing_ai": desk_brief.cached(key=_brief_key(member, board))})
 
 

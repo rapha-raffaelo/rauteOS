@@ -65,8 +65,8 @@ def test_liquid_glass_uses_brand_palette_in_both_themes():
 def test_the_theme_is_set_before_the_first_paint():
     base = (WEB / "templates" / "base.html").read_text()
     head = base[: base.index("</head>")]
-    assert "raute-theme" in head and "data-theme" in head
-    assert head.index("raute-theme") < head.index("app.css")
+    assert "raute-glass-theme" in head and "data-theme" in head
+    assert head.index("raute-glass-theme") < head.index("app.css")
 
 
 def test_ui_brand_artwork_matches_the_website_originals():

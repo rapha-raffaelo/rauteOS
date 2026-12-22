@@ -9,7 +9,7 @@
      bar stored, else the light Liquid Glass design. Written here rather
      than by the shell bundle, which runs after the first paint and would
      flash the other theme first. #}
-  <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("raute-theme")==="dark"?"dark":"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
+  <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("raute-glass-theme")==="dark"?"dark":"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
   {# The fingerprint is what makes a stylesheet change arrive. Without it the
      browser keeps the copy it has — the static mount sends an ETag and no
      Cache-Control, so freshness is the browser's guess — and a repaint that is
@@ -71,6 +71,7 @@
   </svg>
 
   <div class="app">
+    <div id="react-topbar"></div>
 
     {# The source list. The mandates live *in* the navigation because they are
        what this tool is about — putting them behind a "Portfolio" link makes the
@@ -78,7 +79,6 @@
        for someone who opens the app already knowing whose morning it is. #}
     <aside id="react-sidebar" class="side"></aside>
     <div class="main">
-      <div id="react-topbar"></div>
       {# Legacy page heading and live run status. Manual collection lives in Settings. #}
       {% block legacy_heading %}{% if not frontend %}<header class="tbar">
         <div class="tbar__l"{% if frontend %} hidden{% endif %}>

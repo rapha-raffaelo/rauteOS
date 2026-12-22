@@ -141,25 +141,23 @@ export function DeskPage({ translations = {}, language = 'de' }) {
       </div>
     </header>
 
-    <section className="brief" aria-label={t('Dein Briefing von RAUTE')}>
-      <div>
-        <p className="brief__l"><svg className="ico" aria-hidden="true"><use href="#ico-raute" /></svg>{t('Dein Briefing von RAUTE')}</p>
-        {written ? <p className="brief__t">{written.text}</p>
-          : <p className="brief__t"><strong>{brief.lead}</strong> {t('für heute.')} {brief.rest}</p>}
-        {written && <p className="brief__src">{t('Von RAUTE formuliert aus den Zahlen dieses Desks')}</p>}
-        {aiError && <p className="brief__src" role="alert">{aiError}</p>}
+    <section className="desk-focus" aria-label={t('Dein Briefing von RAUTE')}>
+      <div className="desk-focus__copy">
+        <h2>{brief.lead}</h2>
+        <p>{written ? written.text : brief.rest}</p>
+        {aiError && <p role="alert">{aiError}</p>}
+        <div className="desk-focus__actions">
+          <a className="btn btn--go" href="/aufgaben?workspace=decisions">{t('Entscheidungen ansehen')}</a>
+          <button type="button" className="btn btn--quiet" disabled={writing} onClick={phrase}>
+            {t(writing ? 'RAUTE formuliert …' : written ? 'Neu formulieren' : 'KI-Briefing')}</button>
+          <a className="inline-link" href="/ask">{t('Briefing vertiefen')}</a>
+        </div>
+        {written && <small>{t('Von RAUTE formuliert aus den Zahlen dieses Desks')}</small>}
       </div>
-      <div className="brief__acts">
-        <button type="button" className="brief__go" disabled={writing} onClick={phrase}>
-          {t(writing ? 'RAUTE formuliert …' : written ? 'Neu formulieren' : 'KI-Briefing')}</button>
-        <a className="brief__go" href="/ask">{t('Briefing vertiefen')}</a>
-      </div>
+      <div className="desk-focus__figures">{stats.map(([label, value, hint, bad, href]) => <a className="desk-focus__row" href={href} key={label}>
+        <strong>{value}</strong><span><b>{t(label)}</b><small className={bad ? 'is-due' : undefined}>{hint}</small></span>
+      </a>)}</div>
     </section>
-
-    <div className="stat-row">{stats.map(([label, value, hint, bad, href]) => <a className="stat" href={href} key={label}>
-      <small>{t(label)}</small><strong>{value}</strong>
-      <span className={`stat__hint${bad ? ' stat__hint--bad' : ''}`}>{hint}</span>
-    </a>)}</div>
 
     <div className="desk-grid">
       <div className="desk-col">
@@ -187,6 +185,15 @@ export function DeskPage({ translations = {}, language = 'de' }) {
         </Card>
       </div>
       <div className="desk-col">
+        <section className="desk-agenda" aria-label="Heute im Kalender">
+          <h2>Heute im Kalender</h2>
+          {(board.meetings || []).map(meeting => <a className="desk-agenda__row" href={meeting.href} key={meeting.id}>
+            <time dateTime={meeting.starts_at}>{new Date(meeting.starts_at).toLocaleTimeString('de-DE',{timeZone:zone,hour:'2-digit',minute:'2-digit'})}</time>
+            <span><strong>{meeting.company}</strong><small>{meeting.title}</small></span>
+          </a>)}
+          {!(board.meetings || []).length && <p>Heute sind keine geplanten CRM-Meetings eingetragen.</p>}
+          <a className="btn btn--ghost" href="/sales">Im CRM öffnen</a>
+        </section>
         <Card title={t('Potenzielle Themen')}>
           {!!potential.length && <p className="chance-list__hint">{potential.length} {t('Themen')} · {t('Neueste zuerst')}</p>}
           <div className="chance-list" role="region" aria-label={t('Potenzielle Themen – neueste zuerst')} tabIndex={0}>

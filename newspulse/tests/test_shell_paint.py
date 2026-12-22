@@ -188,7 +188,7 @@ def test_the_bar_holds_no_control_without_a_destination(web, mandate):
     """
     bar = _topbar(rendered(web.get("/today")))
     buttons = [b for b in re.findall(r"<button[^>]*>", bar)
-               if "seg__b" not in b and "theme-switch" not in b]
+               if "seg__b" not in b and "theme-switch" not in b and "side__toggle" not in b]
     assert len(buttons) == 1, f"one submit, and it belongs to the search: {buttons}"
     assert 'type="submit"' in buttons[0]
     # The light switch acts on the page itself (spec 09): a toggle, not a link.
