@@ -270,7 +270,6 @@ export function Shell({ data, portals = true }) {
     <div className="topbar">
       <a className="side__brand" href="/" aria-label="RauteOS – Startseite">
         <img className="brand-wordmark" src="/static/brand/raute-kopf-wordmark.svg" alt="raute+kopf" width="148" height="28" />
-        <span className="brand-product">RauteOS</span>
       </a>
       <button
         ref={toggle}
@@ -287,7 +286,7 @@ export function Shell({ data, portals = true }) {
         </svg>
       </button>
 
-      <nav className="crumbs" aria-label={t("Pfad")}>
+      {path !== "/desk" && <nav className="crumbs" aria-label={t("Pfad")}>
         {crumbs.mandate ? (
           <>
             <a href={crumbs.area_href}>{t(crumbs.area)}</a>
@@ -302,7 +301,7 @@ export function Shell({ data, portals = true }) {
         ) : (
           <span className="crumbs__here">{t(rawPath === "/" ? "Desk" : crumbs.area)}</span>
         )}
-      </nav>
+      </nav>}
       <div className="topbar__r">
         <form
           className="topsearch"

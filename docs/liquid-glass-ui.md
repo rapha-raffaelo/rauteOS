@@ -6,8 +6,7 @@ workspaces. Mode: Operate. Preserve real routes, forms, workflow state and data.
 ## Identity
 
 Use `static/brand/raute-kopf-wordmark.svg` unchanged from the website's original
-`website/public/beta/assets/raute-kopf-wordmark.svg`. Keep the product name
-RauteOS as a separate label. Do not construct a substitute wordmark or plus.
+`website/public/beta/assets/raute-kopf-wordmark.svg`. The header shows the wordmark alone, without a product label or Desk breadcrumb. Do not construct a substitute wordmark or plus.
 The favicon is the original standalone `website/public/favicon.png`.
 Document letterheads retain their original agency or customer artwork.
 
