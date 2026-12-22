@@ -286,22 +286,6 @@ export function Shell({ data, portals = true }) {
         </svg>
       </button>
 
-      {path !== "/desk" && <nav className="crumbs" aria-label={t("Pfad")}>
-        {crumbs.mandate ? (
-          <>
-            <a href={crumbs.area_href}>{t(crumbs.area)}</a>
-            <span className="crumbs__sep" aria-hidden="true">
-              /
-            </span>
-            <a className="crumbs__here" href={crumbs.mandate_href}>
-              {crumbs.mandate_id && <ClientLogo id={crumbs.mandate_id} />}
-              {crumbs.mandate}
-            </a>
-          </>
-        ) : (
-          <span className="crumbs__here">{t(rawPath === "/" ? "Desk" : crumbs.area)}</span>
-        )}
-      </nav>}
       <div className="topbar__r">
         <form
           className="topsearch"

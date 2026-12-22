@@ -208,26 +208,20 @@ def test_the_language_switch_sits_in_the_top_bar(web, mandate):
 # --- The path ---------------------------------------------------------------------
 
 
-def test_the_bar_names_the_workspace_and_the_mandate(web, mandate):
-    bar = _topbar(rendered(web.get(f"/client/{mandate.id}/profil")))
-    assert "Kunden" in bar
-    assert "Solaris AG" in bar
-    assert f'href="/client/{mandate.id}"' in bar
+@pytest.mark.parametrize("path", ["/", "/desk", "/aufgaben", "/archive", "/clients", "/today"])
+def test_header_omits_page_labels(web, mandate, path):
+    bar = _topbar(rendered(web.get(path)))
+    assert 'class="crumbs"' not in bar
+    assert 'class="brand-product"' not in bar
+    assert 'raute-kopf-wordmark.svg' in bar
 
 
-def test_the_bar_names_the_workspace_alone_off_a_mandate(web, mandate):
-    bar = _topbar(rendered(web.get("/archive")))
-    assert "Medien" in bar
-    assert "Solaris AG" not in bar, "no mandate is being looked at here"
-
-
-def test_the_path_is_translated_but_a_mandate_name_is_not(web, mandate):
-    """The crumb reuses the sidebar's own labels, so it switches with them —
-    and the stored name stays the stored name."""
-    web.cookies.set("newspulse_lang", "en")
-    bar = _topbar(rendered(web.get(f"/client/{mandate.id}/profil")))
-    assert "Clients" in bar
-    assert "Solaris AG" in bar
+def test_header_omits_customer_labels_in_both_languages(web, mandate):
+    for language in ("de", "en"):
+        web.cookies.set("newspulse_lang", language)
+        bar = _topbar(rendered(web.get(f"/client/{mandate.id}/profil")))
+        assert "Solaris AG" not in bar
+        assert 'class="crumbs"' not in bar
 
 
 # --- nav_crumbs, directly ---------------------------------------------------------
@@ -296,20 +290,6 @@ def test_a_client_filter_no_row_could_carry_is_no_mandate(session, stray):
     crumbs = navigation.nav_crumbs(_request("/today", db=session, client=stray))
     assert crumbs.area == "Intelligence"
     assert crumbs.mandate is None
-
-
-def test_the_workspace_crumb_is_the_word_the_sidebar_uses_for_that_page(web, mandate):
-    """The crumb links somewhere; the sidebar names that somewhere. If the two
-    disagree, clicking the crumb lands on a page highlighting another word."""
-    page = rendered(web.get(f"/client/{mandate.id}/profil"))
-    nav = re.search(r'<nav class="crumbs".*?</nav>', page, re.S)
-    assert nav is not None
-    crumb = re.search(r'<a[^>]*href="([^"]*)"[^>]*>([^<]*)</a>', nav.group(0))
-    assert crumb is not None, "a mandate page carries a workspace crumb above it"
-    assert crumb.group(1) == "/clients"
-    row = re.search(r'<a href="/clients" class="side__row[^"]*"[^>]*>(?:<svg.*?</svg>)?([^<]*)</a>', page, re.S)
-    assert row is not None
-    assert crumb.group(2).strip() == row.group(1).strip()
 
 
 def test_an_unknown_mandate_crumbs_to_the_workspace_alone(session):

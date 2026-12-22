@@ -45,7 +45,6 @@ export function briefing(board, t) {
   const today = new Intl.DateTimeFormat('en-CA', {timeZone: board.timezone || undefined}).format(new Date());
   const due = (board.tasks || []).filter((x) => x.due_on && x.due_on <= today).length;
   if (due) sentences.push(`${due} ${t(due === 1 ? 'Aufgabe ist heute fällig oder überfällig.' : 'Aufgaben sind heute fällig oder überfällig.')}`);
-  if (board.opportunities) sentences.push(`${board.opportunities} ${t(board.opportunities === 1 ? 'Chance ist offen.' : 'Chancen sind offen.')}`);
   return {lead, rest: sentences.join(' ')};
 }
 
@@ -72,12 +71,25 @@ export function DeskPage({ translations = {}, language = 'de' }) {
   const [board, setBoard] = useState(() => readCachedDesk());
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
+  const [newsActive, setNewsActive] = useState(false);
   const [ai, setAi] = useState(null), [writing, setWriting] = useState(false), [aiError, setAiError] = useState('');
   const t = (text) => translations[text] ?? text;
   useEffect(() => {
     const controller = new AbortController();
     setError(null);
-    fetchDesk(controller.signal).then((fresh) => { setBoard(fresh); cacheDesk(fresh); }).catch((err) => {
+    fetchDesk(controller.signal).then(async (fresh) => {
+      setBoard(fresh); cacheDesk(fresh); setAi(null); setAiError(''); setWriting(false);
+      if (fresh.briefing_ai?.kind === 'decision_support' || !(fresh.decisions_open || fresh.tasks?.length)) return;
+      setWriting(true);
+      try {
+        const result = await writeBriefing(controller.signal);
+        if (!controller.signal.aborted && result?.kind === 'decision_support') {
+          setAi(result); cacheDesk({...fresh, briefing_ai: result});
+        }
+      } catch (err) {
+        if (!controller.signal.aborted) setAiError('Die automatische Entscheidungsvorlage ist gerade nicht verfügbar. Die offenen Vorgänge bleiben unten sichtbar.');
+      } finally { if (!controller.signal.aborted) setWriting(false); }
+    }).catch((err) => {
       if (controller.signal.aborted) return;
       if (err.message === 'auth') { try { window.localStorage.removeItem(deskCacheKey()); } catch { /* blocked */ } }
       setError(err.message);
@@ -109,11 +121,7 @@ export function DeskPage({ translations = {}, language = 'de' }) {
   // Spec 12: what could become communication and is not activated yet.
   const potential = chances.filter((c) => c.status !== 'active');
   const brief = briefing(board, t);
-  const written = ai || board.briefing_ai;
-  async function phrase() {
-    setWriting(true); setAiError('');
-    try { setAi(await writeBriefing()); } catch (err) { setAiError(err.message); } finally { setWriting(false); }
-  }
+  const written = ai || (board.briefing_ai?.kind === 'decision_support' ? board.briefing_ai : null);
   const tasks = board.tasks || [];
   const isoToday = new Intl.DateTimeFormat('en-CA', {timeZone: zone}).format(now);
   // Counted on the server over every open task; the list shows only the first few.
@@ -143,15 +151,17 @@ export function DeskPage({ translations = {}, language = 'de' }) {
     <section className="desk-focus" aria-label={t('Dein Briefing von RAUTE')}>
       <div className="desk-focus__copy">
         <h2>{brief.lead}</h2>
-        <p>{written ? written.text : brief.rest}</p>
+        {written ? <div className="desk-decision" aria-label="Entscheidungsvorlage">
+          <p>{written.decision}</p>
+          <dl><dt>Optionen</dt><dd><ul>{written.options.map((option,index)=><li key={index}>{option}</li>)}</ul></dd>
+          <dt>Empfehlung</dt><dd>{written.recommendation}</dd>
+          <dt>Noch zu klären</dt><dd>{written.missing}</dd></dl>
+        </div> : <><p>{brief.rest}</p>{writing && <p role="status">RAUTE erstellt die Entscheidungsvorlage…</p>}</>}
         {aiError && <p role="alert">{aiError}</p>}
         <div className="desk-focus__actions">
           <a className="btn btn--go" href="/aufgaben?workspace=decisions">{t('Entscheidungen ansehen')}</a>
-          <button type="button" className="btn btn--quiet" disabled={writing} onClick={phrase}>
-            {t(writing ? 'RAUTE formuliert …' : written ? 'Neu formulieren' : 'KI-Briefing')}</button>
-          <a className="inline-link" href="/ask">{t('Briefing vertiefen')}</a>
         </div>
-        {written && <small>{t('Von RAUTE formuliert aus den Zahlen dieses Desks')}</small>}
+        {written && <small>Automatisch erstellt · Die Entscheidung bleibt bei dir.</small>}
       </div>
       <div className="desk-focus__figures">{stats.map(([label, value, hint, bad, href]) => <a className="desk-focus__row" href={href} key={label}>
         <strong>{value}</strong><span><b>{t(label)}</b><small className={bad ? 'is-due' : undefined}>{hint}</small></span>
@@ -173,14 +183,14 @@ export function DeskPage({ translations = {}, language = 'de' }) {
           </a>)}
           {!board.decisions.length && !tasks.length && <p className="pane__empty">{t('Nichts wartet auf eine Entscheidung.')}</p>}
         </Card>
-        <Card actions={<NewsRefresh onFinished={()=>setAttempt(v=>v+1)}/>} title={t('Top-Meldungen · Heute')} link={['/medien', t('Alle Medien')]}>
+        <Card actions={<NewsRefresh onFinished={()=>setAttempt(v=>v+1)} onActiveChange={setNewsActive}/>} title={t((board.top_news || []).every(n => new Intl.DateTimeFormat('en-CA',{timeZone:zone}).format(new Date(n.published_at)) === isoToday) ? 'Top-Meldungen · Heute' : 'Top-Meldungen · Zuletzt verfügbar')} link={['/medien', t('Alle Medien')]}>
           {(board.top_news || []).map((n) => <div className="info-row" key={n.url}>
             <span className="info-row__ico" aria-hidden="true"><svg className="ico"><use href="#ico-media" /></svg></span>
             <span className="task__b"><a className="task__t" href={n.url} target="_blank" rel="noreferrer" title={n.title}>{n.title}</a>
               <span className="task__m"><a href={n.href}>{n.client.name}</a> · {n.source} · {t('Wichtigkeit')} {n.importance}/10</span></span>
             <span className="info-row__age">{date(n.published_at)}</span>
           </div>)}
-          {!(board.top_news || []).length && <p className="pane__empty">{t('Heute wurden noch keine Meldungen über die Mandanten erfasst.')}</p>}
+          {!(board.top_news || []).length && <p className="pane__empty">{newsActive ? 'Nachrichtenabruf läuft. Neue Meldungen erscheinen nach der Auswertung.' : 'Keine relevanten Meldungen aus den letzten sieben Tagen. Unter Alle Medien findest du das vollständige Archiv.'}</p>}
         </Card>
       </div>
       <div className="desk-col">

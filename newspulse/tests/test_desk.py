@@ -15,6 +15,7 @@ from __future__ import annotations
 from react_render import rendered
 
 import datetime as dt
+import json
 
 import pytest
 from fastapi.testclient import TestClient
@@ -634,18 +635,19 @@ def test_the_briefing_prompt_carries_only_the_desks_own_figures(session, clean_b
     assert "Chance bei Zenchef: Impuls" in text
 
 
-def test_a_written_briefing_is_plain_kept_for_the_day_and_clipped(session, clean_brief):
+def test_decision_support_is_validated_plain_and_reused_for_the_day(session, clean_brief):
     board = desk.build(session, now=_NOW)
     seen = []
 
     def fake(prompt, timeout):
         seen.append(prompt)
-        return "Zenchef wartet — seit gestern — auf die Freigabe. " * 20
+        return json.dumps({"decision":"Zenchef wartet auf die Freigabe.","options":["Abwarten", "Nachfassen"],"recommendation":"Die Antwort — sachlich — erfragen.","missing":"Die Kundenantwort fehlt."})
 
     result = clean_brief.write(board, invoke=fake)
     assert "—" not in result["text"]
     assert len(result["text"]) <= clean_brief.MAX_CHARS
     assert clean_brief.cached()["text"] == result["text"]
+    assert clean_brief.write(board, invoke=fake) == result
     assert len(seen) == 1
 
 
@@ -684,7 +686,7 @@ def test_personal_tasks_and_overdue_are_scoped_to_signed_in_user(session, web, m
     reminders=web.get('/api/v1/tasks/overdue?member=lucas').json()
     assert reminders['member']=='raphael'
     assert all(t['title']!='Lucas only' for t in reminders['tasks'])
-    desk_brief.write(board,invoke=lambda *a,**kw:'Raphael briefing',key='raphael')
+    desk_brief.write(board,invoke=lambda *a,**kw:json.dumps({'decision':'Raphael Aufgabe','options':['Prüfen'],'recommendation':'Sachverhalt prüfen.','missing':'Beleg fehlt.'}),key='raphael')
     assert desk_brief.cached(key='lucas') is None
 
 
@@ -718,7 +720,7 @@ def test_the_desk_lists_only_todays_coverage_across_mandates(session):
     assert news[1].client.name == "Zalando" and news[1].href == f"/client/{zalando.id}/medien"
 
 
-def test_top_news_respects_local_midnight_and_never_falls_back(session, monkeypatch):
+def test_top_news_respects_local_midnight_and_falls_back_to_recent_coverage(session, monkeypatch):
     from zoneinfo import ZoneInfo
     from newspulse import config
     from newspulse.models import Analysis, Category
@@ -735,7 +737,8 @@ def test_top_news_respects_local_midnight_and_never_falls_back(session, monkeypa
             is_relevant=True,relevance_score=8,importance_score=8,is_alert=False))
     session.commit()
     assert [n.title for n in desk._top_news(session,{client.id:client},now)] == ['Local midnight']
-    assert desk._top_news(session,{client.id:client},now+dt.timedelta(days=1)) == []
+    assert [n.title for n in desk._top_news(session,{client.id:client},now+dt.timedelta(days=1))] == ['Future today','Local midnight','Yesterday']
+    assert desk._top_news(session,{client.id:client},now+dt.timedelta(days=9)) == []
 
 
 def test_desk_retains_all_open_topics_for_scrolling_newest_first(session):
@@ -776,3 +779,10 @@ def test_desk_meetings_use_local_day_and_only_planned_status(factory, monkeypatc
         rows = todays_meetings(session, now)
         assert [m.title for m in rows] == ['Start des lokalen Tages', 'Gespräch']
         assert all(m.company == 'Testkunde' and m.href == f'/sales#deal-{lead.id}' for m in rows)
+
+
+def test_malformed_decision_support_is_not_cached(session, clean_brief):
+    from newspulse.analyzer import AnalyzerError
+    with pytest.raises(AnalyzerError):
+        clean_brief.write(desk.build(session, now=_NOW), invoke=lambda *a, **k: '{"recommendation":"Freigeben"}')
+    assert clean_brief.cached() is None

@@ -346,3 +346,9 @@ body.raute-ui {
 .raute-ui .desk-agenda small,.raute-ui .desk-agenda>p { display:block; font-size:12px; line-height:1.6; color:var(--muted); margin-top:4px; }
 .raute-ui .desk-agenda .btn { display:block; text-align:center; background:var(--mint); color:var(--on-assist); border:0; margin-top:20px; }
 :root[data-theme="dark"] .raute-ui .desk-agenda .btn { background:var(--assist); }
+.raute-ui .desk-decision { font-size:13px; line-height:1.6; margin-bottom:18px; }
+.raute-ui .desk-decision>p { margin:0 0 14px; }
+.raute-ui .desk-decision dt { font-weight:600; margin-top:12px; color:var(--ink); }
+.raute-ui .desk-decision dd { margin:3px 0 0; color:var(--ink-2); }
+.raute-ui .desk-decision ul { padding-left:18px; }
+.raute-ui .desk-decision li+li { margin-top:5px; }

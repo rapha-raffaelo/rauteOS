@@ -6,7 +6,7 @@ workspaces. Mode: Operate. Preserve real routes, forms, workflow state and data.
 ## Identity
 
 Use `static/brand/raute-kopf-wordmark.svg` unchanged from the website's original
-`website/public/beta/assets/raute-kopf-wordmark.svg`. The header shows the wordmark alone, without a product label or Desk breadcrumb. Do not construct a substitute wordmark or plus.
+`website/public/beta/assets/raute-kopf-wordmark.svg`. The header shows the wordmark alone, without product labels, page names or customer breadcrumbs. Do not construct a substitute wordmark or plus.
 The favicon is the original standalone `website/public/favicon.png`.
 Document letterheads retain their original agency or customer artwork.
 
@@ -48,3 +48,17 @@ open task list and a calendar with today's planned CRM meetings, bounded by the
 configured local timezone. All counters and agenda entries come from live data.
 The original logo is in the shared header, including mobile. Legacy page
 headers use the same surface token in both themes.
+
+## Automatic decision support and coverage
+
+The Desk requests a structured decision template after fresh data arrives, when
+there is a decision or task to address. The response includes the decision,
+options, recommendation and missing information. It is advisory, never a customer
+approval. Server caching and per-key locking avoid duplicate generation for the
+same person, local day and facts. Model failures leave the factual overview
+usable. There are no manual rephrase or briefing-deepening controls.
+
+Top news prefers today's relevant coverage. When none is available, it shows
+recent relevant coverage from the preceding week with the original dates and a
+clear latest-available heading. News-run status is shared with the empty state.
+The large open-opportunities total is no longer shown in the focus area.

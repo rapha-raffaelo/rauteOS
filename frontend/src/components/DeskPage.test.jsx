@@ -114,13 +114,13 @@ describe('Desk', () => {
 
 describe('Briefing', () => {
   const t = (text) => text;
-  it('names the open decisions, a crisis and the open chances from the figures', () => {
+  it('names the open decisions, a crisis from the figures', () => {
     const decision = (id, name, kind) => ({client: {id, name}, kind, title: 'x', detail: '', since: null, href: '#'});
     const text = briefing({...empty, decisions_open: 3, opportunities: 2,
       rows: [{...row, client: {id: 9, name: 'Qonto'}, status: 'krise'}],
       decisions: [decision(1, 'Zenchef', 'kundenfreigabe'), decision(1, 'Zenchef', 'freigabe'), decision(2, 'Qonto', 'impuls')]}, t);
     expect(text.lead).toBe('3 offene Entscheidungen');
-    expect(text.rest).toBe('Krise offen bei Qonto. Zenchef wartet auf eine Kundenfreigabe. Qonto hat ein neues Thema. 2 Chancen sind offen.');
+    expect(text.rest).toBe('Krise offen bei Qonto. Zenchef wartet auf eine Kundenfreigabe. Qonto hat ein neues Thema.');
     expect(text.rest).not.toMatch(/\u2014/);
   });
   it('names tasks that are due', () => {
@@ -137,19 +137,24 @@ describe('Briefing', () => {
   });
 });
 
-describe('KI-Briefing', () => {
-  it('asks once on click, shows RAUTE\'s text and keeps the figures as the fallback', async () => {
-    const fetch = vi.fn((url, opts) => Promise.resolve(url.endsWith('/briefing')
-      ? reply({text: 'Zenchef wartet auf die Freigabe der Pressemitteilung.', written_at: '2026-11-05T08:00:00Z'})
-      : reply(empty)));
-    vi.stubGlobal('fetch', fetch);
-    render(<DeskPage />);
-    await screen.findByText('Keine offene Entscheidung');
-    fireEvent.click(screen.getByRole('button', {name: 'KI-Briefing'}));
-    await screen.findByText('Zenchef wartet auf die Freigabe der Pressemitteilung.');
-    expect(fetch.mock.calls[1][0]).toBe('/api/v1/desk/briefing');
-    expect(fetch.mock.calls[1][1].method).toBe('POST');
-    expect(screen.getByRole('button', {name: 'Neu formulieren'})).toBeTruthy();
+describe('Automatische Entscheidungsvorlage', () => {
+  it('creates decision support without manual briefing controls', async () => {
+    const support={kind:'decision_support',decision:'Zenchef: Freigabe klären',options:['Kundenantwort abwarten','Gezielt nachfassen'],recommendation:'Nachfassen, ohne eine Freigabe vorwegzunehmen.',missing:'Die Kundenantwort fehlt.'};
+    const fetch=vi.fn(url=>Promise.resolve(reply(url.endsWith('/briefing')?support:{...empty,decisions_open:1})));
+    vi.stubGlobal('fetch',fetch);
+    render(<DeskPage/>);
+    await screen.findByText(support.recommendation);
+    expect(fetch.mock.calls.filter(([url])=>url.endsWith('/briefing'))).toHaveLength(1);
+    expect(screen.queryByRole('button',{name:'Neu formulieren'})).toBeNull();
+    expect(screen.queryByRole('link',{name:'Briefing vertiefen'})).toBeNull();
+    expect(screen.getByRole('link',{name:'Entscheidungen ansehen'})).toBeTruthy();
+  });
+  it('reuses available decision support without another model request', async () => {
+    const support={kind:'decision_support',decision:'Freigabe klären',options:['Abwarten'],recommendation:'Kundenantwort abwarten.',missing:'Kundenantwort'};
+    const fetch=vi.fn(()=>Promise.resolve(reply({...empty,decisions_open:1,briefing_ai:support})));
+    vi.stubGlobal('fetch',fetch);render(<DeskPage/>);
+    await screen.findByText(support.recommendation);
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 });
 it('shows task priority and status on the prioritized card',async()=>{

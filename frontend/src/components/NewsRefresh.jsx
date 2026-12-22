@@ -1,8 +1,9 @@
 import '../news-refresh.css';
 import React,{useEffect,useRef,useState} from 'react';
-export function NewsRefresh({onFinished}) {
+export function NewsRefresh({onFinished,onActiveChange}) {
   const [active,setActive]=useState(false),[starting,setStarting]=useState(false),[message,setMessage]=useState('');
   const wasActive=useRef(false), previous=useRef(null), finished=useRef(onFinished); finished.current=onFinished;
+  useEffect(()=>{onActiveChange?.(active||starting);},[active,starting,onActiveChange]);
   useEffect(()=>{
     let live=true;
     async function poll(){try{

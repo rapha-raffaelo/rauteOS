@@ -605,12 +605,15 @@ def _top_news(session: Session, clients: dict[int, Client], now: dt.datetime) ->
         return []
     local_day = now.astimezone(config.local_zone()).date()
     start = dt.datetime.combine(local_day, dt.time.min, tzinfo=config.local_zone()).astimezone(dt.UTC)
-    rows = session.execute(
-        select(Article, Analysis).join(Analysis, Analysis.article_id == Article.id)
-        .where(visible_coverage(), Analysis.client_id.in_(clients),
-               Article.published_at >= start, Article.published_at <= now)
-        .order_by(Analysis.importance_score.desc(), Article.published_at.desc())
-    )
+    query = select(Article, Analysis).join(Analysis, Analysis.article_id == Article.id).where(
+        visible_coverage(), Analysis.client_id.in_(clients), Article.published_at <= now)
+    rows = session.execute(query.where(Article.published_at >= start)
+        .order_by(Analysis.importance_score.desc(), Article.published_at.desc())).all()
+    if not rows:
+        # A collection today may contain articles published yesterday. Keep the
+        # latest available coverage visible, with its real publication date.
+        rows = session.execute(query.where(Article.published_at >= start - dt.timedelta(days=7))
+            .order_by(Article.published_at.desc(), Analysis.importance_score.desc())).all()
     return [NewsItem(client=clients[analysis.client_id], title=article.title, source=article.source,
                      url=article.url, published_at=article.published_at, importance=analysis.importance_score,
                      href=f"/client/{analysis.client_id}/medien")
