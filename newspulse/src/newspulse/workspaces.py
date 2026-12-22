@@ -29,13 +29,31 @@ def advice_href(client_id,angle_id,anchor=''):
     return f'/client/{client_id}/advice?eintrag=anlass-{angle_id}'+(f'#{anchor}' if anchor else '')
 
 
-def text_href(session,row,kind='asset'):
+def text_hrefs(session,rows,kind='asset'):
+    """:func:`text_href` for many texts with two queries instead of two per text.
+
+    The Desk lists every unreleased draft; one lookup per draft cost it a second
+    on each load once the automatic press releases ran into the hundreds.
+    """
+    angle_ids={row.angle_id for row in rows if row.angle_id}
+    if not angle_ids:
+        return [text_href(session,row,kind) for row in rows]
+    workspaces={}
+    for w in session.scalars(select(OpportunityWorkspace).where(OpportunityWorkspace.angle_id.in_(angle_ids))):
+        workspaces.setdefault((w.client_id,w.angle_id),w)
+    angles={a.id:a for a in session.scalars(select(Angle).where(Angle.id.in_(angle_ids)))}
+    return [text_href(session,row,kind,workspace=workspaces.get((row.client_id,row.angle_id)),
+                      angle=angles.get(row.angle_id),preloaded=True) for row in rows]
+
+
+def text_href(session,row,kind='asset',*,workspace=None,angle=None,preloaded=False):
     """Open a workspace's exact text; legacy topics first need their workspace."""
     if not row.angle_id:
         return f'/client/{row.client_id}/krise'
-    workspace=session.scalar(select(OpportunityWorkspace).where(OpportunityWorkspace.client_id==row.client_id,
-        OpportunityWorkspace.angle_id==row.angle_id))
-    angle=session.get(Angle,row.angle_id)
+    if not preloaded:
+        workspace=session.scalar(select(OpportunityWorkspace).where(OpportunityWorkspace.client_id==row.client_id,
+            OpportunityWorkspace.angle_id==row.angle_id))
+        angle=session.get(Angle,row.angle_id)
     context_kind=workspace.context_kind if workspace else 'detected' if angle and angle.newsjack_id else 'developed'
     context_id=workspace.context_id if workspace else angle.newsjack_id if angle and angle.newsjack_id else row.angle_id
     if workspace is None:

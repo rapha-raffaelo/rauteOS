@@ -409,6 +409,9 @@
 .wl-form__grid .platform-field:last-child{grid-column:1/-1}
 .wl-form__acts{display:flex;gap:8px;margin-top:10px}
 .wl-board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(190px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px}
+/* The sales pipeline is six columns side by side: it takes the whole window,
+   not the reading column every other page keeps. */
+.content:has(#react-platform[data-page="sales"]){max-width:none}
 .wl-col{background:var(--fill-2);border-radius:var(--radius);padding:12px;min-height:160px}
 .wl-col>header{display:flex;justify-content:space-between;align-items:baseline;padding:4px 4px 10px}
 .wl-col>header h2{font-size:13px;font-weight:750;margin:0}

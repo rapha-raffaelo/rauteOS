@@ -49,8 +49,27 @@ export function briefing(board, t) {
   return {lead, rest: sentences.join(' ')};
 }
 
+// The last Desk this browser saw, per signed-in person. It paints at once and
+// the fresh one replaces it a moment later, instead of "Desk wird geladen…" on
+// every visit. Older than a day it is not shown: that is a different morning.
+const CACHE_HOURS = 24;
+export function deskCacheKey(user = shellUser().user) {
+  return user ? `rauteos:desk:${user.toLowerCase()}` : '';
+}
+export function readCachedDesk(key = deskCacheKey(), now = Date.now()) {
+  if (!key) return null;
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(key) || 'null');
+    return saved && now - saved.at < CACHE_HOURS * 3600e3 ? saved.board : null;
+  } catch { return null; }
+}
+export function cacheDesk(board, key = deskCacheKey(), now = Date.now()) {
+  if (!key) return;
+  try { window.localStorage.setItem(key, JSON.stringify({at: now, board})); } catch { /* full or blocked */ }
+}
+
 export function DeskPage({ translations = {}, language = 'de' }) {
-  const [board, setBoard] = useState(null);
+  const [board, setBoard] = useState(() => readCachedDesk());
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [ai, setAi] = useState(null), [writing, setWriting] = useState(false), [aiError, setAiError] = useState('');
@@ -58,13 +77,16 @@ export function DeskPage({ translations = {}, language = 'de' }) {
   useEffect(() => {
     const controller = new AbortController();
     setError(null);
-    fetchDesk(controller.signal).then(setBoard).catch((err) => {
-      if (!controller.signal.aborted) setError(err.message);
+    fetchDesk(controller.signal).then((fresh) => { setBoard(fresh); cacheDesk(fresh); }).catch((err) => {
+      if (controller.signal.aborted) return;
+      if (err.message === 'auth') { try { window.localStorage.removeItem(deskCacheKey()); } catch { /* blocked */ } }
+      setError(err.message);
     });
     return () => controller.abort();
   }, [attempt]);
 
-  if (error) return <div role="alert">
+  // A signed-out session must not keep showing the saved Desk.
+  if (error === 'auth' || (error && !board)) return <div role="alert">
     <p>{t(error === 'auth' ? 'Sitzung abgelaufen.' : 'Der Desk konnte nicht geladen werden.')}</p>
     {error === 'auth' ? <a href="/login?next=/desk">{t('Anmelden')}</a> :
       <button className="btn" onClick={() => setAttempt(attempt + 1)}>{t('Erneut versuchen')}</button>}

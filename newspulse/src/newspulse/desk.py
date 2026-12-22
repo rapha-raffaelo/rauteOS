@@ -499,14 +499,14 @@ def _in_flight(session: Session, clients: dict[int, Client]) -> list[InFlight]:
             Outreach.state == OutreachState.RAUS, Outreach.client_id.in_(clients)
         )
     ).all()
-    for letter in sent:
+    for letter, href in zip(sent, workspaces.text_hrefs(session, sent, "outreach")):
         running.append(
             InFlight(
                 client=clients[letter.client_id],
                 title=letter.subject or "Anschreiben",
                 state="raus",
                 since=letter.released_at or letter.generated_at,
-                href=workspaces.text_href(session, letter, "outreach"),
+                href=href,
             )
         )
 
@@ -515,14 +515,14 @@ def _in_flight(session: Session, clients: dict[int, Client]) -> list[InFlight]:
             Asset.released_at.is_(None), Asset.client_id.in_(clients)
         )
     ).all()
-    for asset in drafts:
+    for asset, href in zip(drafts, workspaces.text_hrefs(session, drafts)):
         running.append(
             InFlight(
                 client=clients[asset.client_id],
                 title=asset.title or str(asset.kind),
                 state="entwurf",
                 since=asset.edited_at or asset.generated_at,
-                href=workspaces.text_href(session, asset),
+                href=href,
             )
         )
 

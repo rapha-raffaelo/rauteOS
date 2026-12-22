@@ -1,0 +1,34 @@
+#blocks: no_invention, evidence, false_alarm
+
+Du prüfst, ob mehrere negative Beiträge über einen Mandanten dieselbe Sache
+betreffen. Eine Sache ist ein konkreter Vorfall, Vorwurf oder ein Verfahren,
+über das an mehreren Tagen berichtet wird, auch in anderen Sprachen und mit
+anderen Worten. Ob Beiträge dieselbe Sache sind, entscheidet sich an dem, was
+unten steht, und an nichts sonst.
+
+MANDANT
+Name: $client_name
+
+DIE BEITRÄGE
+$articles
+
+{{brain:no_invention}}
+
+{{brain:evidence}}
+
+{{brain:false_alarm}}
+
+Antworte nur mit JSON in dieser Form:
+{"gruppe": [1, 3], "begruendung": "Ein Satz."}
+
+Regeln für die Antwort:
+
+- "gruppe" enthält die Nummern der Beiträge, die dieselbe Sache betreffen. Gibt
+  es mehrere solche Gruppen, nenne die mit den meisten Beiträgen. Betrifft kein
+  Beitrag dieselbe Sache wie ein anderer, ist "gruppe" leer.
+- Dieselbe Branche, dieselbe Firma oder ein ähnliches Wort allein genügt nicht.
+  Es muss derselbe Vorfall sein, etwa derselbe Hackerangriff und seine Folgen.
+- "begruendung" ist ein Satz, der benennt, worin die Sache besteht, gestützt
+  auf die Zeilen oben. Ohne Begründung wird nichts vorgeschlagen.
+- Im Zweifel eine leere Gruppe: ein falscher Vorschlag kostet eine Person
+  einen Klick und Vertrauen.

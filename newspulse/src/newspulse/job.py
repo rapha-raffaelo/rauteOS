@@ -1960,6 +1960,14 @@ def _link_issue_signals(
             session.rollback()
             _log.exception("issue linking for %r failed; skipping", name)
             continue
+        # The offer's matter check: one model call, only when negative coverage
+        # on two days was left ungrouped by its wording (another language, other
+        # words). Its verdict is stored so the issues page reads it for free.
+        try:
+            issues.judge_matter(session, client, now=now)
+        except Exception:  # noqa: BLE001 — an offer is never worth a failed sweep
+            session.rollback()
+            _log.exception("issue matter check for %r failed; skipping", name)
     if attached:
         _log.info("attached %d signal(s) to open issues", attached)
     return attached

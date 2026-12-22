@@ -80,11 +80,22 @@ _PROMPT_RESOURCE = "prompts/issue_link.txt"
 #: reason reads differently from a consultant's.
 ATTACHED_BY_MODEL = "modell"
 
-#: How far back a repetition is looked for, in days. The same seven the band's
-#: own repetition (:data:`newspulse.reputation.REPETITION_DAYS`) reads over, and
-#: for the same reason: a matter being carried shows inside a week, and two
-#: unrelated bad Tuesdays two months apart are not one matter.
-REPETITION_DAYS = 7
+#: How far back a repetition is looked for, in days. Was seven, the band's own
+#: window (:data:`newspulse.reputation.REPETITION_DAYS`), until 22.12.2026: the
+#: Zenchef breach ran from 2 to 4 December and came back on the 21st, and a week
+#: never sees a matter that returns after a fortnight, which is exactly the
+#: thing that gets three weeks old.
+REPETITION_DAYS = 30
+
+#: A repetition is offered only while it is still being carried: one of its
+#: pieces must be this recent. A month-old wave with nothing since is history,
+#: not something to watch.
+FRESH_DAYS = 7
+
+#: Where the morning's matter check (:func:`judge_matter`) keeps its verdict,
+#: per mandate, so the page reads it without a model call.
+_MATTER_KEY = "issue-matter:{client_id}"
+_MATTER_PROMPT = "prompts/issue_matter.txt"
 
 #: How far back a *dated* market signal is read when the repetition's second
 #: half is one. Wider than the coverage window because a consultation found
@@ -316,7 +327,7 @@ def _attached_signal_ids(
 
 
 def propose(
-    session: Session, client: Client, *, now: dt.datetime | None = None
+    session: Session, client: Client, *, now: dt.datetime | None = None, judged: bool = True
 ) -> IssueProposal | None:
     """Offer an issue for this mandate, or ``None``. Writes nothing at all.
 
@@ -340,6 +351,7 @@ def propose(
     """
     reference = now or dt.datetime.now(dt.UTC)
     since = reference - dt.timedelta(days=REPETITION_DAYS)
+    fresh = reference - dt.timedelta(days=FRESH_DAYS)
     articles = _negative_rows(session, client, since=since, until=reference)
     if not articles:
         return None
@@ -375,6 +387,8 @@ def propose(
         dated = next((row for row in members if row.signal is not None), None)
         if len(days) < 2 and dated is None:
             continue
+        if not any(row.happened_at >= fresh for row in press):
+            continue
         lead = press[0]
         return IssueProposal(
             client_id=client.id,
@@ -387,7 +401,127 @@ def propose(
             signal_id=dated.signal.id if dated is not None else None,
             signal_title=dated.headline if dated is not None else "",
         )
-    return None
+    # The wording did not group them. The morning's matter check may have: the
+    # same breach in English on Monday and in German two weeks later shares no
+    # headline words, and is still one matter.
+    if not judged:
+        return None
+    return _judged_proposal(session, client, articles, spoken_for, fresh=fresh)
+
+
+def _matter_rows(rows: list[_Row], spoken_for: set[int]) -> list[_Row]:
+    """The negative pieces a matter check may group: not already spoken for."""
+    return [row for row in rows if row.article is not None and row.article.id not in spoken_for]
+
+
+def _worth_asking(rows: list[_Row], *, fresh: dt.datetime) -> bool:
+    """Two pieces on two days, one of them recent: the least a repetition is."""
+    return (len({_local_day(row.happened_at) for row in rows}) >= 2
+            and any(row.happened_at >= fresh for row in rows))
+
+
+def _stored_matter(session: Session, client: Client) -> dict | None:
+    from .models import Setting
+    row = session.get(Setting, _MATTER_KEY.format(client_id=client.id))
+    try:
+        return json.loads(row.value) if row is not None and row.value else None
+    except json.JSONDecodeError:
+        return None
+
+
+def _judged_proposal(
+    session: Session, client: Client, articles: list[_Row], spoken_for: set[int], *, fresh: dt.datetime
+) -> IssueProposal | None:
+    """The offer the stored matter check supports, or ``None``. Writes nothing."""
+    stored = _stored_matter(session, client)
+    if not stored or not stored.get("group") or not stored.get("reason"):
+        return None
+    wanted = set(stored["group"])
+    if wanted & spoken_for:
+        # One of the matter's pieces was dismissed or already hangs on an
+        # issue: the whole matter is spoken for, as a clustered story is.
+        return None
+    group = [row for row in _matter_rows(articles, spoken_for) if row.article.id in wanted]
+    if len(group) < 2 or not _worth_asking(group, fresh=fresh):
+        return None
+    lead = group[0]  # importance first, the clusterer's protocol
+    return IssueProposal(
+        client_id=client.id,
+        article_id=lead.article.id,
+        headline=lead.headline,
+        kind=Repetition.ZWEITER_TAG,
+        days=len({_local_day(row.happened_at) for row in group}),
+        outlets=len({outlets.normalize_outlet(row.source) for row in group if row.source}),
+        article_ids=tuple(row.article.id for row in group),
+        signal_id=None,
+        signal_title="",
+    )
+
+
+class MatterVerdict(BaseModel):
+    """The model's answer: which numbered pieces are one matter, and why."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    gruppe: list[int] = []
+    begruendung: str = ""
+
+
+def judge_matter(
+    session: Session, client: Client, *, invoke=None, now: dt.datetime | None = None
+) -> bool:
+    """Ask once whether the mandate's negative pieces are one matter; store it.
+
+    Runs in the morning sweep, never on a page view. Only when the wording left
+    at least two negative pieces on two days ungrouped, one of them recent, and
+    only when that set changed since the last answer: an unchanged set is not
+    asked again. Returns whether the model was asked.
+    """
+    from .models import Setting
+    reference = now or dt.datetime.now(dt.UTC)
+    fresh = reference - dt.timedelta(days=FRESH_DAYS)
+    if propose(session, client, now=reference, judged=False) is not None:
+        return False  # the wording already offers one
+    articles = _negative_rows(session, client, since=reference - dt.timedelta(days=REPETITION_DAYS), until=reference)
+    attached, dismissed = _spoken_for(session, client, [row.article.id for row in articles])
+    stored = _stored_matter(session, client) or {}
+    # A matter somebody dismissed or opened stays settled: its other pieces are
+    # not offered again under a new grouping.
+    silenced = set(stored.get("silenced", []))
+    if set(stored.get("group", [])) & (attached | dismissed):
+        silenced |= set(stored["group"])
+    rows = [row for row in _matter_rows(articles, attached | dismissed) if row.article.id not in silenced]
+    if not _worth_asking(rows, fresh=fresh):
+        return False
+    asked = sorted(row.article.id for row in rows)
+    if stored.get("asked") == asked:
+        return False
+    numbered = sorted(rows, key=lambda row: row.happened_at)
+    lines = "\n".join(
+        f"{index}. {row.happened_at:%d.%m.%Y}: {row.headline}" + (f" ({row.source})" if row.source else "")
+        for index, row in enumerate(numbered, start=1)
+    )
+    text = resources.files("newspulse").joinpath(_MATTER_PROMPT).read_text("utf-8")
+    prompt = Template(brain.compose(text)).substitute(client_name=client.name, articles=lines)
+    resolved = invoke if invoke is not None else invoke_with_fallback
+    try:
+        raw = resolved(prompt, timeout=config.ANALYZER_TIMEOUT)
+        verdict = MatterVerdict.model_validate(json.loads(strip_code_fence(raw)))
+    except Exception as exc:  # noqa: BLE001 — a check that fails offers nothing
+        _log.warning("issue matter check for %r failed: %s; offering nothing", client.name, exc)
+        return True
+    picked = [numbered[n - 1].article.id for n in verdict.gruppe if 1 <= n <= len(numbered)]
+    reason = prose.plain(verdict.begruendung.strip())
+    value = json.dumps({"asked": asked, "group": sorted(set(picked)) if reason else [], "reason": reason,
+                        "silenced": sorted(silenced)})
+    key = _MATTER_KEY.format(client_id=client.id)
+    row = session.get(Setting, key)
+    if row is None:
+        session.add(Setting(key=key, value=value))
+    else:
+        row.value = value
+    session.commit()
+    return True
 
 
 def _named(by: str) -> str:
@@ -1181,6 +1315,7 @@ def history(session: Session, client: Client) -> list[Issue]:
 __all__ = [
     "ATTACHED_BY_MODEL",
     "LINK_WINDOW",
+    "FRESH_DAYS",
     "REPETITION_DAYS",
     "SIGNAL_LOOKBACK_DAYS",
     "IssueProposal",
@@ -1198,6 +1333,7 @@ __all__ = [
     "link_signals",
     "open_issues",
     "propose",
+    "judge_matter",
     "signal_date",
     "suggest",
     "update_details",

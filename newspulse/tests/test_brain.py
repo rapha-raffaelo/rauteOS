@@ -403,6 +403,8 @@ CARRIED_BEFORE = {
     "newsjack.txt": set(),
     # New with RIS-02: the issue-link verdict. No "before" to carry.
     "issue_link.txt": set(),
+    # New 22.12.2026: one matter across languages for the issue offer.
+    "issue_matter.txt": set(),
     # New with RIS-03: the stakeholder map and its selection. No "before".
     "stakeholder_map.txt": set(),
     "stakeholder_select.txt": set(),
@@ -578,6 +580,9 @@ ADDED_IN_MIGRATION = {
     # in-doubt answer is no. house_style is absent on purpose: the sentence
     # lands on an internal register row, not in a text that leaves the house.
     "issue_link.txt": {"no_invention", "evidence", "false_alarm"},
+    # The issue offer's matter check: the same three for the same reasons. A
+    # wrong group offers a false issue; in doubt the group is empty.
+    "issue_matter.txt": {"no_invention", "evidence", "false_alarm"},
     # The stakeholder map's proposal (RIS-03). no_invention is the whole
     # safety posture — a guessed contact gets called the one evening it
     # matters, so the prompt forbids names outright and the code drops them

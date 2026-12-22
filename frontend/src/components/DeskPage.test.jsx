@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
-import { DeskPage, briefing, firstName } from './DeskPage.jsx';
+import { DeskPage, briefing, firstName, cacheDesk, deskCacheKey, readCachedDesk } from './DeskPage.jsx';
 
 vi.mock('./NewsRefresh.jsx',()=>({NewsRefresh:()=>null}));
 
@@ -185,4 +185,44 @@ it('expands all waiting replies rather than routing the count to only one item',
  const links=within(screen.getByRole('region',{name:'Offene Rückmeldungen'})).getAllByRole('link');
  expect(links.map(link=>link.getAttribute('href'))).toEqual(in_flight.slice(0,2).map(item=>item.href));
  expect(screen.queryByText('Noch ein Entwurf')).toBeNull();
+});
+
+describe('Desk cache', () => {
+  const signIn = (user) => {
+    const tag = document.createElement('script');
+    tag.id = 'react-shell-data'; tag.type = 'application/json'; tag.textContent = JSON.stringify({user});
+    document.body.appendChild(tag);
+    return () => tag.remove();
+  };
+  afterEach(() => window.localStorage.clear());
+
+  it('paints the last Desk at once and replaces it with the fresh one', async () => {
+    const leave = signIn('R.Mankopf@raute-kopf.com');
+    cacheDesk({...empty, decisions_open: 5}, deskCacheKey());
+    let answer; vi.stubGlobal('fetch', vi.fn(() => new Promise((resolve) => { answer = resolve; })));
+    render(<DeskPage />);
+    expect(screen.queryByText('Desk wird geladen…')).toBeNull();
+    expect(screen.getByText('Noch kein Mandant angelegt.')).toBeTruthy();
+    answer(reply({...empty, decisions_open: 2}));
+    await waitFor(() => expect(readCachedDesk().decisions_open).toBe(2));
+    leave();
+  });
+
+  it('keeps one person\'s Desk from another and forgets a day-old one', () => {
+    cacheDesk(empty, deskCacheKey('r.mankopf@raute-kopf.com'), 0);
+    expect(readCachedDesk(deskCacheKey('l.neurauter@raute-kopf.com'), 1)).toBeNull();
+    expect(readCachedDesk(deskCacheKey('r.mankopf@raute-kopf.com'), 1)).toEqual(empty);
+    expect(readCachedDesk(deskCacheKey('r.mankopf@raute-kopf.com'), 25 * 3600e3)).toBeNull();
+    expect(deskCacheKey('')).toBe('');
+  });
+
+  it('drops the saved Desk when the session has ended', async () => {
+    const leave = signIn('r.mankopf@raute-kopf.com');
+    cacheDesk(empty, deskCacheKey());
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply({}, 401)));
+    render(<DeskPage />);
+    await screen.findByText('Sitzung abgelaufen.');
+    expect(readCachedDesk()).toBeNull();
+    leave();
+  });
 });
