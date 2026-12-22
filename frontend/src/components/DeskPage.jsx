@@ -72,15 +72,14 @@ export function DeskPage({ translations = {}, language = 'de' }) {
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [newsActive, setNewsActive] = useState(false);
-  const [ai, setAi] = useState(null), [writing, setWriting] = useState(false), [aiError, setAiError] = useState('');
+  const [ai, setAi] = useState(null), [aiError, setAiError] = useState('');
   const t = (text) => translations[text] ?? text;
   useEffect(() => {
     const controller = new AbortController();
     setError(null);
     fetchDesk(controller.signal).then(async (fresh) => {
-      setBoard(fresh); cacheDesk(fresh); setAi(null); setAiError(''); setWriting(false);
+      setBoard(fresh); cacheDesk(fresh); setAi(null); setAiError('');
       if (fresh.briefing_ai?.kind === 'decision_support' || !(fresh.decisions_open || fresh.tasks?.length)) return;
-      setWriting(true);
       try {
         const result = await writeBriefing(controller.signal);
         if (!controller.signal.aborted && result?.kind === 'decision_support') {
@@ -88,7 +87,7 @@ export function DeskPage({ translations = {}, language = 'de' }) {
         }
       } catch (err) {
         if (!controller.signal.aborted) setAiError('Die automatische Entscheidungsvorlage ist gerade nicht verfügbar. Die offenen Vorgänge bleiben unten sichtbar.');
-      } finally { if (!controller.signal.aborted) setWriting(false); }
+      }
     }).catch((err) => {
       if (controller.signal.aborted) return;
       if (err.message === 'auth') { try { window.localStorage.removeItem(deskCacheKey()); } catch { /* blocked */ } }
@@ -181,7 +180,7 @@ export function DeskPage({ translations = {}, language = 'de' }) {
             <dt>Noch zu klären</dt><dd>{written.missing}</dd></dl>
             <small>Automatisch erstellt · Die Entscheidung bleibt bei dir.</small>
           </details>
-        </div> : <><p>{brief.rest}</p>{writing && <p role="status">RAUTE erstellt die Entscheidungsvorlage…</p>}</>}
+        </div> : <p>{brief.rest}</p>}
         {aiError && <p role="alert">{aiError}</p>}
         <div className="desk-focus__actions">
           <a className="btn btn--ghost" href="/aufgaben?workspace=decisions">{t('Entscheidungen ansehen')}</a>

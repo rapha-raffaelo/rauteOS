@@ -364,3 +364,14 @@ body.raute-ui {
 .raute-ui .desk-decision dt { margin-top:12px; font-weight:600; }
 .raute-ui .desk-decision dd { margin:4px 0 0; color:var(--muted); }
 .raute-ui .desk-decision small { color:var(--muted); }
+
+.raute-ui .asset-sources { margin:16px 0 24px; font-size:13px; line-height:1.5; }
+.raute-ui .asset-sources h3 { margin:0 0 8px; font-size:14px; font-weight:600; }
+.raute-ui .asset-sources h3 span { color:var(--muted); font-weight:400; margin-left:6px; }
+.raute-ui .asset-sources ul { list-style:none; padding:0; margin:0; }
+.raute-ui .asset-sources li+li { margin-top:8px; }
+.raute-ui .asset-sources a { overflow-wrap:anywhere; text-decoration:underline; text-underline-offset:3px; }
+.raute-ui .asset-sources small { display:block; color:var(--muted); }
+.raute-ui .asset-sources p { margin:0; color:var(--muted); }
+.raute-ui .asset-sources summary { margin-top:8px; cursor:pointer; }
+.raute-ui .asset-editor > .asset-sources { margin:0; padding:16px 22px; border-bottom:1px solid var(--line); }

@@ -75,3 +75,8 @@ visible. The same eligibility rule filters Desk approval decisions.
 Decision support shows a three-line recommendation preview by default. Native
 details exposes the full decision, options and missing facts on demand. New
 recommendations use at most two short sentences and plain language.
+
+Assets display original topic sources before the asset list, and separately the
+source snapshot stored for each asset. Missing historical snapshots are explicit;
+topic links are not retroactively presented as asset evidence. The Desk generates
+decision support silently without a generation-status message.

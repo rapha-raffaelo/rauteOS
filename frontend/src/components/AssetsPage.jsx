@@ -86,6 +86,28 @@ function textStatus(text,{dirty=false,readOnly=false}={}){
 }
 const discardChanges=()=>window.confirm('Du hast ungespeicherte Änderungen am Asset. Änderungen verwerfen und wechseln?');
 
+export function AssetSources({items=[],title='Quellen zum Thema',empty='Keine Quellen zu diesem Thema hinterlegt.'}){
+ const seen=new Set();
+ const sources=items.filter(source=>{
+  if(!source || typeof source!=='object')return false;
+  const key=source.url||source.title;
+  if(!key||seen.has(key))return false;
+  seen.add(key);return true;
+ });
+ function sourceItem(source,index){
+  let url;
+  try {const parsed=new URL(source.url);if(['https:','http:'].includes(parsed.protocol))url=parsed.href;}catch{/* A missing link is shown as text. */}
+  const date=source.published_at?new Date(source.published_at):null;
+  const label=source.title||source.source||url||'Quelle ohne Titel';
+  return <li key={source.url||index}>{url?<a href={url} target="_blank" rel="noreferrer">{label}</a>:<span>{label}</span>}
+   <small>{[source.source,date&&!Number.isNaN(date.getTime())?date.toLocaleDateString('de-DE'):null,!url?'Kein Original-Link hinterlegt':null].filter(Boolean).join(' · ')}</small></li>;
+ }
+ return <section className="asset-sources" aria-label={title}>
+  <h3>{title}{sources.length>0&&<span> {sources.length}</span>}</h3>
+  {sources.length?<><ul>{sources.slice(0,3).map(sourceItem)}</ul>{sources.length>3&&<details><summary>Weitere {sources.length-3} Quellen</summary><ul>{sources.slice(3).map(sourceItem)}</ul></details>}</>:<p>{empty}</p>}
+ </section>;
+}
+
 export function Editor({text,path,onSaved,exportBase,onCheck,checking=false,busy=false,client={},readOnly=false,onDirtyChange,workflowHref}){
  const logoImage=useRef(null);
  const [title,setTitle]=useState(text.title),[body,setBody]=useState(text.body);
@@ -124,6 +146,7 @@ export function Editor({text,path,onSaved,exportBase,onCheck,checking=false,busy
   </header>
   {error&&<p className="twin-error" role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
   {exportBase&&released&&<DriveStatus base={exportBase} drive={driveDoc} setDrive={setDriveDoc}/>}
+  <AssetSources items={text.evidence_sources||[]} title="Quellen zum Asset" empty="Für dieses Asset ist keine eigene Quellenliste gespeichert."/>
   <div className="asset-doc">
    <div className="asset-doc__head">
     {logo==='keiner'?<span/>:logoSrc?<img ref={logoImage} className="asset-doc__logo" src={logoSrc} alt={logo==='kunde'?`Logo ${client.name||''}`:'raute+kopf'}/>
@@ -242,6 +265,7 @@ export function Workspace({clientId,client={},kind,identity,initialText='',embed
    {!inactive&&!closed&&<><a className="btn" href={`${workflowBase}&step=freigabe`}>Freigaben</a><a className="btn" href={`${workflowBase}&step=pitches`}>Pitches & Versand</a></>}
    </div>
   </header>}
+  <AssetSources items={detail.sources||[]}/>
   {error&&<p className="twin-error" role="alert">{error}</p>}
   {notice&&<p role="status" className="topic-notice">{notice}</p>}
   {visible&&working&&!progressHidden&&<WritingProgress kind={startingOperation?writingKind:data.latest.kind} operation={operation} briefing={startingOperation==='generate'||data.latest?.briefing?.status==='checking'} error={error} onDismiss={()=>setProgressHidden(true)}/>}
