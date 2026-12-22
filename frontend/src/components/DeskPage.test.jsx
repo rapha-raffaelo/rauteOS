@@ -86,7 +86,7 @@ describe('Desk', () => {
     const {container} = render(<DeskPage />);
     await screen.findByText('Pitch');
     const hrefs = [...container.querySelectorAll('.desk-focus__figures a.desk-focus__row')].map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['/aufgaben?board=all', '/aufgaben?workspace=decisions', '/today', '#mandanten']);
+    expect(hrefs).toEqual(['/aufgaben?board=all', '/aufgaben?workspace=decisions', '#mandanten']);
     expect(screen.queryByRole('button', {name: 'Erledigt: Pitch'})).toBeNull();
     expect(screen.getByRole('link', {name: /Pitch/}).getAttribute('href')).toBe('/aufgaben#task-4');
     const decision = screen.getByRole('link', {name: /Brief.*Prüfen/});

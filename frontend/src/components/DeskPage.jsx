@@ -124,7 +124,6 @@ export function DeskPage({ translations = {}, language = 'de' }) {
     ['Entscheidungen offen', board.decisions_open,
       customer.length ? `${customer.length} ${t('davon beim Kunden')}` : t('Nichts blockiert'), customer.length > 0,
       '/aufgaben?workspace=decisions'],
-    ['Offene Chancen', board.opportunities, t('Fenster noch offen'), false, '/today'],
     ['Actions diesen Monat', board.actions_month, t('abgeliefert und nachgetragen'), false, '#mandanten'],
   ];
 
