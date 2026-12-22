@@ -287,7 +287,8 @@ function Board({ tasks, d, list, selectedId, createStatus, onCreate, filters, on
   </>;
 }
 
-export function TasksPage({ data: d }) {
+export function TasksPage({ data }) {
+  const d = {...data, boards: data.boards?.map(board => ({...board, name: board.name.replace(/^Sales\s*💸\s*$/u, "Sales")}))};
   const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
   const [filters, setFilters] = useState(() => readTaskFilters(params));
   const list = filters.view;
