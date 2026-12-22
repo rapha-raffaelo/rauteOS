@@ -165,7 +165,7 @@ _FORBIDDEN = 403
 # thing left that still leads anywhere.
 DEPLOYMENT_DOC_PATH = "newspulse/docs/deployment.md"
 DEPLOYMENT_DOC_URL = (
-    f"https://github.com/rapha-raffaelo/pr-scanner/blob/main/{DEPLOYMENT_DOC_PATH}"
+    f"https://github.com/rapha-raffaelo/rauteOS/blob/main/{DEPLOYMENT_DOC_PATH}"
     "#the-mailbox-gmail"
 )
 

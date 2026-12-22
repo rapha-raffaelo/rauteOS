@@ -1,6 +1,6 @@
 # PR #26 implementation review — 9 September 2026
 
-Reviewed [PR #26](https://github.com/rapha-raffaelo/pr-scanner/pull/26), all eight
+Reviewed [PR #26](https://github.com/rapha-raffaelo/rauteOS/pull/26), all eight
 specifications and the six-phase plan against `origin/main` at `c8bd17e`.
 This change implements the remaining frontend/API work in **Phase 0**. Phases
 1–5 are still separate work; this is not a completed product rewrite.
