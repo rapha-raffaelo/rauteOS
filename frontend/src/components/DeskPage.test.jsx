@@ -143,7 +143,10 @@ describe('Automatische Entscheidungsvorlage', () => {
     const fetch=vi.fn(url=>Promise.resolve(reply(url.endsWith('/briefing')?support:{...empty,decisions_open:1})));
     vi.stubGlobal('fetch',fetch);
     render(<DeskPage/>);
-    await screen.findByText(support.recommendation);
+    await screen.findAllByText(support.recommendation);
+    const details = screen.getByText('Details zur Entscheidung').closest('details');
+    expect(details.open).toBe(false);
+    expect(within(details).getByText(support.missing)).toBeTruthy();
     expect(fetch.mock.calls.filter(([url])=>url.endsWith('/briefing'))).toHaveLength(1);
     expect(screen.queryByRole('button',{name:'Neu formulieren'})).toBeNull();
     expect(screen.queryByRole('link',{name:'Briefing vertiefen'})).toBeNull();
@@ -153,7 +156,7 @@ describe('Automatische Entscheidungsvorlage', () => {
     const support={kind:'decision_support',decision:'Freigabe klären',options:['Abwarten'],recommendation:'Kundenantwort abwarten.',missing:'Kundenantwort'};
     const fetch=vi.fn(()=>Promise.resolve(reply({...empty,decisions_open:1,briefing_ai:support})));
     vi.stubGlobal('fetch',fetch);render(<DeskPage/>);
-    await screen.findByText(support.recommendation);
+    await screen.findAllByText(support.recommendation);
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 });

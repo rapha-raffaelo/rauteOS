@@ -172,16 +172,20 @@ export function DeskPage({ translations = {}, language = 'de' }) {
       <div className="desk-focus__copy">
         <h2>{brief.lead}</h2>
         {written ? <div className="desk-decision" aria-label="Entscheidungsvorlage">
-          <p>{written.decision}</p>
-          <dl><dt>Optionen</dt><dd><ul>{written.options.map((option,index)=><li key={index}>{option}</li>)}</ul></dd>
-          <dt>Empfehlung</dt><dd>{written.recommendation}</dd>
-          <dt>Noch zu klären</dt><dd>{written.missing}</dd></dl>
+          <p className="desk-decision__preview">{written.recommendation}</p>
+          <details>
+            <summary>Details zur Entscheidung</summary>
+            <p>{written.decision}</p>
+            <dl><dt>Empfehlung</dt><dd>{written.recommendation}</dd>
+            <dt>Optionen</dt><dd><ul>{written.options.map((option,index)=><li key={index}>{option}</li>)}</ul></dd>
+            <dt>Noch zu klären</dt><dd>{written.missing}</dd></dl>
+            <small>Automatisch erstellt · Die Entscheidung bleibt bei dir.</small>
+          </details>
         </div> : <><p>{brief.rest}</p>{writing && <p role="status">RAUTE erstellt die Entscheidungsvorlage…</p>}</>}
         {aiError && <p role="alert">{aiError}</p>}
         <div className="desk-focus__actions">
-          <a className="btn btn--go" href="/aufgaben?workspace=decisions">{t('Entscheidungen ansehen')}</a>
+          <a className="btn btn--ghost" href="/aufgaben?workspace=decisions">{t('Entscheidungen ansehen')}</a>
         </div>
-        {written && <small>Automatisch erstellt · Die Entscheidung bleibt bei dir.</small>}
       </div>
       <div className="desk-focus__figures">{stats.map(([label, value, hint, bad, href]) => <a className="desk-focus__row" href={href} key={label}>
         <strong>{value}</strong><span><b>{t(label)}</b><small className={bad ? 'is-due' : undefined}>{hint}</small></span>

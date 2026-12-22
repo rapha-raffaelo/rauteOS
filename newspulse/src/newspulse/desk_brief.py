@@ -64,9 +64,11 @@ Entscheidung oder fällige Aufgabe aus den Angaben. Keine allgemeine Tageszusamm
 Gib ausschließlich ein JSON-Objekt mit diesen Feldern aus:
 {{"decision":"Was ist jetzt zu entscheiden? Mit Mandant und konkretem Anlass.",
 "options":["Option 1 mit Konsequenz", "Option 2 mit Konsequenz"],
-"recommendation":"Klare Empfehlung mit Begründung und nächstem Schritt.",
+"recommendation":"Mandant und nächster Schritt in höchstens zwei kurzen Sätzen, maximal 220 Zeichen.",
 "missing":"Was muss Lucas vor der Entscheidung noch wissen oder prüfen?"}}
-Maximal 150 Wörter insgesamt. Erfinde nichts: keine Tatsachen, Termine, Quellen,
+Maximal 85 Wörter insgesamt. Klare Alltagssprache, keine internen Codes wie DATA_REQUEST,
+keine langen Guideline-Verweise. Die Empfehlung steht allein im Dashboard und muss
+ohne die übrigen Felder verständlich sein. Erfinde nichts: keine Tatsachen, Termine, Quellen,
 Kundenpositionen oder bereits erteilten Freigaben. Empfehlungen sind Vorschläge,
 keine Beschlüsse. Bei kundenfreigabe liegt die Freigabe beim Kunden: Lucas darf
 sie nicht ersetzen. Eine Artikelüberschrift belegt weder eine Unternehmensnennung

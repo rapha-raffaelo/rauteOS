@@ -71,3 +71,7 @@ Only explicitly requested, edited or approved/released texts qualify for the
 asset/approval list; moving or starring an automatic card does not qualify it.
 Existing hidden card history is preserved, and manually created tasks remain
 visible. The same eligibility rule filters Desk approval decisions.
+
+Decision support shows a three-line recommendation preview by default. Native
+details exposes the full decision, options and missing facts on demand. New
+recommendations use at most two short sentences and plain language.
