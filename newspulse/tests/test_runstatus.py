@@ -62,7 +62,7 @@ def test_idle_pages_show_neither_spinner_nor_poll(client):
 
 def test_a_running_sweep_keeps_legacy_page_status_visible(client, running):
     """Removing the global trigger must preserve the live status and polling."""
-    for path in ("/", "/today"):
+    for path in ("/portfolio", "/today"):
         body = rendered(client.get(path))
         assert 'class="spinner"' in body, path
         assert "Aktualisierung läuft…" in body, path
