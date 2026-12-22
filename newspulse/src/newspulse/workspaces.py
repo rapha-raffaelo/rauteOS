@@ -192,6 +192,15 @@ def _origin(kind,row,workspace):
     return 'anlass'
 
 
+def unqualified_fallback(workspace):
+    """Legacy forced daily questions are not qualified topic recommendations."""
+    if workspace is None or workspace.status != 'draft':
+        return False
+    data=workspace.data or {}
+    return bool(data.get('daily_research_question') and not data.get('starred_by')
+                and not data.get('workflow'))
+
+
 def listings(session,client_id):
     result=[]
     workspaces={(w.context_kind,w.context_id):w for w in session.scalars(select(OpportunityWorkspace).where(OpportunityWorkspace.client_id==client_id))}
@@ -206,6 +215,10 @@ def listings(session,client_id):
         else:stmt=stmt.where(model.newsjack_id.is_(None))
         for row in session.scalars(stmt.order_by(order.desc()).limit(100)):
             workspace=workspaces.get((kind,row.id))
+            if unqualified_fallback(workspace):
+                from .worklists import worked_on
+                if not any(worked_on(asset) for asset in assets_by_angle[workspace.angle_id]) and not any(letter.independent_draft or letter.client_ok_at or letter.released_at for letter in letters_by_angle[workspace.angle_id]):
+                    continue
             article=session.get(Article,row.article_id) if kind=='detected' else None
             # The story it rests on: the detected one's own article, or the
             # first market report an impulse cites. Shown on the card's hover.

@@ -80,3 +80,10 @@ Assets display original topic sources before the asset list, and separately the
 source snapshot stored for each asset. Missing historical snapshots are explicit;
 topic links are not retroactively presented as asset evidence. The Desk generates
 decision support silently without a generation-status message.
+
+Topic selection no longer forces a daily research question after an empty or
+failed relevance review. Quality criteria require a concrete client connection,
+substantial news value and a distinct contribution. Current weak news cannot
+displace all older recent material. Untouched legacy forced questions are hidden
+from topic recommendations and counts; deliberate activation or text work remains
+accessible and stored records are retained.

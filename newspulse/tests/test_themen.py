@@ -454,7 +454,7 @@ def test_new_news_bypasses_cooldown_and_existing_topics_with_actionable_agenda(s
 
 
 @pytest.mark.parametrize('reply', ['empty', 'failure', 'invalid'])
-def test_today_always_gets_a_source_backed_research_question(session, mandate, reply):
+def test_today_does_not_force_a_topic_when_relevance_is_missing_or_review_fails(session, mandate, reply):
     from newspulse import topic_suggestions, config
     article = _article(session, 'Neue Entscheidung', 'https://ex.de/today', radar=mandate)
     now = dt.datetime(2026, 11, 18, 12, tzinfo=dt.UTC)
@@ -466,18 +466,9 @@ def test_today_always_gets_a_source_backed_research_question(session, mandate, r
         return '{"topics": [], "note": "Kundenbezug offen"}'
     lease = topic_suggestions.claim(session, mandate.id, now=now)
     topic_suggestions.generate(session, mandate.id, lease, invoke=invoke)
-    angle = session.query(Angle).one()
-    assert angle.subject == 'Tagesanlass prüfen: Neue Entscheidung'
-    assert angle.article_ids == [article.id]
-    assert 'noch offen' in angle.credibility
-    assert len(topic_suggestions.agenda_steps(session, mandate.id)[0]['next_steps']) == 3
-    assert topic_suggestions.state(session, mandate.id)['status'] == 'ready'
-    # Refreshing cannot recreate it after the user dismisses it.
-    angle.dismissed_at = now
-    session.commit()
-    lease = topic_suggestions.claim(session, mandate.id, now=now+dt.timedelta(hours=7))
-    topic_suggestions.generate(session, mandate.id, lease, invoke=invoke)
-    assert session.query(Angle).count() == 1
+    assert session.query(Angle).count() == 0
+    assert topic_suggestions.agenda_steps(session, mandate.id) == []
+    assert topic_suggestions.state(session, mandate.id)['status'] == ('empty' if reply == 'empty' else 'failed')
 
 
 def test_topics_sort_by_visible_news_date_not_generation_time(session, mandate):
@@ -548,3 +539,41 @@ def test_today_hides_section_url_duplicates_and_marks_both_copies(session, manda
     assert response.status_code==200
     session.expire_all()
     assert session.query(Analysis).filter_by(article_id=copy.id).one().triage_state==TriageState.GELESEN
+
+
+def test_forced_legacy_questions_are_hidden_but_deliberate_work_is_preserved(session, mandate):
+    from newspulse import workspaces, desk, topic_suggestions
+    from newspulse.models import OpportunityWorkspace, Asset
+    angle=Angle(client_id=mandate.id,subject='Tagesanlass prüfen: Dortmunder Kultbar schließt',message='Bezug offen',context='Radar')
+    session.add(angle);session.flush()
+    workspace=OpportunityWorkspace(client_id=mandate.id,context_kind='developed',context_id=angle.id,angle_id=angle.id,
+        status='draft',data={'daily_research_question':True,'next_steps':['Bezug prüfen']})
+    session.add(workspace);session.commit()
+    assert workspaces.listings(session, mandate.id) == []
+    assert desk._chances(session,{mandate.id:mandate}) == []
+    assert topic_suggestions.agenda_steps(session,mandate.id) == []
+    assert session.get(Angle,angle.id) is not None
+    # An automatic default draft does not qualify as deliberate development.
+    asset=Asset(client_id=mandate.id,angle_id=angle.id,kind='statement',title='Entwurf',body='Text')
+    session.add(asset);session.commit()
+    assert workspaces.listings(session,mandate.id) == []
+    asset.edited_at=dt.datetime.now(dt.UTC);session.commit()
+    assert len(workspaces.listings(session,mandate.id)) == 1
+    asset.edited_at=None;workspace.status='active';session.commit()
+    assert len(workspaces.listings(session,mandate.id)) == 1
+
+
+def test_weak_today_news_does_not_displace_substantive_yesterday_news(session,mandate):
+    from newspulse import topic_suggestions
+    now=dt.datetime(2026,12,22,12,tzinfo=dt.UTC)
+    weak=_article(session,'Kultbar schließt','https://ex.de/bar',radar=mandate)
+    strong=_article(session,'Neue Versorgungsstudie','https://ex.de/care-study',radar=mandate)
+    weak.published_at=now-dt.timedelta(hours=1)
+    strong.published_at=now-dt.timedelta(days=1)
+    session.commit()
+    def invoke(prompt,**kwargs):
+        assert '[0]' in prompt and 'Kultbar schließt' in prompt
+        assert '[1]' in prompt and 'Neue Versorgungsstudie' in prompt
+        return json.dumps({'topics':[dict(title='Versorgung einordnen',pitch='Studie einordnen',situation='Versorgungsdaten',relevance='Medizinische Versorgung',evidence=[1])]})
+    topic_suggestions.generate(session,mandate.id,topic_suggestions.claim(session,mandate.id,now=now),invoke=invoke)
+    assert session.query(Angle).one().article_ids == [strong.id]
