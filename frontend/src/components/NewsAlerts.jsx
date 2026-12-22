@@ -29,8 +29,8 @@ export default function NewsAlerts({path=''}){
  return <aside className="news-alert-popup" aria-label={`Gebündelte Alerts für ${item.client_name}`}>
   <header><strong>{item.client_name} · Kundennews</strong><button type="button" aria-label="Hinweis schließen" onClick={dismiss}>×</button></header>
   <div role="status"><h2>{item.title}</h2><p>{item.count} Alerts zu diesem Ereignis · letzte 24 Stunden</p></div>
-  <details><summary>Meldungen ansehen</summary><ul>{item.sources.map(source=><li key={source.id}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title} ↗</a><small>{source.source}</small></li>)}</ul></details>
-  <footer><a href={item.href} onClick={dismiss}>{item.link_label||'Zum Thema'} →</a><button type="button" onClick={dismiss}>Gelesen</button></footer>
+  <details><summary>Meldungen ansehen</summary><ul>{item.sources.map(source=><li key={source.id}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a><small>{source.source}</small></li>)}</ul></details>
+  <footer><a href={item.href} onClick={dismiss}>{item.link_label||'Zum Thema'}</a><button type="button" onClick={dismiss}>Gelesen</button></footer>
   {items.length>1&&<small>{items.length-1} weitere Hinweise</small>}
  </aside>;
 }

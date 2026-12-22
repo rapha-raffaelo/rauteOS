@@ -152,7 +152,7 @@ export function DeskPage({ translations = {}, language = 'de' }) {
       <div className="brief__acts">
         <button type="button" className="brief__go" disabled={writing} onClick={phrase}>
           {t(writing ? 'RAUTE formuliert …' : written ? 'Neu formulieren' : 'KI-Briefing')}</button>
-        <a className="brief__go" href="/ask">{t('Briefing vertiefen')} →</a>
+        <a className="brief__go" href="/ask">{t('Briefing vertiefen')}</a>
       </div>
     </section>
 
@@ -172,7 +172,7 @@ export function DeskPage({ translations = {}, language = 'de' }) {
           {board.decisions.slice(0, Math.max(0, 6 - tasks.length)).map((item, index) => <a className="task" href={item.href} key={`${item.href}-${index}`}>
             <span className="task__b"><span className="task__t" title={item.title}>{item.title}</span>
               <span className="task__m">{item.client.name} · {item.since ? `${t('seit')} ${date(item.since)}` : t(KIND[item.kind])}{item.detail ? ` · ${item.detail}` : ''}</span></span>
-            <span className="task__review">{t('Prüfen')} →</span>
+            <span className="task__review">{t('Prüfen')}</span>
           </a>)}
           {!board.decisions.length && !tasks.length && <p className="pane__empty">{t('Nichts wartet auf eine Entscheidung.')}</p>}
         </Card>
@@ -210,7 +210,7 @@ export function DeskPage({ translations = {}, language = 'de' }) {
             {waiting.map((item,index)=><a className="task" href={item.href} key={`${item.href}-${index}`}>
               <span className="task__b"><span className="task__t">{item.title}</span>
                 <span className="task__m">{item.client.name}{item.since&&` · ${t('seit')} ${date(item.since)}`}</span></span>
-              <span aria-hidden="true">→</span>
+
             </a>)}
           </div></div>
         </details> : <Tile icon="media" title={t('Warten auf Antwort')} note={t('Keine offenen Rückmeldungen')}
@@ -249,14 +249,14 @@ export function DeskPage({ translations = {}, language = 'de' }) {
             <button type="submit" className="btn">{t('Eintragen')}</button>
           </form>
         </details>
-      </> : <p className="pane__empty">{t('Noch kein Mandant angelegt.')} <a href="/mandant/neu">{t('Mandant hinzufügen')} →</a></p>}
+      </> : <p className="pane__empty">{t('Noch kein Mandant angelegt.')} <a href="/mandant/neu">{t('Mandant hinzufügen')}</a></p>}
     </div>
   </>;
 }
 
 function Card({ title, link, children, actions }) {
   return <section className="dcard"><div className="dcard__h"><h2>{title}</h2>
-    <div style={{display:"flex",alignItems:"center",gap:12}}>{link && <a className="inline-link" href={link[0]}>{link[1]} →</a>}{actions}</div></div>
+    <div style={{display:"flex",alignItems:"center",gap:12}}>{link && <a className="inline-link" href={link[0]}>{link[1]}</a>}{actions}</div></div>
     <div className="dcard__b">{children}</div></section>;
 }
 

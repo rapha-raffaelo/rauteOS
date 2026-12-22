@@ -10,7 +10,7 @@ import { ClientLogo } from "./components/ClientLogo.jsx";
 export function ThemeSwitch() {
   // Match the document bootstrap: original black/lime unless light was chosen.
   const root = globalThis.document?.documentElement;
-  const [dark, setDark] = useState(root?.getAttribute("data-theme") !== "light");
+  const [dark, setDark] = useState(root?.getAttribute("data-theme") === "dark");
   function flip() {
     const next = dark ? "light" : "dark";
     root.setAttribute("data-theme", next);
@@ -190,8 +190,9 @@ export function Shell({ data, portals = true }) {
       }}
       style={{ display: "contents" }}
     >
-      <a className="side__brand" href="/">
-        <span className="side__mark" aria-hidden="true"></span>rauteOS
+      <a className="side__brand" href="/" aria-label="RauteOS – Startseite">
+        <img className="brand-wordmark" src="/static/brand/raute-kopf-wordmark.svg" alt="raute+kopf" width="148" height="28" />
+        <span className="brand-product">RauteOS</span>
       </a>
       <button
         ref={toggle}

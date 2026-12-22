@@ -57,7 +57,7 @@ export function Star({ clientId, articleId, thema }) {
       </button>
       {on && <a href={state.kind && state.context
         ? `/client/${clientId}/themen?kind=${state.kind}&context=${state.context}&step=anlass`
-        : `/client/${clientId}/themen`}>{t("In Themen →")}</a>}
+        : `/client/${clientId}/themen`}>{t("In Themen")}</a>}
       {error && <span role="alert" className="medien-star__error">{error}</span>}
     </span>
   );
@@ -259,7 +259,7 @@ export function ArchivePage({ data: d }) {
               ? `Noch keine Berichterstattung über ${client.name} gespeichert.`
               : t("Keine Artikel für die gewählten Filter.")}</p>
             {client && f.quelle === 'kunde' && d.counts?.keywords > 0 &&
-              <p><a href={archiveHref(base, f, { quelle: "keywords", page: "" })}>{d.counts.keywords} Meldungen zu den Keywords ansehen →</a></p>}
+              <p><a href={archiveHref(base, f, { quelle: "keywords", page: "" })}>{d.counts.keywords} Meldungen zu den Keywords ansehen</a></p>}
           </div>
         )}
         <nav className="pagination" aria-label="Medienseiten">
@@ -338,7 +338,7 @@ export function ArchivePage({ data: d }) {
                   <a
                     href={`${clientBase}/advice?eintrag=anlass-${o.angle_id}#impulse-${o.angle_id}`}
                   >
-                    {o.texts} Text(e) ansehen →
+                    {o.texts} Text(e) ansehen
                   </a>
                 ) : (
                   t("Kein Text entstanden.")

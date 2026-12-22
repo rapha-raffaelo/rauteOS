@@ -5,9 +5,9 @@ import {ClientOverview} from './ClientOverview.jsx';
 afterEach(cleanup);
 it('keeps the cockpit and integrates today company news',()=>{
  render(<ClientOverview clientId={9} data={{client:{id:9,name:'Zenchef'},today_news:{total:1,items:[{id:1,title:'Heutige Unternehmensnews',url:'https://example.com/news',source:'Zeitung',published_at:'2026-11-09T09:00:00Z',summary:'Neue Meldung'}]},opportunities:[{title:'Alte Story'}],texts:[]}}/>);
- expect(screen.getByText('Heutige Unternehmensnews ↗')).toBeTruthy();
+ expect(screen.getByText('Heutige Unternehmensnews')).toBeTruthy();
  for(const title of ['Laufende Themen','Nächste Schritte','Das Unternehmen','Aktuelle Texte','Alte Story','Leistungen · Quartal','Monitoring im Überblick','Letzte Aktivität'])expect(screen.getByText(title)).toBeTruthy();
- expect(screen.getByRole('link',{name:'Alle Medien →'}).getAttribute('href')).toBe('/client/9/medien');
+ expect(screen.getByRole('link',{name:'Alle Medien'}).getAttribute('href')).toBe('/client/9/medien');
 });
 it('shows an empty state when there are no news today',()=>{
  render(<ClientOverview clientId={9} data={{client:{name:'Zenchef'},today_news:{total:0,items:[]}}}/>);
@@ -17,7 +17,7 @@ it('tops a quiet day up with the archive\'s latest coverage, scored and dismissa
  const earlier=[{id:7,analysis_id:70,title:'Freedom24 plant Niederlassung in Genf',url:'https://moneycab.com/x',source:'Moneycab',
   published_at:'2026-11-04T13:43:00Z',summary:'Genf im ersten Quartal 2027',important:true,category:'wettbewerb',importance:7}];
  const {container}=render(<ClientOverview clientId={9} data={{client:{id:9,name:'Freedom24'},today_news:{total:0,items:[],earlier}}}/>);
- expect(screen.getByText('Freedom24 plant Niederlassung in Genf ↗')).toBeTruthy();
+ expect(screen.getByText('Freedom24 plant Niederlassung in Genf')).toBeTruthy();
  expect(screen.getByText('7/10')).toBeTruthy();
  expect(screen.getByText('Alert')).toBeTruthy();
  expect(screen.getByText(/04\.11\. · 14:43 · Moneycab/)).toBeTruthy();
@@ -53,6 +53,6 @@ it('opens draft topics for exploration and activated topics in Assets', () => {
  expect(screen.getByRole('link',{name:/Aktives Thema.*Zu den Assets/}).getAttribute('href')).toBe('/client/9/assets?kind=detected&context=13');
  expect(screen.queryByText('Abgeschlossenes Thema')).toBeNull();
  expect(screen.getByRole('link',{name:'+ Eigenes Thema'}).getAttribute('href')).toBe('/client/9/themen?develop=1');
- expect(screen.getByRole('link',{name:'Alle Themen →'}).getAttribute('href')).toBe('/client/9/themen');
- expect(screen.getByRole('link',{name:'KI-Sichtbarkeit ansehen →'}).getAttribute('href')).toBe('/client/9/ki');
+ expect(screen.getByRole('link',{name:'Alle Themen'}).getAttribute('href')).toBe('/client/9/themen');
+ expect(screen.getByRole('link',{name:'KI-Sichtbarkeit ansehen'}).getAttribute('href')).toBe('/client/9/ki');
 });

@@ -28,20 +28,20 @@ it('filters Themen and opens exploration at the Deep Dive instead of resuming As
  await screen.findByText('Online-Verschreibung');
  fireEvent.click(screen.getByRole('button',{name:'★ Aus Medien · 1'}));
  expect(screen.queryByText('Preise fallen')).toBeNull();
- const link=screen.getByRole('link',{name:'Thema erkunden →'});
+ const link=screen.getByRole('link',{name:'Thema erkunden'});
  fireEvent.mouseEnter(link);
  expect(screen.queryByRole('tooltip')).toBeNull();
  expect(link.getAttribute('href')).toBe('/client/1/themen?kind=developed&context=7&step=anlass');
  fireEvent.click(screen.getByRole('button',{name:'In Bearbeitung · 1'}));
- expect(screen.getByRole('link',{name:'Thema erkunden →'}).getAttribute('href')).toBe('/client/1/themen?kind=detected&context=3&step=anlass');
- expect(screen.queryByRole('link',{name:'Weiterarbeiten →'})).toBeNull();
+ expect(screen.getByRole('link',{name:'Thema erkunden'}).getAttribute('href')).toBe('/client/1/themen?kind=detected&context=3&step=anlass');
+ expect(screen.queryByRole('link',{name:'Weiterarbeiten'})).toBeNull();
 });
 
 it('offers exploration before activation while retaining deactivation for active topics',async()=>{
  const calls=routes({'/opportunities':board,'/agenda':{items:[]},'/opportunities/detected/3':{...detail,status:'active'},
  '/opportunities/detected/3/workflow':{...detail,status:'draft',workflow_summary:{label:'Deaktiviert'}}});
  render(<ThemenPage clientId={1}/>);
- expect(await screen.findAllByRole('link',{name:'Thema erkunden →'})).toHaveLength(2);
+ expect(await screen.findAllByRole('link',{name:'Thema erkunden'})).toHaveLength(2);
  expect(screen.queryByRole('button',{name:'Thema aktivieren'})).toBeNull();
  expect(calls.some(c=>c.url.endsWith('/activate'))).toBe(false);
  const card=document.getElementById('thema-detected-3');
@@ -58,8 +58,8 @@ it('draws the Agenda with a detail link instead of a hover note',async()=>{
  expect(await screen.findByRole('link',{name:'Fachtagung'})).toBeTruthy();
  expect(screen.getByText('02.12.')).toBeTruthy();
  expect(screen.queryByRole('tooltip')).toBeNull();
- expect(screen.getByRole('link',{name:'Details ansehen →'}).getAttribute('href')).toBe('/client/1/plan#monat-2026-12');
- expect(screen.getByRole('link',{name:'Ganze Agenda →'}).getAttribute('href')).toBe('/client/1/plan');
+ expect(screen.getByRole('link',{name:'Details ansehen'}).getAttribute('href')).toBe('/client/1/plan#monat-2026-12');
+ expect(screen.getByRole('link',{name:'Ganze Agenda'}).getAttribute('href')).toBe('/client/1/plan');
 });
 
 it('takes the chosen storyline over RAUTE proposals as the pitch',()=>{
@@ -86,7 +86,7 @@ it('offers asset kinds, drafts and edits one with a visible approval continuatio
  render(<AssetsPage clientId={1} params={new URLSearchParams('kind=detected&context=3&text=asset-5')}/>);
  fireEvent.change(await screen.findByLabelText('Text'),{target:{value:'Geändert'}});
  expect(screen.queryByRole('button',{name:'Senden · bald'})).toBeNull();
- expect(screen.getByRole('link',{name:'Zur Freigabe →'}).getAttribute('href')).toBe('/client/1/themen?kind=detected&context=3&step=freigabe&text=asset-5');
+ expect(screen.getByRole('link',{name:'Zur Freigabe'}).getAttribute('href')).toBe('/client/1/themen?kind=detected&context=3&step=freigabe&text=asset-5');
  fireEvent.click(screen.getByRole('button',{name:'Speichern'}));
  await screen.findByText('Gespeichert.');
  expect(JSON.parse(calls.find(c=>c.method==='PUT').body)).toMatchObject({digest:'d'.repeat(64),body:'Geändert'});
@@ -96,7 +96,7 @@ it('requests an automatic recent-news proposal and links the triggering report',
  const calls=routes({'/opportunities':{...board,opportunities:[{...board.opportunities[0],occasion:{title:'Neue Studie',url:'https://example.org/studie',source:'Fachmedium'}}]},
   '/themen/suggestions':{status:'empty',note:'Noch keine neuen Meldungen'},'/agenda':{items:[]}});
  render(<ThemenPage clientId={1}/>);
- expect(await screen.findByRole('link',{name:'Neue Studie ↗'})).toHaveProperty('href','https://example.org/studie');
+ expect(await screen.findByRole('link',{name:'Neue Studie'})).toHaveProperty('href','https://example.org/studie');
  expect(await screen.findByRole('status')).toHaveProperty('textContent','Noch keine neuen Meldungen');
  expect(calls.some(c=>c.url.endsWith('/themen/suggestions')&&c.method==='POST')).toBe(true);
 });
@@ -121,7 +121,7 @@ it('opens a bookmarked topic with all workflow steps and sources',async()=>{
  render(<ThemenPage clientId={1}/>);
  expect(await screen.findByRole('heading',{name:'Online-Verschreibung'})).toBeTruthy();
  expect(screen.getByText('Der Bundestag hat beschlossen.')).toBeTruthy();
- expect(screen.getByRole('link',{name:'Studie ↗'}).getAttribute('href')).toBe('https://example.org/studie');
+ expect(screen.getByRole('link',{name:'Studie'}).getAttribute('href')).toBe('https://example.org/studie');
  expect(screen.getByRole('link',{name:'← Zurück zu den Themen'}).getAttribute('href')).toBe('/client/1/themen');
  expect(screen.getByRole('navigation',{name:'Themenworkflow'}).querySelectorAll('button')).toHaveLength(8);
  expect(screen.queryByRole('tooltip')).toBeNull();

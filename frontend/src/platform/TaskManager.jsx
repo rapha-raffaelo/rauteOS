@@ -109,7 +109,7 @@ function TaskList({ tasks, d, list, selectedId }) {
   return <div className="tm-table-wrap"><table className="tm-table">
     <thead><tr><th>Aufgabe</th><th>Favorit</th><th>Status</th><th>Zuständig</th><th>Fälligkeit</th><th>Bereich</th><th>Priorität</th></tr></thead>
     <tbody>{tasks.map(task => <tr key={task.id} id={`task-${task.id}`} className={task.id === selectedId ? "tm-table-selected" : undefined}>
-      <td><div className="tm-table-title"><Check task={task} back={href(list)} /><a href={href(list,task.id)} className={task.status === "erledigt" ? "tm-table-done" : undefined}>{task.title}</a></div><SubtaskProgress task={task}/>{task.source_key && <a className="tm-source-link" href={task.context_href}>Zum Ursprung →</a>}</td>
+      <td><div className="tm-table-title"><Check task={task} back={href(list)} /><a href={href(list,task.id)} className={task.status === "erledigt" ? "tm-table-done" : undefined}>{task.title}</a></div><SubtaskProgress task={task}/>{task.source_key && <a className="tm-source-link" href={task.context_href}>Zum Ursprung</a>}</td>
       <td><Star task={task} back={href(list)} /></td>
       <td><span className={`tm-table-status tm-table-status--${task.status}`}>{STATES.find(([key]) => key === task.status)?.[1]}</span></td>
       <td>{task.assignees.length ? task.assignees.map(key => <span className="tm-chip tm-chip--person" key={key}>@{names[key] || key}</span>) : "—"}</td>
@@ -187,7 +187,7 @@ function Details({ task, d, list, onSubtasksChange }) {
         <input type="hidden" name="context_href" value={task.context_href || ""} />
         {task.context_href && <div className="tm-task-source">
           {task.source_kind && <span className="tm-chip">{DECISION[task.source_kind] || task.source_kind}</span>}
-          <a className="tm-link" href={task.context_href}>Zum Ursprung →</a>
+          <a className="tm-link" href={task.context_href}>Zum Ursprung</a>
           {task.source_key && <small>{task.source_open === false ? "Im Ursprung abgeschlossen" : topicReminder ? "Termin und nächsten Schritt im verknüpften Thema bearbeiten" : "Freigaben werden im verknüpften Vorgang erteilt"}</small>}
         </div>}
         <button type="submit" className="btn btn--go">{t("Speichern")}</button>
@@ -270,7 +270,7 @@ function Board({ tasks, d, list, selectedId, createStatus, onCreate, filters, on
             {task.subtasks?.length > 0 && <Subtasks compact task={task} onChange={rows=>onSubtasksChange(task.id,rows)}/>}
             {task.source_kind && <span className="tm-chip tm-decision-kind">{DECISION[task.source_kind] || task.source_kind}</span>}
             <div className="tm-card-footer"><span>{task.client?.name || "Intern"}</span>
-              {task.source_key && <a className="tm-source-link" href={task.context_href}>Zum Ursprung →</a>}
+              {task.source_key && <a className="tm-source-link" href={task.context_href}>Zum Ursprung</a>}
               <details><summary aria-label={`Status ändern: ${task.title}`}>•••</summary>
                 <form method="post" action={`/aufgaben/${task.id}`} className="tm-move">
                   <Hidden values={{redirect_to: href(list)}} />

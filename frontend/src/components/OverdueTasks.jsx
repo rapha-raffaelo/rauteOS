@@ -39,6 +39,6 @@ export default function OverdueTasks() {
   return <aside className="overdue-popup" aria-label="Deine überfälligen Aufgaben">
     <div role="status"><strong>{tasks.length===1?'Eine Aufgabe ist überfällig':`${tasks.length} Aufgaben sind überfällig`}</strong></div>
     <ul>{tasks.slice(0,3).map(task=><li key={task.id}><a href={task.href}>{task.title}</a><small>{task.days_overdue===1?'Seit gestern überfällig':`Seit ${task.days_overdue} Tagen überfällig`}</small></li>)}</ul>
-    <div className="overdue-popup__actions"><a href={`/aufgaben?board=all&person=${encodeURIComponent(data.member)}`}>Zu den Aufgaben →</a><button type="button" onClick={dismiss}>Heute ausblenden</button></div>
+    <div className="overdue-popup__actions"><a href={`/aufgaben?board=all&person=${encodeURIComponent(data.member)}`}>Zu den Aufgaben</a><button type="button" onClick={dismiss}>Heute ausblenden</button></div>
   </aside>;
 }

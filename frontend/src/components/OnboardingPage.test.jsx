@@ -34,7 +34,7 @@ it('shows sourced public prefills once and moves straight to the CEO questions a
   render(<OnboardingPage token="test"/>);
   fireEvent.click(await screen.findByText('Los geht’s'));
   expect(screen.getByText('Public business')).toBeTruthy();
-  expect(screen.queryByText('Website ↗')).toBeNull();
+  expect(screen.queryByText('Website')).toBeNull();
   expect(screen.getByText('Inhalt 3')).toBeTruthy();
   expect(document.querySelector('details')).toBeNull();
   fireEvent.click(screen.getByText('Angaben bearbeiten'));

@@ -222,7 +222,7 @@
     {{ t("liegt noch keine Berichterstattung vor. Angezeigt wird deshalb") }}
     <strong>{{ day.strftime("%d.%m.%Y") }}</strong>,
     {{ t("der letzte Tag mit Meldungen") }}.
-    <a href="/today?date={{ shown_instead_of.isoformat() }}">{{ t("Trotzdem heute ansehen") }} →</a>
+    <a href="/today?date={{ shown_instead_of.isoformat() }}">{{ t("Trotzdem heute ansehen") }}</a>
   </div>
 {% endif %}
 {# The fast lane (UHR-05): open opportunities above the day's coverage, because
@@ -351,7 +351,7 @@
                 <strong>{{ t("Aliasse prüfen.") }}</strong>
                 <span class="fixlist__why">{{ t("Die Presse schreibt selten den Registernamen — ohne passenden Alias verwirft der Abgleich jede Meldung.") }}</span>
               </span>
-              <a href="/settings?edit={{ selected_client }}">{{ t("Mandant bearbeiten") }} →</a>
+              <a href="/settings?edit={{ selected_client }}">{{ t("Mandant bearbeiten") }}</a>
             </li>
             <li>
               <span class="fixlist__num">2</span>
@@ -359,7 +359,7 @@
                 <strong>{{ t("Nachlauf starten.") }}</strong>
                 <span class="fixlist__why">{{ t("Der tägliche Lauf holt nur Neues. Die erste Berichterstattung über einen Mandanten liegt meist Wochen zurück.") }}</span>
               </span>
-              <a href="/settings">{{ t("Einstellungen") }} →</a>
+              <a href="/settings">{{ t("Einstellungen") }}</a>
             </li>
           </ul>
         </div>
@@ -418,13 +418,13 @@
       <p class="intel-rail-note">{{ t("Ansätze für die nächste Geschichte. Zum Weiterentwickeln öffnen.") }}</p>
       <div class="intel-chances__grid">
       {% for c in chances[:3] %}
-        <a class="intel-chance" href="{{ c.href }}"><span class="intel-chance__m">{{ c.client.name }}</span><strong>{{ c.title }}</strong><span class="intel-chance__action">{{ t("Chance öffnen") }} →</span></a>
+        <a class="intel-chance" href="{{ c.href }}"><span class="intel-chance__m">{{ c.client.name }}</span><strong>{{ c.title }}</strong><span class="intel-chance__action">{{ t("Chance öffnen") }}</span></a>
       {% endfor %}
       </div>
       {% if chances | length > 3 %}
       <details class="intel-more"><summary>{{ t("Weitere Chancen anzeigen") }} · {{ chances | length - 3 }}</summary>
         <div class="intel-chances__grid">{% for c in chances[3:] %}
-          <a class="intel-chance" href="{{ c.href }}"><span class="intel-chance__m">{{ c.client.name }}</span><strong>{{ c.title }}</strong><span class="intel-chance__action">{{ t("Chance öffnen") }} →</span></a>
+          <a class="intel-chance" href="{{ c.href }}"><span class="intel-chance__m">{{ c.client.name }}</span><strong>{{ c.title }}</strong><span class="intel-chance__action">{{ t("Chance öffnen") }}</span></a>
         {% endfor %}</div>
       </details>
       {% endif %}
@@ -533,7 +533,7 @@
               {% endif %}
             </span>
             {% if not quiet.has_themes %}
-              <a class="quietrow__act" href="/settings?edit={{ quiet.client_id }}">{{ t("Themen hinterlegen") }} →</a>
+              <a class="quietrow__act" href="/settings?edit={{ quiet.client_id }}">{{ t("Themen hinterlegen") }}</a>
             {% endif %}
           </div>
         {% endfor %}

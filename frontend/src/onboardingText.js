@@ -42,7 +42,7 @@ const EN = {
   'Unternehmensangaben': 'Company details',
   'Audio gespeichert': 'Audio saved',
   'Noch offen — später beantworten': 'Still open, answer later',
-  'Bearbeiten ↗': 'Edit ↗',
+  'Bearbeiten': 'Edit',
   'Wird abgeschlossen …': 'Finishing …',
   'Abschließen': 'Finish',
   'Demo abgeschlossen.': 'Demo finished.',

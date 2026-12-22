@@ -81,7 +81,7 @@ export default function ClaudeLogin() {
       <ol className="claude-login-steps"><li>Anmeldung starten</li><li>Bei Claude bestätigen</li><li>Verbindung wird automatisch geprüft</li></ol>
       {session && <p role="status">{session.message}</p>}
       {error && <p role="alert" className="claude-login-error">{error}</p>}
-      {session?.url && active && <p><a href={session.url} target="_blank" rel="noopener noreferrer">Claude-Anmeldefenster öffnen ↗</a></p>}
+      {session?.url && active && <p><a href={session.url} target="_blank" rel="noopener noreferrer">Claude-Anmeldefenster öffnen</a></p>}
       {session?.state === 'waiting' && <form onSubmit={confirm}><label>Bestätigungscode, falls Claude einen anzeigt<input value={code} onChange={e=>setCode(e.target.value)} autoComplete="off" type="password" maxLength={4096} /></label><button className="btn" disabled={busy || !code.trim()}>Code bestätigen</button></form>}
       <div className="claude-login-actions">
         {!active && session?.state !== 'connected' && <button className="btn btn-primary" disabled={busy} onClick={start}>{busy ? 'Wird gestartet…' : 'Mit Claude anmelden'}</button>}

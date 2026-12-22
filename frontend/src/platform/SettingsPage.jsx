@@ -103,7 +103,7 @@ function ClientSettings({ client: c, data: d }) {
       {edit && (
         <div className="platform-edit">
           <div className="platform-edit__bar">
-            <a href={`/client/${c.id}/wettbewerb`}>{t("Wettbewerber verwalten")} →</a>
+            <a href={`/client/${c.id}/wettbewerb`}>{t("Wettbewerber verwalten")}</a>
             <form method="post" action={base + (c.active ? "/deactivate" : "/reactivate")}>
               <button type="submit" className={`platform-icon${c.active ? " platform-icon--danger" : ""}`}
                 aria-label={`${t(c.active ? "Deaktivieren" : "Reaktivieren")}: ${c.name}`}

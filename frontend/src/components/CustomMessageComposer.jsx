@@ -94,7 +94,7 @@ export function CustomMessageComposer({clientId, angleId, initialVersion = '', r
       <div className="custom-composer__status"><span role="status">{error ? 'Erstellung unterbrochen' : status}</span><span>{words} Wörter{busy ? ' geschrieben' : ''}</span></div>
       {error && <p role="alert">{error}</p>}
       {preview && <div className="custom-composer__preview" aria-label={saved ? 'Gespeicherter Entwurf' : 'Live-Vorschau'}>{saved && <h4>{saved.title}</h4>}{preview}</div>}
-      {saved && <a className="btn btn--ghost" href={saved.url}>Entwurf bearbeiten und Prüfhinweise ansehen →</a>}
+      {saved && <a className="btn btn--ghost" href={saved.url}>Entwurf bearbeiten und Prüfhinweise ansehen</a>}
     </div>}
   </section>;
 }

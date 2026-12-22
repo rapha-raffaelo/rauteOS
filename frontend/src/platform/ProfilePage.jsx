@@ -132,7 +132,7 @@ function Rivals({ data: d, base }) {
       ) : (
         <p>Noch keine mehrfach belegten Lücken.</p>
       )}
-      <a href={base + "/map"}>{t("Ganze Coverage Map")} →</a>
+      <a href={base + "/map"}>{t("Ganze Coverage Map")}</a>
 
     </Panel>
   );

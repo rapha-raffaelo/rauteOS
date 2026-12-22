@@ -27,7 +27,7 @@ it('explicitly activates a draft with the chosen angles and user input before op
  expect(screen.getByRole('button',{name:/Vorschlag 3/}).disabled).toBe(true);
  fireEvent.change(screen.getByLabelText('Unser Pitch'),{target:{value:'Eigene Geschichte'}});
  fireEvent.change(screen.getByRole('textbox',{name:'Dein Input zum Thema'}),{target:{value:'Konkrete Erfahrungen unserer Kunden einbeziehen.'}});
- fireEvent.click(screen.getByRole('button',{name:'Thema aktivieren & weiter →'}));
+ fireEvent.click(screen.getByRole('button',{name:'Thema aktivieren & weiter'}));
  await screen.findByRole('heading',{name:'Assets entwickeln'});
  expect(within(screen.getByRole('navigation')).getByRole('button',{name:/Assets/}).disabled).toBe(false);
  const body=JSON.parse(calls.find(c=>c.url.endsWith('/activate')).body);
@@ -40,7 +40,7 @@ it('saves Deep Dive input before opening Blickwinkel without activating the topi
  expect(input.value).toBe('Gespeicherter Hinweis');
  expect(within(screen.getByRole('navigation')).getByRole('button',{name:/Assets/}).disabled).toBe(true);
  fireEvent.change(input,{target:{value:'Neue Beobachtung und offene Fragen'}});
- fireEvent.click(screen.getByRole('button',{name:'Weiter zu Blickwinkel →'}));
+ fireEvent.click(screen.getByRole('button',{name:'Weiter zu Blickwinkel'}));
  await screen.findByRole('heading',{name:'Welchen Blickwinkel verfolgen wir?'});
  const saved=calls.find(c=>c.method==='PUT');
  expect(saved.url).toBe('/api/v1/clients/1/opportunities/developed/7');
@@ -48,7 +48,7 @@ it('saves Deep Dive input before opening Blickwinkel without activating the topi
  expect(calls.some(c=>c.url.endsWith('/activate'))).toBe(false);
  expect(window.location.search).toContain('step=blickwinkel');
  expect(screen.getByRole('textbox',{name:'Dein Input zum Thema'}).value).toBe('Neue Beobachtung und offene Fragen');
- expect(screen.getByRole('button',{name:'Thema aktivieren & weiter →'})).toBeTruthy();
+ expect(screen.getByRole('button',{name:'Thema aktivieren & weiter'})).toBeTruthy();
 });
 it('preserves unsaved shared input while moving between Deep Dive and Blickwinkel',async()=>{
  mount('anlass',{status:'draft'});
@@ -71,7 +71,7 @@ it.each(['anlass','blickwinkel'])('saves development on %s while leaving the top
 it('saves an already active topic without activating it again',async()=>{
  const calls=mount('blickwinkel');
  fireEvent.change(await screen.findByLabelText('Unser Pitch'),{target:{value:'Geschärfte Geschichte'}});
- fireEvent.click(screen.getByRole('button',{name:'Speichern & zu Assets →'}));
+ fireEvent.click(screen.getByRole('button',{name:'Speichern & zu Assets'}));
  await screen.findByRole('heading',{name:'Assets entwickeln'});
  expect(JSON.parse(calls.find(c=>c.method==='PUT').body).storyline).toBe('Geschärfte Geschichte');
  expect(calls.some(c=>c.url.endsWith('/activate'))).toBe(false);
@@ -80,7 +80,7 @@ it('keeps the draft and input when activation fails',async()=>{
  const calls=mount('blickwinkel',{status:'draft'},{activationFailure:true});
  fireEvent.change(await screen.findByLabelText('Unser Pitch'),{target:{value:'Mein sorgfältig formulierter Pitch'}});
  fireEvent.change(screen.getByRole('textbox',{name:'Dein Input zum Thema'}),{target:{value:'Nicht verlieren'}});
- fireEvent.click(screen.getByRole('button',{name:'Thema aktivieren & weiter →'}));
+ fireEvent.click(screen.getByRole('button',{name:'Thema aktivieren & weiter'}));
  expect(await screen.findByRole('alert')).toHaveProperty('textContent',expect.stringContaining('Thema wurde inzwischen geändert.'));
  expect(screen.getByLabelText('Unser Pitch').value).toBe('Mein sorgfältig formulierter Pitch');
  expect(screen.getByRole('textbox',{name:'Dein Input zum Thema'}).value).toBe('Nicht verlieren');
@@ -112,7 +112,7 @@ it('saves selected journalists and makes their profiles accessible',async()=>{
  const calls=mount('journalisten');
  fireEvent.click(await screen.findByRole('checkbox',{name:/Anna Redaktion/}));
  expect(screen.getByRole('link',{name:'Profil Anna Redaktion'}).getAttribute('href')).toBe('/contacts?contact=10');
- fireEvent.click(screen.getByRole('button',{name:'Auswahl speichern & Pitches vorbereiten →'}));
+ fireEvent.click(screen.getByRole('button',{name:'Auswahl speichern & Pitches vorbereiten'}));
  await screen.findByRole('heading',{name:'Vom Master-Pitch zum individuellen Entwurf'});
  expect(JSON.parse(calls.find(c=>c.method==='PUT').body).contact_ids).toEqual([10]);
 });
@@ -174,7 +174,7 @@ it('withholds other recipients during an exclusive phase',async()=>{
 });
 it('hands researched evidence and the intended recipient to follow-up creation',async()=>{
  mount('followup',{contact_ids:[10],letters:[{id:9,contact_id:10,journalist:'Anna Redaktion',subject:'Pitch',state:'raus',released_at:'2026-11-16'}],workflow:{research:{9:{status:'ready',at:'2026-11-18',sources:[{title:'New study',url:'https://example.org/study',snippet:'New evidence',published_at:'2026-11-17'}],queries:[]}}}});
- fireEvent.click(await screen.findByRole('button',{name:'Diesen Bezug für den Entwurf übernehmen →'}));
+ fireEvent.click(await screen.findByRole('button',{name:'Diesen Bezug für den Entwurf übernehmen'}));
  const instruction=await screen.findByLabelText('Auftrag');
  expect(instruction.value).toContain('https://example.org/study');
  expect(screen.getByLabelText('Journalist:in').value).toBe('10');
@@ -214,7 +214,7 @@ it('gives a generic pitch a route to contact selection instead of an unusable Gm
  mount('pitches',{letters:[{id:9,subject:'Allgemeiner Pitch',digest:'abc'}],workflow:{pitch_approvals:{9:{digest:'abc'}}}});
  const notice=await screen.findByText(/Diesem Entwurf fehlt eine Empfängeradresse/);
  expect(screen.queryByRole('button',{name:'Jetzt verbindlich senden'})).toBeNull();
- fireEvent.click(within(notice).getByRole('button',{name:'Journalisten auswählen →'}));
+ fireEvent.click(within(notice).getByRole('button',{name:'Journalisten auswählen'}));
  expect(screen.getByRole('heading',{name:'Wen sprechen wir an?'})).toBeTruthy();
 });
 
@@ -245,7 +245,7 @@ it('opens the exact asset requested from approval after an internal editor switc
  vi.stubGlobal('confirm',vi.fn(()=>false));
  const texts=[{id:4,type:'asset',title:'Asset A',body:'Fassung A',kind:'statement',digest:'a'},{id:5,type:'asset',title:'Asset B',body:'Fassung B',kind:'statement',digest:'b'}];
  mount('freigabe',{assets:texts,activation:{texts,formats:[],latest:null}});
- const editA=within((await screen.findByRole('heading',{name:'Asset A'})).closest('article')).getByRole('button',{name:'Text ansehen & bearbeiten →'});
+ const editA=within((await screen.findByRole('heading',{name:'Asset A'})).closest('article')).getByRole('button',{name:'Text ansehen & bearbeiten'});
  fireEvent.click(editA);
  expect((await screen.findByLabelText('Text')).value).toBe('Fassung A');
  fireEvent.click(within(screen.getByRole('region',{name:'Assets zu diesem Thema'})).getByRole('button',{name:/Asset B/,pressed:false}));

@@ -22,7 +22,7 @@ export function DriveStatus({base,drive,setDrive}){
     :drive.touched?<strong>In Drive bearbeitet, Text gleich (etwa Vorschläge oder Formatierung)</strong>
     :<span>In Drive, unverändert</span>}
    {!drive.gone&&drive.modified_at&&<span> · zuletzt bearbeitet {drive.modified_by?`von ${drive.modified_by} `:''}am {when(drive.modified_at)}</span>}
-   {!drive.gone&&<> · <a href={drive.url} target="_blank" rel="noreferrer">In Drive öffnen ↗</a></>}
+   {!drive.gone&&<> · <a href={drive.url} target="_blank" rel="noreferrer">In Drive öffnen</a></>}
    {!drive.gone&&<button type="button" className="btn btn--quiet" disabled={busy} onClick={()=>load(true)}>{busy?'Wird abgeglichen…':'Jetzt abgleichen'}</button>}
   </p>
   {error&&<p className="twin-error" role="alert">{error}</p>}

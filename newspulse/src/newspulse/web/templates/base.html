@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="{{ request_language(request) }}" data-theme="dark">
+<html lang="{{ request_language(request) }}" data-theme="light">
 <head>
   <meta charset="utf-8">
-  <link rel="icon" type="image/svg+xml" href="/static/brand/rauteos-favicon.svg?v=3">
+  <link rel="icon" type="image/png" href="/static/brand/raute-favicon.png?v={{ asset_version('brand/raute-favicon.png') }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}RauteOS{% endblock %}</title>
   {# The theme, before anything is painted: what the light switch in the top
-     bar stored, else the original black/lime prototype. Written here rather
+     bar stored, else the light Liquid Glass design. Written here rather
      than by the shell bundle, which runs after the first paint and would
      flash the other theme first. #}
-  <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("raute-theme")==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
+  <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("raute-theme")==="dark"?"dark":"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
   {# The fingerprint is what makes a stylesheet change arrive. Without it the
      browser keeps the copy it has — the static mount sends an ETag and no
      Cache-Control, so freshness is the browser's guess — and a repaint that is
@@ -97,6 +97,7 @@
   <script id="react-shell-data" type="application/json">{{ shell_data(request) | tojson }}</script>
   {% set shell = shell_assets() %}
   {% if shell %}{% for href in shell.css %}<link rel="stylesheet" href="{{ href }}">{% endfor %}<script type="module" src="{{ shell.script }}"></script>{% endif %}
+  <link rel="stylesheet" href="/static/liquid-glass.css?v={{ asset_version('liquid-glass.css') }}">
   <noscript><p>Bitte JavaScript aktivieren, um RauteOS zu verwenden.</p></noscript>
 </body>
 </html>

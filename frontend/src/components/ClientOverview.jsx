@@ -35,22 +35,22 @@ export function ClientOverview({data,clientId}){
    <News news={data.today_news} base={base}/>
    <section className="co-panel co-company"><header className="co-panel-head"><h2>Das Unternehmen</h2><span className="badge">Client Intelligence</span></header>
     <div className="co-company-body">
-     {company.description?<p className="co-desc">{company.description}</p>:<p className="co-quiet">Noch keine Unternehmensbeschreibung recherchiert. <a href={`${base}/twin`}>Im Profil ergänzen →</a></p>}
+     {company.description?<p className="co-desc">{company.description}</p>:<p className="co-quiet">Noch keine Unternehmensbeschreibung recherchiert. <a href={`${base}/twin`}>Im Profil ergänzen</a></p>}
      <p className="co-eyebrow">ZENTRALES GESCHÄFTSZIEL</p>
-     {company.goal?<p className="co-goal">{company.goal}</p>:<p className="co-quiet">Hat der Kunde noch nicht beantwortet (Kundenfrage 2). <a href={`${base}/twin`}>Zum Fragebogen →</a></p>}
+     {company.goal?<p className="co-goal">{company.goal}</p>:<p className="co-quiet">Hat der Kunde noch nicht beantwortet (Kundenfrage 2). <a href={`${base}/twin`}>Zum Fragebogen</a></p>}
      {!!company.tags?.length&&<div className="co-tags">{company.tags.map(t=><span className="badge" key={t}>{t}</span>)}</div>}
     </div></section>
-   <section className="co-panel"><header className="co-panel-head"><h2>Laufende Themen <span className="co-count">{running.length}</span></h2><a href={`${base}/themen`}>Alle Themen →</a></header>
-    <div className="co-opportunities">{running.length?running.slice(0,6).map(o=><a className="co-opportunity" key={`${o.context_kind}-${o.context_id}`} href={topicHref(o)}><div className="co-card-meta"><span>{o.context_kind==='detected'?'Anlass aus dem Radar':'Themenvorschlag'}{o.created_at&&<> · <time dateTime={o.created_at}>{longDate(o.created_at)}</time></>}</span><span className={`co-status co-status--${o.status}`}>{statusNames[o.status]||o.status}</span></div><h3>{o.title}</h3><span>{o.status==='active'?'Zu den Assets →':'Thema erkunden →'}</span></a>):<div className="co-empty"><span className="co-empty-icon" aria-hidden="true">↗</span><h3>Raum für die nächste gute Idee</h3><p>Entwickle ein Thema aus dem Profil und aktueller Recherche.</p><a href={`${base}/themen`}>Themen erkunden →</a></div>}</div>
+   <section className="co-panel"><header className="co-panel-head"><h2>Laufende Themen <span className="co-count">{running.length}</span></h2><a href={`${base}/themen`}>Alle Themen</a></header>
+    <div className="co-opportunities">{running.length?running.slice(0,6).map(o=><a className="co-opportunity" key={`${o.context_kind}-${o.context_id}`} href={topicHref(o)}><div className="co-card-meta"><span>{o.context_kind==='detected'?'Anlass aus dem Radar':'Themenvorschlag'}{o.created_at&&<> · <time dateTime={o.created_at}>{longDate(o.created_at)}</time></>}</span><span className={`co-status co-status--${o.status}`}>{statusNames[o.status]||o.status}</span></div><h3>{o.title}</h3><span>{o.status==='active'?'Zu den Assets':'Thema erkunden'}</span></a>):<div className="co-empty"><h3>Raum für die nächste gute Idee</h3><p>Entwickle ein Thema aus dem Profil und aktueller Recherche.</p><a href={`${base}/themen`}>Themen erkunden</a></div>}</div>
    </section>
    <section className="co-panel"><header className="co-panel-head"><h2>Aktuelle Texte</h2></header>
-    {texts.length?<div className="co-texts">{texts.map(t=><a className="co-text" key={`${t.type}-${t.id}`} href={t.href}><span className="co-document" aria-hidden="true">≡</span><div><small>{t.format_name||formatNames[t.format]||t.format} · {date(t.generated_at)}</small><h3>{t.title||'Ohne Titel'}</h3></div><span className="co-status">{t.released_at?'Freigegeben':'Entwurf'}</span><span aria-hidden="true">↗</span></a>)}</div>:<div className="co-empty co-empty--text"><span className="co-empty-icon" aria-hidden="true">≡</span><div><h3>Noch keine Texte erstellt</h3><p>Erkunde ein Thema und entwickle einen Blickwinkel. Nach der Aktivierung kannst du dazu Assets erstellen. Deine Entwürfe erscheinen anschließend hier.</p><a href={`${base}/themen`}>Zu den Themen →</a></div></div>}
+    {texts.length?<div className="co-texts">{texts.map(t=><a className="co-text" key={`${t.type}-${t.id}`} href={t.href}><span className="co-document" aria-hidden="true">≡</span><div><small>{t.format_name||formatNames[t.format]||t.format} · {date(t.generated_at)}</small><h3>{t.title||'Ohne Titel'}</h3></div><span className="co-status">{t.released_at?'Freigegeben':'Entwurf'}</span></a>)}</div>:<div className="co-empty co-empty--text"><span className="co-empty-icon" aria-hidden="true">≡</span><div><h3>Noch keine Texte erstellt</h3><p>Erkunde ein Thema und entwickle einen Blickwinkel. Nach der Aktivierung kannst du dazu Assets erstellen. Deine Entwürfe erscheinen anschließend hier.</p><a href={`${base}/themen`}>Zu den Themen</a></div></div>}
    </section>
   </div><aside className="co-aside">
-   <section className="co-panel co-delivery"><header className="co-panel-head"><h2>Leistungen · Quartal</h2><a href={`${base}/actions`}>Nachweis →</a></header>
+   <section className="co-panel co-delivery"><header className="co-panel-head"><h2>Leistungen · Quartal</h2><a href={`${base}/actions`}>Nachweis</a></header>
     <div className="co-delivery-body">{quarter?<>{bar('Actions gesamt',quarter.total,promised)}{bar('Aus RauteOS',quarter.released,promised)}{bar('Nachgetragen',quarter.logged,promised)}</>:<p className="co-quiet">Noch keine Leistungen erfasst.</p>}
      {promised==null&&<p className="co-quiet">Noch keine Zusage hinterlegt.</p>}</div></section>
-   <section className="co-panel"><header className="co-panel-head"><h2>Monitoring im Überblick</h2><a href={`${base}/ki`}>KI-Sichtbarkeit ansehen →</a></header>
+   <section className="co-panel"><header className="co-panel-head"><h2>Monitoring im Überblick</h2><a href={`${base}/ki`}>KI-Sichtbarkeit ansehen</a></header>
     <div className="co-impact">{impact.map(([label,value])=><div className="co-tile" key={label}><small>{label}</small><strong>{value}</strong></div>)}</div></section>
    <section className="co-panel co-steps"><header className="co-panel-head"><h2>Nächste Schritte</h2></header>
     {steps.length?<div className="co-step-list">{steps.map((d,i)=><a className="co-step" href={d.href} key={`${d.href}-${i}`}><span className="co-step-box" aria-hidden="true"/><div><h3>{d.title}</h3><small>{d.detail||stepNames[d.kind]}</small></div><span className="badge">{stepNames[d.kind]||d.kind}</span></a>)}</div>:<p className="co-quiet">Gerade wartet nichts auf eine Entscheidung.</p>}</section>
@@ -58,8 +58,8 @@ export function ClientOverview({data,clientId}){
     {twin?<div className="co-twin-body"><div className="co-ring" style={{'--p':twin.percent}} role="progressbar" aria-label="Vollständigkeit des Profils" aria-valuenow={twin.percent} aria-valuemin={0} aria-valuemax={100}><strong>{twin.percent} %</strong><span>vollständig</span></div>
      <div className="co-parts">{part('Steckbrief',parts.R,'recherchiert')}{part('Fragebogen',parts.Q,'beantwortet')}</div></div>:<p>Für dieses Mandat liegt noch keine Zusammenfassung vor.</p>}
     {open.length>0&&<div className="co-gap"><h3>Profil vervollständigen</h3><ul>{open.map(g=><li key={g}>{g}</li>)}</ul></div>}
-    <a className="btn" href={`${base}/twin`}>Profil bearbeiten <span aria-hidden="true">→</span></a></section>
-   <section className="co-panel co-activity"><header className="co-panel-head"><h2>Letzte Aktivität</h2>{data.activity?.length>4&&<a href={`${base}/actions`}>Alle →</a>}</header>{data.activity?.length?<ol>{data.activity.slice(0,4).map(e=><li key={e.id}><span className="co-activity-dot" aria-hidden="true"/><div><a href={e.href}>{eventNames[e.kind]||e.kind}</a><small>{date(e.happened_at)}{e.actor&&` · ${e.actor}`}</small></div></li>)}</ol>:<p className="co-quiet">Noch keine Arbeitsschritte erfasst. Entwicklung und Textarbeit werden hier sichtbar.</p>}</section>
+    <a className="btn" href={`${base}/twin`}>Profil bearbeiten </a></section>
+   <section className="co-panel co-activity"><header className="co-panel-head"><h2>Letzte Aktivität</h2>{data.activity?.length>4&&<a href={`${base}/actions`}>Alle</a>}</header>{data.activity?.length?<ol>{data.activity.slice(0,4).map(e=><li key={e.id}><span className="co-activity-dot" aria-hidden="true"/><div><a href={e.href}>{eventNames[e.kind]||e.kind}</a><small>{date(e.happened_at)}{e.actor&&` · ${e.actor}`}</small></div></li>)}</ol>:<p className="co-quiet">Noch keine Arbeitsschritte erfasst. Entwicklung und Textarbeit werden hier sichtbar.</p>}</section>
   </aside></div>
  </section>;
 }
@@ -78,11 +78,11 @@ function News({news,base}){
  const row=(item,dated)=><article className="co-news-item" key={item.id}>
   <div className="co-card-meta"><span>{dated?`${day(item.published_at)} · `:''}{clock(item.published_at)} · {item.source}{item.category&&<span className="co-news-cat"> {cap(item.category)}</span>}</span>
    <span className="co-news-side">{item.important&&<span className="tag tag--alert">Alert</span>}{item.importance!=null&&<span className={`co-score co-score--${weight(item.importance)}`} title="Wichtigkeit für diesen Mandanten, 0–10">{item.importance}/10</span>}</span></div>
-  <h3><a href={/^https?:\/\//i.test(item.url)?item.url:undefined} target="_blank" rel="noreferrer">{item.title} ↗</a></h3>
+  <h3><a href={/^https?:\/\//i.test(item.url)?item.url:undefined} target="_blank" rel="noreferrer">{item.title}</a></h3>
   {item.summary&&<p>{item.summary}</p>}
   {item.analysis_id&&<form method="post" action={`/coverage/${item.analysis_id}/dismiss`} className="co-news-dismiss"><input type="hidden" name="redirect_to" value={back}/><button type="submit" className="btn btn--quiet">nicht relevant</button></form>}
  </article>;
- return <section className="co-panel co-news" id="kundennews"><header className="co-panel-head"><h2>Kundennews <span className="co-count">{news?.total??0} heute</span></h2><a href={`${base}/medien`}>Alle Medien →</a></header>
+ return <section className="co-panel co-news" id="kundennews"><header className="co-panel-head"><h2>Kundennews <span className="co-count">{news?.total??0} heute</span></h2><a href={`${base}/medien`}>Alle Medien</a></header>
   {today.map(item=>row(item,false))}
   {!today.length&&<p className="co-quiet">Heute wurden noch keine relevanten Kundenmeldungen erfasst.{earlier.length?' Zuletzt berichtet:':''}</p>}
   {earlier.length>0&&today.length>0&&<p className="co-news-sep">Zuvor</p>}

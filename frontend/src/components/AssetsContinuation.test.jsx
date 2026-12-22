@@ -21,8 +21,8 @@ it('opens an exact pitch bookmark and exposes the same topic delivery workflow',
  requests({texts:[text(9,{type:'outreach',kind:'pitch'})],latest:null});
  render(<AssetsPage clientId={1} params={new URLSearchParams('kind=developed&context=7&text=outreach-9')}/>);
  expect((await screen.findByLabelText('Text')).value).toBe('Gespeicherter Text 9');
- expect(screen.getByRole('link',{name:'Zu Pitches & Versand →'}).getAttribute('href')).toBe('/client/1/themen?kind=developed&context=7&step=pitches&text=outreach-9');
- expect(screen.getByRole('link',{name:'Themenworkflow →'}).getAttribute('href')).toBe('/client/1/themen?kind=developed&context=7&step=anlass');
+ expect(screen.getByRole('link',{name:'Zu Pitches & Versand'}).getAttribute('href')).toBe('/client/1/themen?kind=developed&context=7&step=pitches&text=outreach-9');
+ expect(screen.getByRole('link',{name:'Themenworkflow'}).getAttribute('href')).toBe('/client/1/themen?kind=developed&context=7&step=anlass');
  expect(screen.queryByRole('button',{name:'Senden · bald'})).toBeNull();
 });
 

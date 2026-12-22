@@ -67,15 +67,15 @@ function Card({clientId,clientName,row,onChanged}){
    {active&&<span className="themen-tag themen-tag--on">✓ Aktiviert</span>}{!active&&row.workflow_summary?.label&&<span className="themen-tag">{row.workflow_summary.label}</span>}
    {o&&<span className="themen-card__source">{o.source}{o.published_at&&` · ${day(o.published_at)}`}</span>}</div>
   <h2>{row.title}</h2>
-  {o?.url&&<p className="themen-hint">Auslöser: <a href={o.url} target="_blank" rel="noopener noreferrer">{o.title||o.source} ↗</a></p>}
+  {o?.url&&<p className="themen-hint">Auslöser: <a href={o.url} target="_blank" rel="noopener noreferrer">{o.title||o.source}</a></p>}
   <div className="themen-card__acts">
    <span className="themen-card__left"><DeepDive clientId={clientId} clientName={clientName} row={row}/>
     <a className="themen-card__more" href={`/client/${clientId}/themen?kind=${row.context_kind}&context=${row.context_id}`}>Details ansehen</a></span>
    <div className="topic-actions">
-   {row.workflow_summary?.completed?<a className="btn btn--go" href={`/client/${clientId}/themen?kind=${row.context_kind}&context=${row.context_id}&step=ergebnis`}>Ergebnis ansehen →</a>:<>
-    <a className="btn btn--go" href={`/client/${clientId}/themen?kind=${row.context_kind}&context=${row.context_id}&step=anlass`}>Thema erkunden →</a>
+   {row.workflow_summary?.completed?<a className="btn btn--go" href={`/client/${clientId}/themen?kind=${row.context_kind}&context=${row.context_id}&step=ergebnis`}>Ergebnis ansehen</a>:<>
+    <a className="btn btn--go" href={`/client/${clientId}/themen?kind=${row.context_kind}&context=${row.context_id}&step=anlass`}>Thema erkunden</a>
     {active&&<button type="button" className="btn btn--quiet" disabled={busy} onClick={toggle}>{busy?'Wird gespeichert…':'Thema deaktivieren'}</button>}
-    {active&&<a className="btn btn--quiet" href={`/client/${clientId}/assets?kind=${row.context_kind}&context=${row.context_id}`}>Zu den Assets →</a>}
+    {active&&<a className="btn btn--quiet" href={`/client/${clientId}/assets?kind=${row.context_kind}&context=${row.context_id}`}>Zu den Assets</a>}
    </>}
    </div>
   </div>
@@ -89,7 +89,7 @@ export function Agenda({clientId}){
  const when=item=>item.kind==='topic'?'Aktueller Anlass':item.day?`${String(item.day).padStart(2,'0')}.${item.month.slice(5)}.`:`${MONTHS[Number(item.month.slice(5))-1]} ${item.month.slice(0,4)}`;
  const formatLabel=value=>({linkedin:'LinkedIn-Post',pressemitteilung:'Pressemitteilung',statement:'Statement',gastbeitrag:'Gastbeitrag',pitch:'Medienpitch',interviewangebot:'Interviewangebot',kundenmail:'Kundenmail',briefing:'Briefing'})[value]||value;
  return <aside className="themen-agenda" aria-labelledby="agenda-title">
-  <header><h2 id="agenda-title">Agenda</h2><a href={data?.href||`/client/${clientId}/plan`}>Ganze Agenda →</a></header>
+  <header><h2 id="agenda-title">Agenda</h2><a href={data?.href||`/client/${clientId}/plan`}>Ganze Agenda</a></header>
   {error&&<p role="alert">{error}</p>}
   {data&&!data.items.length&&<p className="themen-empty">Noch keine Termine. Die Agenda füllt sich aus Marktsignalen und Themen.</p>}
   {data?.items.length>0&&<ol className="themen-timeline">{data.items.map(item=><li key={item.id} className={`themen-timeline__item themen-timeline__item--${item.state}`}>
@@ -97,7 +97,7 @@ export function Agenda({clientId}){
    <h3 className="themen-agenda-topic"><a href={item.href}>{item.title||'Ohne Titel'}</a></h3>
    <p className="themen-agenda-caption">{item.format&&<span>{formatLabel(item.format)}</span>}{!item.day&&<span>Termin noch offen</span>}</p>
    {item.next_steps?.length>0&&<div className="themen-agenda-actions"><strong>Nächste Schritte</strong><ol>{item.next_steps.map((step,index)=><li key={index}>{step}</li>)}</ol></div>}
-   <a className="themen-agenda-detail-link" href={item.href}>Details ansehen →</a>
+   <a className="themen-agenda-detail-link" href={item.href}>Details ansehen</a>
   </li>)}</ol>}
   <a className="btn btn--quiet themen-agenda__add" href={`/client/${clientId}/plan#agenda`}>Agenda bearbeiten</a>
  </aside>;
@@ -155,7 +155,7 @@ function ThemenList({clientId}){
     <div className="themen-filters" role="group" aria-label="Themen filtern">{FILTERS.map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label} · {counts[key]}</button>)}</div>
     {shown.length?shown.map(row=><Card key={`${row.context_kind}-${row.context_id}`} clientId={clientId} clientName={board.client.name} row={row} onChanged={next=>setBoard(current=>({...current,opportunities:current.opportunities.map(item=>item.context_kind===row.context_kind&&item.context_id===row.context_id?{...item,status:next.status,workflow_summary:next.workflow_summary}:item)}))}/>)
      :<p className="themen-empty">{filter==='medien'?'Noch nichts aus Medien übernommen. Unter Medien macht der Stern einen Artikel zum Thema.':'Gerade kein offenes Thema.'}</p>}
-    <p className="themen-hint"><a href={`/client/${clientId}/medien`}>Weitere Themen in Medien finden →</a></p>
+    <p className="themen-hint"><a href={`/client/${clientId}/medien`}>Weitere Themen in Medien finden</a></p>
    </main>
    <Agenda key={`${clientId}-${suggestion?.checked_at}-${suggestion?.status}`} clientId={clientId}/>
   </div>}

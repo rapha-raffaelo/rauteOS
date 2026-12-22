@@ -24,11 +24,11 @@ const baseTemplate = readFileSync(resolve(process.cwd(), "../newspulse/src/newsp
 const themeBootstrap = baseTemplate.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 it.each([
-  [null, "dark"],
+  [null, "light"],
   ["dark", "dark"],
   ["light", "light"],
-  ["invalid", "dark"],
-])("starts in the original prototype unless an explicit light preference exists (%s)", (stored, expected) => {
+  ["invalid", "light"],
+])("starts in Liquid Glass unless an explicit theme preference exists (%s)", (stored, expected) => {
   const element = document.createElement("html");
   new Function("document", "localStorage", themeBootstrap)(
     { documentElement: element },
@@ -37,12 +37,12 @@ it.each([
   expect(element.getAttribute("data-theme")).toBe(expected);
 });
 
-it("keeps the original prototype when browser storage is unavailable", () => {
+it("keeps the light default when browser storage is unavailable", () => {
   const element = document.createElement("html");
   new Function("document", "localStorage", themeBootstrap)(
     { documentElement: element },
     { getItem: () => { throw new Error("Storage blocked"); } },
   );
-  expect(element.getAttribute("data-theme")).toBe("dark");
-  expect(baseTemplate).toContain('data-theme="dark"');
+  expect(element.getAttribute("data-theme")).toBe("light");
+  expect(baseTemplate).toContain('data-theme="light"');
 });

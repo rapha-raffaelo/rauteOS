@@ -2,10 +2,11 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <link rel="icon" type="image/svg+xml" href="/static/brand/rauteos-favicon.svg?v=3">
+  <link rel="icon" type="image/png" href="/static/brand/raute-favicon.png?v={{ asset_version('brand/raute-favicon.png') }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Anmelden · RauteOS</title>
-  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/app.css?v={{ asset_version('app.css') }}">
+  <link rel="stylesheet" href="/static/liquid-glass.css?v={{ asset_version('liquid-glass.css') }}">
 </head>
 {# Standalone rather than extending base.html: the shared layout renders the
    sidebar, which lists the mandates, which needs the database and a session.
@@ -13,7 +14,7 @@
    defeat the thing it is guarding. #}
 <body class="signin">
   <main class="signin__card">
-    <span class="signin__mark">#</span>
+    <img class="signin__wordmark" src="/static/brand/raute-kopf-wordmark.svg" alt="raute+kopf" width="232" height="44">
     <h1 class="signin__title">RauteOS</h1>
 
     {% if configured %}

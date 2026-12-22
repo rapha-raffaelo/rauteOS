@@ -30,7 +30,7 @@ export function AssetOverview() {
       <p className="muted">{shown.length} Assets{data?.truncated?` · Die neuesten ${data.limit} Assets in dieser Kundenauswahl`:''}</p>
       <div className="story-cards asset-overview">{shown.map(t=><a className="story-card" key={`${t.type}-${t.id}`} href={t.href}>
         <div className="story-card__m"><span className="badge">{t.format_name||t.format}</span><span className={`badge badge--${t.released_at?'active':'draft'}`}>{t.released_at?'Freigegeben':'Entwurf'}</span></div>
-        <h2>{t.title||'Ohne Titel'}</h2><p>{t.client}<span aria-hidden="true">→</span></p><time dateTime={t.generated_at}>{new Date(t.generated_at).toLocaleDateString('de-DE')}</time>
+        <h2>{t.title||'Ohne Titel'}</h2><p>{t.client}</p><time dateTime={t.generated_at}>{new Date(t.generated_at).toLocaleDateString('de-DE')}</time>
       </a>)}</div>{!shown.length&&<p>Keine Assets für diese Auswahl</p>}
     </>}
   </section>;

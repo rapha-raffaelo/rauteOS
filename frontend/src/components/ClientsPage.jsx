@@ -9,7 +9,7 @@ export function ClientsPage({clients}){
  <div className="clients-toolbar"><label className="client-search"><span>Mandanten suchen</span><input type="search" placeholder="Name eingeben …" value={search} onChange={e=>setSearch(e.target.value)}/></label><p>{visible.length} von {clients.length} Mandanten</p></div>
  <div className="workbench-list client-grid">{visible.map(row=><article className="client-card" key={row.client.id}>
  <div className="client-card-top"><ClientLogo id={row.client.id} size="md"/><span className={`client-status client-status--${row.status}`}>{row.status==='krise'?'Krise':row.status==='aktiv'?'In Arbeit':'Im Überblick'}</span></div>
- <h2><a href={`/client/${row.client.id}/overview`}>{row.client.name}<span aria-hidden="true">↗</span></a></h2><p className="client-industry">{row.client.industry||'Branche noch offen'}</p>
+ <h2><a href={`/client/${row.client.id}/overview`}>{row.client.name}</a></h2><p className="client-industry">{row.client.industry||'Branche noch offen'}</p>
  <div className="client-completeness"><div><span>Profilwissen</span><strong>{row.twin.percent} %</strong></div><progress aria-label={`Profilvollständigkeit ${row.client.name}`} value={row.twin.percent} max="100"/></div>
  <dl className="client-card-metrics"><div><dt>Themen</dt><dd>{row.opportunities}</dd></div><div><dt>Im Quartal geliefert</dt><dd>{row.actions_quarter.total}{row.promised_quarter!=null&&<small> / {row.promised_quarter}</small>}</dd></div></dl>
  <div className="client-card-footer"><ClientActions client={row.client}/><span>{row.promised_quarter==null?'Zusage offen':`${row.promised_quarter} zugesagt`}</span></div>

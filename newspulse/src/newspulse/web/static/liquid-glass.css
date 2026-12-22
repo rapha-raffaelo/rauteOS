@@ -1,0 +1,195 @@
+/* RauteOS · Liquid Glass. Brand artwork is shared unchanged with raute-kopf.com.
+   Opaque reading surfaces; translucency belongs to navigation and chrome. */
+:root {
+  --coral: #ff8b50;
+  --brand-pink: #ff65b7;
+  --lime: #bddf69;
+  --cyan: #18bdd0;
+  --aqua: #44ccb6;
+  --mint: #e7f3ef;
+  --accent-rgb: 255 139 80;
+  --tint: #a63e0b;
+  --tint-ink: #84340e;
+  --ink-rgb: 25 25 25;
+  --ink: #191919;
+  --ink-2: #3e3e40;
+  --muted: #616164;
+  --faint: #69696c;
+  --ground: #fafafa;
+  --card: #ffffff;
+  --card-2: #f7f8f6;
+  --fill: rgb(25 25 25 / .07);
+  --fill-2: rgb(25 25 25 / .035);
+  --fill-strong: rgb(25 25 25 / .14);
+  --line: rgb(25 25 25 / .10);
+  --line-strong: rgb(25 25 25 / .23);
+  --glass: rgb(255 255 255 / .82);
+  --glass-edge: rgb(255 255 255 / .85);
+  --ambient-coral: rgb(255 139 80 / .09);
+  --ambient-mint: rgb(68 204 182 / .08);
+  --action: var(--coral);
+  --on-action: #191919;
+  --assist: var(--mint);
+  --on-assist: #22483e;
+  --on-lime: #253015;
+  --side-bg: var(--glass);
+  --side-on-bg: var(--lime);
+  --side-on-ink: var(--on-lime);
+  --side-on-icon: var(--on-lime);
+  --side-hover: var(--fill-2);
+  --side-on-shadow: none;
+  --mobile-on: var(--on-lime);
+  --ghost-bg: var(--card);
+  --ghost-ink: var(--ink);
+  --ghost-line: var(--line);
+  --banner-bg: var(--mint);
+  --banner-ink: #22483e;
+  --banner-accent: #305e50;
+  --banner-btn: rgb(255 255 255 / .7);
+  --banner-line: rgb(34 72 62 / .12);
+  --radius: 22px;
+  --radius-s: 14px;
+  --shadow: 0 4px 20px rgb(25 25 25 / .035);
+  --shadow-lift: 0 10px 32px rgb(25 25 25 / .08);
+  --logo-filter: none;
+}
+:root[data-theme="dark"] {
+  --accent-rgb: 255 139 80;
+  --lime: #bddf69;
+  --action: var(--coral);
+  --on-action: #191919;
+  --on-lime: #253015;
+  --side-on-bg: var(--lime);
+  --side-on-ink: var(--on-lime);
+  --side-on-icon: var(--on-lime);
+  --side-hover: var(--fill-2);
+  --side-on-shadow: none;
+  --mobile-on: var(--on-lime);
+  --ghost-bg: var(--card);
+  --ghost-ink: var(--ink);
+  --ghost-line: var(--line);
+  --tint: #ffab80;
+  --tint-ink: #ffc6a8;
+  --ink-rgb: 244 244 241;
+  --ink: #f4f4f1;
+  --ink-2: #d7d7d3;
+  --muted: #b2b2ad;
+  --faint: #a3a39e;
+  --ground: #191919;
+  --card: #242424;
+  --card-2: #292a28;
+  --fill: rgb(244 244 241 / .09);
+  --fill-2: rgb(244 244 241 / .045);
+  --fill-strong: rgb(244 244 241 / .18);
+  --line: rgb(244 244 241 / .12);
+  --line-strong: rgb(244 244 241 / .26);
+  --glass: rgb(32 32 32 / .87);
+  --glass-edge: rgb(244 244 241 / .09);
+  --banner-bg: #253c34;
+  --banner-ink: #e7f3ef;
+  --banner-accent: #bddf69;
+  --banner-btn: rgb(231 243 239 / .08);
+  --banner-line: rgb(231 243 239 / .15);
+  --assist: #253c34;
+  --on-assist: #e7f3ef;
+  --shadow: 0 4px 20px rgb(0 0 0 / .12);
+  --shadow-lift: 0 10px 32px rgb(0 0 0 / .20);
+  --side-ink: var(--ink-2);
+  --side-ink-strong: var(--ink);
+  --side-sect: var(--muted);
+  --side-line: var(--line);
+  --good-rgb: 117 209 151;
+  --warn-rgb: 245 184 112;
+  --alert-rgb: 255 145 146;
+  --info-rgb: 105 205 232;
+  --purple-rgb: 194 171 247;
+  --good-ink: #a4e7ba;
+  --warn-ink: #ffd3a0;
+  --alert-ink: #ffb7b7;
+  --info-ink: #a6e2f0;
+  --purple-ink: #d7c6ff;
+  --on-fill: #191919;
+  --radius: 22px;
+  --radius-s: 14px;
+  --logo-filter: invert(1);
+}
+body.raute-ui, body.signin {
+  background: radial-gradient(ellipse at 12% 0%, var(--ambient-coral), transparent 48%), radial-gradient(ellipse at 95% 15%, var(--ambient-mint), transparent 50%), var(--ground);
+  background-attachment: fixed;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink);
+}
+.raute-ui { line-height: 1.55; letter-spacing: -.012em; }
+.raute-ui .side, .raute-ui .topbar, .raute-ui .mobilebar {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+  backdrop-filter: blur(24px) saturate(135%);
+}
+.raute-ui .side { border-right: 1px solid var(--line); }
+.raute-ui .side__brand { display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:0 12px; text-decoration:none; }
+.brand-wordmark { width:148px; height:auto; display:block; filter:var(--logo-filter); }
+.raute-ui .brand-product { font-size:11px; font-weight:550; letter-spacing:.02em; color:var(--muted); }
+.raute-ui .side__row { border-radius:14px; min-height:40px; }
+.raute-ui .side__row.is-on, .raute-ui .side__row.is-on:hover { background:var(--side-on-bg); color:var(--side-on-ink); box-shadow:none; }
+.raute-ui .side__row.is-on .side__icon { color:var(--side-on-icon); }
+.raute-ui .topbar { border-bottom-color:var(--line); }
+.raute-ui .topsearch { border-radius:24px; background:var(--fill-2); }
+.raute-ui .topsearch__in { background:transparent!important; }
+.raute-ui :is(.btn,button,.askraute,.brief__go) { border-radius:24px; min-height:36px; }
+.raute-ui .btn--go, .raute-ui .btn--go:hover { background:var(--action); color:var(--on-action); border-color:transparent; }
+.raute-ui .btn--go:hover { box-shadow:var(--shadow); }
+.raute-ui :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { border-radius:14px; }
+.raute-ui :is(.page-heading,.profile-page-head) h1 { letter-spacing:-.03em; }
+.raute-ui :is(.page-eyebrow,.desk__eyebrow) { display:none; }
+.raute-ui :is(.dcard,.client-card,.twin-field,.twin-progress,.twin-import,.profile-section,.intel-layout>.feedcol) { border-radius:22px; box-shadow:var(--shadow); }
+.raute-ui .brief { border-radius:22px; box-shadow:none; padding:26px; }
+.raute-ui .brief__l .ico { display:none; }
+.raute-ui .brief__go:hover { filter:none; background:var(--banner-btn); }
+.raute-ui .stat-row { gap:16px; }
+.raute-ui .stat { border-radius:18px; }
+.raute-ui .subtabs.workspace-tabs { border-radius:20px; background:var(--fill-2); padding:6px; gap:4px; }
+.raute-ui .subtabs.workspace-tabs>a { border-radius:14px; }
+.raute-ui .subtabs.workspace-tabs>a.active { background:var(--lime); color:var(--on-lime); box-shadow:none; }
+.raute-ui .wl-col { border-radius:22px; background:var(--fill-2); }
+.raute-ui .wl-item { border-radius:18px; background:var(--card); box-shadow:var(--shadow); }
+.raute-ui .wl-board { gap:16px; }
+.raute-ui .client-card h2 a:hover { color:var(--ink); text-decoration:underline; text-underline-offset:4px; }
+.raute-ui :focus-visible { outline:2px solid var(--tint); outline-offset:3px; }
+.raute-ui ::selection, .signin ::selection { background:var(--lime); color:var(--on-lime); }
+.raute-ui { scrollbar-color:var(--line-strong) transparent; }
+.raute-ui :is(input,textarea) { caret-color:var(--tint); }
+.signin .signin__card { border-radius:28px; background:var(--glass); border:1px solid var(--glass-edge); box-shadow:var(--shadow-lift); backdrop-filter:blur(24px); }
+.signin__wordmark { display:block; max-width:80%; height:auto; margin:0 auto 28px; }
+.signin .signin__title { font-size:24px; letter-spacing:-.025em; }
+.signin .signin__go { border-radius:24px; }
+@media (max-width:900px) {
+  .raute-ui .side { border-right:0; }
+  .raute-ui .side__brand { flex-direction:row; align-items:center; gap:12px; }
+  .raute-ui .brand-wordmark { width:122px; }
+  .raute-ui .mobilebar { left:12px; right:12px; bottom:calc(10px + env(safe-area-inset-bottom)); border:1px solid var(--glass-edge); border-radius:26px; padding:8px 4px; box-shadow:var(--shadow-lift); }
+  .raute-ui .mobilebar a { border-radius:18px; padding:7px 8px; min-height:44px; }
+  .raute-ui .mobilebar a.is-on { background:var(--lime); color:var(--on-lime); }
+}
+@media (max-width:600px) {
+  .raute-ui .content { padding:24px 16px 120px; }
+  .raute-ui .topbar { padding:0 16px; }
+  .raute-ui .brief { padding:22px; }
+  .raute-ui :is(.btn,button,.askraute,.brief__go) { min-height:44px; }
+  .raute-ui .stat-row { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .raute-ui .mobilebar a { min-width:0; flex:1; }
+}
+@media (prefers-reduced-transparency:reduce) {
+  .raute-ui .side, .raute-ui .topbar, .raute-ui .mobilebar, .signin .signin__card { background:var(--card); backdrop-filter:none; }
+}
+/* A blurred ancestor would anchor the fixed quick navigation to the header. */
+@media (max-width:900px) {
+  .raute-ui .side { background:var(--card); -webkit-backdrop-filter:none; backdrop-filter:none; }
+}
+.raute-ui .desk__t { letter-spacing:-.03em; }
+.raute-ui .btn.btn--go, .raute-ui .btn.btn--ghost { border-radius:24px; }
+.raute-ui .intelligence .cfcard--on { background:var(--lime); color:var(--on-lime); border-color:transparent; }
+.raute-ui .intelligence .cfcard--on .cfn { color:var(--on-lime); opacity:1; }
+.raute-ui #react-platform[data-page="sales"] .wl-bar>button { background:var(--action); color:var(--on-action); border-color:transparent; }
+.raute-ui .format-choices>button { border-radius:16px; }
+.raute-ui .briefing-dialog h2:focus-visible { outline:none; }
+.raute-ui .briefing-dialog .twin-eyebrow { display:none; }

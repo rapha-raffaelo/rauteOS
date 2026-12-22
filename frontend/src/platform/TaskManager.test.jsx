@@ -78,7 +78,7 @@ it('names dated topic reminders and directs edits to their workflow',()=>{
   expect(within(detail).getByText('Follow-up')).toBeTruthy();
   expect(within(detail).getByText('Termin und nächsten Schritt im verknüpften Thema bearbeiten')).toBeTruthy();
   expect(within(detail).getByLabelText(/Fällig am/).readOnly).toBe(true);
-  expect(within(detail).getByRole('link',{name:'Zum Ursprung →'}).getAttribute('href')).toContain('step=followup');
+  expect(within(detail).getByRole('link',{name:'Zum Ursprung'}).getAttribute('href')).toContain('step=followup');
 });
 
 it('combines person, area and customer filters and keeps them in task links',()=>{

@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "newspulse" / "src" / "newspulse" / "web"
-STYLESHEETS = [WEB / "static" / "app.css", WEB / "static" / "studio.css",
+STYLESHEETS = [WEB / "static" / "app.css", WEB / "static" / "studio.css", WEB / "static" / "liquid-glass.css",
                *sorted((ROOT / "frontend" / "src").glob("*.css")),
                *sorted((ROOT / "frontend" / "src").glob("*/*.css"))]
 # Pages that leave the app: printed documents and the client's own
@@ -50,14 +50,16 @@ def test_the_page_style_blocks_name_colours_only_through_tokens():
     assert found == []
 
 
-def test_dunkel_is_the_prototype_and_hell_the_original():
-    css = (WEB / "static" / "app.css").read_text()
+def test_liquid_glass_uses_brand_palette_in_both_themes():
+    css = (WEB / "static" / "liquid-glass.css").read_text()
     light = re.search(r":root\s*\{([^}]*)\}", css).group(1)
-    dark = re.search(r":root\[data-theme=\"dark\"\]\s*\{([^}]*)\}", css).group(1)
-    assert "--accent-rgb: 109 74 255" in light, "Hell keeps the violet"
-    assert "--side-bg: #f0f2f5" in light, "and the light sidebar"
-    assert "--side-bg: #181a19" in dark, "Dunkel has the black sidebar"
-    assert "--side-on-bg: var(--lime)" in dark and "--assist: var(--lime)" in dark
+    dark = re.search(r':root\[data-theme="dark"\]\s*\{([^}]*)\}', css).group(1)
+    assert "--coral: #ff8b50" in light
+    assert "--lime: #bddf69" in light
+    assert "--action: var(--coral)" in light
+    assert "--side-on-bg: var(--lime)" in light
+    assert "--glass" in dark and "--ink:" in dark
+    assert "--tint-ink:" in dark
 
 
 def test_the_theme_is_set_before_the_first_paint():
@@ -65,3 +67,15 @@ def test_the_theme_is_set_before_the_first_paint():
     head = base[: base.index("</head>")]
     assert "raute-theme" in head and "data-theme" in head
     assert head.index("raute-theme") < head.index("app.css")
+
+
+def test_ui_brand_artwork_matches_the_website_originals():
+    pairs = [("raute-kopf-wordmark.svg", "beta/assets/raute-kopf-wordmark.svg"),
+             ("raute-favicon.png", "favicon.png")]
+    for shipped, original in pairs:
+        assert (WEB / "static/brand" / shipped).read_bytes() == (ROOT / "website/public" / original).read_bytes()
+    for name in ("base.html", "login.html"):
+        template = (WEB / "templates" / name).read_text()
+        assert "raute-favicon.png" in template
+        assert "liquid-glass.css?v=" in template
+        assert "rauteos-favicon.svg" not in template

@@ -16,3 +16,12 @@ it('keeps general client questions outside a selected topic',()=>{
  render(<Shell portals={false} data={{clients:[],path:'/client/8/themen',query:'',crumbs:{area:'Qonto'},language:'de',assistant:{client_id:'8'}}}/>);
  expect(screen.getByRole('link',{name:'Ask RAUTE'}).getAttribute('href')).toBe('/ask?client_id=8');
 });
+
+it('uses the original agency artwork with a separate product label',()=>{
+ render(<Shell portals={false} data={{clients:[],path:'/desk',query:'',crumbs:{area:'Desk'},language:'de'}}/>);
+ const home=screen.getByRole('link',{name:'RauteOS – Startseite'});
+ expect(home.querySelector('img').getAttribute('src')).toBe('/static/brand/raute-kopf-wordmark.svg');
+ expect(home.querySelector('img').getAttribute('alt')).toBe('raute+kopf');
+ expect(home.querySelector('.brand-product').textContent).toBe('RauteOS');
+ expect(home.querySelector('.side__mark')).toBeNull();
+});

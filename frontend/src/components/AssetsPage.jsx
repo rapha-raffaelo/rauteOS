@@ -55,7 +55,7 @@ export function ExportBox({base,label='Exportieren',logo='keiner',drive=null,onD
     {drive===true&&<button type="button" className="btn" disabled={busy} onClick={toDrive}>{busy?'Wird abgelegt…':'In Drive ablegen'}</button>}
    </div>
    {drive===false&&<p className="drive-status__muted">In Drive erst nach der Freigabe.</p>}
-   {result&&<p role="status">Abgelegt in {result.folder_url?<a href={result.folder_url} target="_blank" rel="noreferrer">{result.folder}</a>:result.folder}. <a href={result.url} target="_blank" rel="noreferrer">In Drive öffnen ↗</a></p>}
+   {result&&<p role="status">Abgelegt in {result.folder_url?<a href={result.folder_url} target="_blank" rel="noreferrer">{result.folder}</a>:result.folder}. <a href={result.url} target="_blank" rel="noreferrer">In Drive öffnen</a></p>}
    {error&&<p className="twin-error" role="alert">{error}{/verbunden|Einstellungen/.test(error)&&<> <a href="/settings#drive">Drive verbinden</a></>}</p>}
   </div>}
  </div>;
@@ -118,7 +118,7 @@ export function Editor({text,path,onSaved,exportBase,onCheck,checking=false,busy
     {exportBase&&<ExportBox base={exportBase} logo={logo} drive={released} onDrive={setDriveDoc}/>}
     {!locked&&onCheck&&<button type="button" className="btn btn--quiet" disabled={dirty||checking||busy} title={dirty?'Erst speichern, dann prüfen':''} onClick={()=>onCheck(text)}>{checking?'Wird geprüft…':'Aussagen prüfen'}</button>}
     <button type="button" className="btn btn--quiet" disabled={copying} onClick={copy}>{copying?'Wird kopiert…':'Kopieren'}</button>
-    {workflowHref&&<a className="btn" href={workflowHref}>{text.type==='outreach'?'Zu Pitches & Versand →':'Zur Freigabe →'}</a>}
+    {workflowHref&&<a className="btn" href={workflowHref}>{text.type==='outreach'?'Zu Pitches & Versand':'Zur Freigabe'}</a>}
     <button type="button" className="btn btn--go" disabled={locked||!dirty||saving} onClick={save}>{saving?'Wird gespeichert…':'Speichern'}</button>
    </div>
   </header>
@@ -182,7 +182,7 @@ export function AssetsPage({clientId,params=new URLSearchParams(window.location.
     <div className="assets-theme-tabs" role="tablist" aria-label="Aktivierte Themen">{active.map((row,index)=>{const chosen=selected?.kind===row.context_kind&&selected?.id===row.context_id;const key=`${row.context_kind}-${row.context_id}`;return <button type="button" role="tab" id={`theme-tab-${key}`} aria-controls={chosen?`theme-panel-${key}`:undefined} aria-selected={chosen} tabIndex={chosen?0:-1} key={key} onClick={()=>pick(row)} onKeyDown={e=>{const offset=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(offset||e.key==='Home'||e.key==='End'){e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?active.length-1:(index+offset+active.length)%active.length;if(pick(active[next]))document.getElementById(`theme-tab-${active[next].context_kind}-${active[next].context_id}`)?.focus();}}}>
      <strong>{row.title}</strong><span>{chosen?'✓ Aktuell geöffnet':'Aktiviertes Thema'}</span></button>;})}</div>
     {!active.length&&<p className="themen-empty">Noch kein Thema aktiviert.</p>}
-    <a href={`/client/${clientId}/themen`}>Themen aktivieren →</a>
+    <a href={`/client/${clientId}/themen`}>Themen aktivieren</a>
    </div>
    <main>{selected?<>
     {active.some(r=>r.context_kind===selected.kind&&r.context_id===selected.id)&&<div className="assets-current-topic"><div><span>Du arbeitest an</span><strong>{active.find(r=>r.context_kind===selected.kind&&r.context_id===selected.id)?.title}</strong><p>Neue Assets werden diesem Thema zugeordnet.</p></div><button className="btn btn--quiet" disabled={changing} onClick={async()=>{if(dirty.current&&!discardChanges())return;setChanging(true);setError('');try{const result=await setTopicActive(clientId,active.find(r=>r.context_kind===selected.kind&&r.context_id===selected.id),false);if(!result)return;const next=await request(`clients/${clientId}/opportunities`);setBoard(next);const first=next.opportunities.find(r=>r.status==='active'&&!r.workflow_summary?.completed);if(first)pick(first,true);else{setSelected(null);history.replaceState(null,'',`/client/${clientId}/assets`);}}catch(e){setError(e.message);}finally{setChanging(false);}}}>{changing?'Wird deaktiviert…':'Thema deaktivieren'}</button></div>}
@@ -238,8 +238,8 @@ export function Workspace({clientId,client={},kind,identity,initialText='',embed
    <div>{showTitle&&<><span className="themen-tag themen-tag--on">{closed?'Abgeschlossen':inactive?'Thema deaktiviert':'Thema aktiv'}</span><h2>{detail.title}</h2></>}{detail.storyline&&<p>Pitch: {detail.storyline}</p>}</div>
    <div className="assets-workspace__side">
    <ExportBox base={`/api/v1/clients/${clientId}/themen/${kind}/${identity}`} label="Thema exportieren"/>
-   <a className="btn btn--quiet" href={`${workflowBase}&step=${closed?'ergebnis':'anlass'}`}>Themenworkflow →</a>
-   {!inactive&&!closed&&<><a className="btn" href={`${workflowBase}&step=freigabe`}>Freigaben →</a><a className="btn" href={`${workflowBase}&step=pitches`}>Pitches & Versand →</a></>}
+   <a className="btn btn--quiet" href={`${workflowBase}&step=${closed?'ergebnis':'anlass'}`}>Themenworkflow</a>
+   {!inactive&&!closed&&<><a className="btn" href={`${workflowBase}&step=freigabe`}>Freigaben</a><a className="btn" href={`${workflowBase}&step=pitches`}>Pitches & Versand</a></>}
    </div>
   </header>}
   {error&&<p className="twin-error" role="alert">{error}</p>}
@@ -254,6 +254,6 @@ export function Workspace({clientId,client={},kind,identity,initialText='',embed
     <strong>{text.title||'Ohne Titel'}</strong>{others.length>0&&<small className={`asset-card__topics${foreign?' asset-card__topics--foreign':''}`}>{foreign?'Geschrieben aus: ':'Auch aus: '}{others.map(t=>t.title).join(' · ')}</small>}<small>{({offen:'Offen',in_arbeit:'In Arbeit',review:'Review',erledigt:'Done'})[text.stage||'offen']}</small></button><button type="button" className="asset-trash" aria-label={`${text.title||'Asset'} in den Papierkorb`} title="In den Papierkorb" disabled={busy||running} onClick={()=>trashText(text)}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v7m4-7v7"/></svg></button></div>;})}</div></section>}
   {current&&<Editor key={`${open}-${current.digest}`} client={client} readOnly={closed||inactive} text={current} path={path} exportBase={exportBase(current)} onSaved={value=>{setData(value);onCompleted?.();}} onDirtyChange={trackDirty} workflowHref={!inactive&&!closed?`${workflowBase}&step=${current.type==='outreach'?'pitches':'freigabe'}&text=${current.type}-${current.id}`:undefined}
    busy={running||busy||pending} checking={working&&operation==='check'} onCheck={async t=>{setError('');setBusy(true);setWritingKind(t.kind);setStartingOperation('check');setProgressHidden(false);try{const job=await request(`${path}/${t.type}/${t.id}/check`,{method:'POST'});setData(v=>({...v,latest:{...job,kind:t.kind,operation:'check',started_at:new Date().toISOString()}}));}catch(e){setError(e.message);}finally{setBusy(false);setStartingOperation('');}}}/>}
-  {inactive?<p className="topic-notice">Das Thema ist deaktiviert. Assets und Verlauf bleiben erhalten. <a href={`/client/${clientId}/themen`}>Unter Themen wieder aktivieren →</a></p>:closed?<p className="topic-notice">Dieses Thema ist abgeschlossen. <a href={`/client/${clientId}/themen?kind=${kind}&context=${identity}&step=ergebnis`}>Ergebnis ansehen oder wieder öffnen →</a></p>:<NewAsset scope={base} detail={detail} topics={data.topics??[{id:detail.id||identity,title:detail.title,summary:detail.storyline||detail.situation}]} defaultTopicId={data.default_topic_id??detail.id??identity} running={running||busy} pending={pending} operation={operation} error={creationError} onCreate={create} allowedKinds={allowedKinds} initialInstruction={initialInstruction} initialContact={initialContact} existing={shown.length} anchorId={newId}/>}
+  {inactive?<p className="topic-notice">Das Thema ist deaktiviert. Assets und Verlauf bleiben erhalten. <a href={`/client/${clientId}/themen`}>Unter Themen wieder aktivieren</a></p>:closed?<p className="topic-notice">Dieses Thema ist abgeschlossen. <a href={`/client/${clientId}/themen?kind=${kind}&context=${identity}&step=ergebnis`}>Ergebnis ansehen oder wieder öffnen</a></p>:<NewAsset scope={base} detail={detail} topics={data.topics??[{id:detail.id||identity,title:detail.title,summary:detail.storyline||detail.situation}]} defaultTopicId={data.default_topic_id??detail.id??identity} running={running||busy} pending={pending} operation={operation} error={creationError} onCreate={create} allowedKinds={allowedKinds} initialInstruction={initialInstruction} initialContact={initialContact} existing={shown.length} anchorId={newId}/>}
  </div>;
 }

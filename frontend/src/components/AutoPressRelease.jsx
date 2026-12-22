@@ -35,9 +35,9 @@ export function AutoPressRelease({clientId, angleId, onState}) {
   if (state.status === 'ready') return <div className="auto-release__draft">
     <p className="auto-release__meta">{state.label} · Bitte vor Verwendung prüfen.</p>
     <h3>{state.title}</h3><div className="auto-release__body">{state.body}</div>
-    <a className="btn btn--ghost" href={state.url}>Bearbeiten und Prüfhinweise ansehen →</a>
+    <a className="btn btn--ghost" href={state.url}>Bearbeiten und Prüfhinweise ansehen</a>
   </div>;
-  if (state.status === 'blocked') return <div className="auto-release__notice"><p>{state.reason}</p><a className="btn" href={state.url}>Profil ergänzen →</a></div>;
+  if (state.status === 'blocked') return <div className="auto-release__notice"><p>{state.reason}</p><a className="btn" href={state.url}>Profil ergänzen</a></div>;
   if (state.status === 'failed') return <div className="auto-release__notice"><p role="alert">{state.reason}</p><button className="btn" onClick={() => setAttempt(value => value + 1)}>Erneut versuchen</button></div>;
   const queued = ['queued', 'waiting', 'needed'].includes(state.status);
   const checking = ['checking', 'storing'].includes(state.stage);
