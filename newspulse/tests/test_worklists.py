@@ -118,7 +118,7 @@ def _client_letter(session, subject="Was beim Wechsel zum Depot nicht mitwandert
                   subject="Impuls", message="m", context="k")
     session.add(angle)
     session.flush()
-    session.add(Outreach(angle_id=angle.id, client_id=1, subject=subject, message="x",
+    session.add(Outreach(angle_id=angle.id, client_id=1, subject=subject, message="x", independent_draft=True,
                          generated_at=dt.datetime(2026, 9, 4, tzinfo=dt.UTC), state=OutreachState.ENTWURF))
     session.commit()
 
@@ -353,7 +353,7 @@ def test_a_text_link_explores_legacy_topics_and_opens_existing_workspace_editors
     session.add(OpportunityWorkspace(client_id=1,context_kind='developed',context_id=asset.angle_id,angle_id=asset.angle_id,status='active'))
     session.commit()
     assert workspaces.text_href(session,asset) == f"/client/1/assets?kind=developed&context={asset.angle_id}&text=asset-{asset.id}"
-    letter=Outreach(client_id=1,angle_id=asset.angle_id,journalist='Example',message='Pitch')
+    letter=Outreach(client_id=1,angle_id=asset.angle_id,journalist='Example',message='Pitch',independent_draft=True)
     session.add(letter);session.commit()
     assert workspaces.text_href(session,letter,kind='letter') == f"/client/1/assets?kind=developed&context={asset.angle_id}&text=outreach-{letter.id}"
 

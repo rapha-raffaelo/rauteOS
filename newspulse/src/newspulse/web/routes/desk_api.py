@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from ...models import Deal, DealMeeting
+from ...models import Deal, DealMeeting, Client
 
 from ... import config, desk, desk_brief, worklists
 from ...analyzer import AnalyzerError
@@ -156,6 +156,15 @@ def read_desk(request: Request, response: Response, session: Session = Depends(g
               if name not in ("timezone", "briefing_ai", "meetings")}
     return DeskResponse.model_validate({**values, "meetings": todays_meetings(session, board.generated_at), "timezone": str(config.local_zone()),
                                         "briefing_ai": desk_brief.cached(key=_brief_key(member, board))})
+
+
+@router.get("/desk/news", response_model=list[NewsSummary])
+def read_desk_news(response: Response, session: Session = Depends(get_db)):
+    """Lightweight updates while collection/analysis is still running."""
+    response.headers["Cache-Control"] = "no-store"
+    clients = {c.id: c for c in session.scalars(select(Client).where(
+        Client.active.is_(True), Client.is_competitor.is_(False)))}
+    return desk._top_news(session, clients, dt.datetime.now(dt.UTC))
 
 
 @router.post("/desk/briefing")

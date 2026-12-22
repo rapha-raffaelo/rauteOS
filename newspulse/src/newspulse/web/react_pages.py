@@ -79,9 +79,8 @@ def _tasks_open(request):
     session = getattr(request.state, 'db', None)
     if session is None:
         return 0
-    from sqlalchemy import func, select
-    from ..models import Task
-    return session.scalar(select(func.count()).select_from(Task).where(Task.status != 'erledigt')) or 0
+    from .. import worklists
+    return len(worklists.open_tasks(session))
 
 
 def tabs_data(request, client, active):

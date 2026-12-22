@@ -59,6 +59,15 @@ same person, local day and facts. Model failures leave the factual overview
 usable. There are no manual rephrase or briefing-deepening controls.
 
 Top news prefers today's relevant coverage. When none is available, it shows
-recent relevant coverage from the preceding week with the original dates and a
-clear latest-available heading. News-run status is shared with the empty state.
+the latest relevant coverage with the original dates and a clear latest-available
+heading. Profiles and Desk share the local publication-day query, including nominal
+feed timestamps later within today. While a news run is active, a lightweight
+endpoint refreshes the list every ten seconds without restarting decision support.
+Temporary request failures retain the articles already displayed.
 The large open-opportunities total is no longer shown in the focus area.
+
+Task cards and counters exclude automatic topic drafts and onboarding pitches.
+Only explicitly requested, edited or approved/released texts qualify for the
+asset/approval list; moving or starring an automatic card does not qualify it.
+Existing hidden card history is preserved, and manually created tasks remain
+visible. The same eligibility rule filters Desk approval decisions.

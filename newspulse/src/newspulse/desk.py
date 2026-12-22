@@ -419,7 +419,11 @@ def _decisions(session: Session, clients: dict[int, Client], *, hide_settled: bo
             Outreach.client_id.in_(clients),
         )
     ).all()
+    from . import worklists
+    developed = worklists.developed_text_keys(session)
     for letter in letters:
+        if f'outreach:{letter.id}' not in developed:
+            continue
         signed_off = letter.client_ok_at is not None
         pending.append(
             Decision(
@@ -598,22 +602,18 @@ TOP_NEWS_SHOWN = 6
 
 
 def _top_news(session: Session, clients: dict[int, Client], now: dt.datetime) -> list[NewsItem]:
-    from .models import visible_coverage
     from . import coverage_identity
 
     if not clients:
         return []
     local_day = now.astimezone(config.local_zone()).date()
     start = dt.datetime.combine(local_day, dt.time.min, tzinfo=config.local_zone()).astimezone(dt.UTC)
-    query = select(Article, Analysis).join(Analysis, Analysis.article_id == Article.id).where(
-        visible_coverage(), Analysis.client_id.in_(clients), Article.published_at <= now)
-    rows = session.execute(query.where(Article.published_at >= start)
-        .order_by(Analysis.importance_score.desc(), Article.published_at.desc())).all()
+    end = dt.datetime.combine(local_day + dt.timedelta(days=1), dt.time.min,
+                              tzinfo=config.local_zone()).astimezone(dt.UTC)
+    rows = coverage_identity.day_rows(session, clients, start=start, end=end)
+    rows.sort(key=lambda pair: (pair[1].importance_score, pair[0].published_at), reverse=True)
     if not rows:
-        # A collection today may contain articles published yesterday. Keep the
-        # latest available coverage visible, with its real publication date.
-        rows = session.execute(query.where(Article.published_at >= start - dt.timedelta(days=7))
-            .order_by(Article.published_at.desc(), Analysis.importance_score.desc())).all()
+        rows = coverage_identity.before_rows(session, clients, before=start, limit=TOP_NEWS_SHOWN)
     return [NewsItem(client=clients[analysis.client_id], title=article.title, source=article.source,
                      url=article.url, published_at=article.published_at, importance=analysis.importance_score,
                      href=f"/client/{analysis.client_id}/medien")

@@ -220,7 +220,7 @@ def edit(client_id:int,kind:Kind,identity:int,text_type:Literal['asset','outreac
             title=prose.plain(body.title),body=prose.plain(body.body),edited_at=dt.datetime.now(dt.UTC),review='',reviewed_by='',guide_review='',guide_reviewed_by='')
     else:
         stmt=update(Outreach).where(Outreach.id==row.id,Outreach.subject==title,Outreach.message==content,Outreach.released_at.is_(None)).values(
-            subject=prose.plain(body.title),message=prose.plain(body.body),client_ok_at=None,client_ok_by='',review='',reviewed_by='',guide_review=[],guide_reviewed_by='')
+            subject=prose.plain(body.title),message=prose.plain(body.body),independent_draft=True,client_ok_at=None,client_ok_by='',review='',reviewed_by='',guide_review=[],guide_reviewed_by='')
     if session.execute(stmt.execution_options(synchronize_session=False)).rowcount!=1:
         session.rollback();raise HTTPException(409,'Text wurde inzwischen geändert. Neu laden und vergleichen.')
     session.add(OpportunityEvent(workspace_id=workspace.id,kind='text_edited',detail=dict(type=text_type,id=text_id)))

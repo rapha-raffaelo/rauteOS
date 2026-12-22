@@ -57,14 +57,15 @@ def test_an_old_untouched_card_of_an_automatic_draft_disappears(session):
     worklists.asset_task(session, row)  # the card the old sync made
     session.commit()
     _sync(session)
-    assert _card(session, row) is None
+    assert _card(session, row) is not None  # hidden without erasing its history
+    assert worklists.tasks(session, include_archived=True) == []
 
 
 @pytest.mark.parametrize("change", [
     {"status": "in_arbeit"}, {"assignees": ["lucas"]}, {"due_on": dt.date(2026, 12, 23)},
     {"favorite": True}, {"priority": "hoch"}, {"note": "Mit Kunde besprechen"},
 ])
-def test_a_card_someone_worked_with_stays_even_for_an_automatic_draft(session, change):
+def test_card_metadata_alone_does_not_make_an_automatic_draft_a_task(session, change):
     row = _asset(session)
     card = worklists.asset_task(session, row)
     for key, value in change.items():
@@ -72,7 +73,12 @@ def test_a_card_someone_worked_with_stays_even_for_an_automatic_draft(session, c
     session.commit()
     _sync(session)
     kept = _card(session, row)
-    assert kept is not None and kept.source_open and kept.status != "erledigt"
+    assert kept is not None  # preserve assignments and notes
+    assert worklists.tasks(session, include_archived=True) == []
+    assert worklists.open_tasks(session) == []
+    from types import SimpleNamespace
+    from newspulse.web.react_pages import _tasks_open
+    assert _tasks_open(SimpleNamespace(state=SimpleNamespace(db=session))) == 0
 
 
 def test_a_dismissed_topics_automatic_draft_loses_its_card(session):
@@ -82,7 +88,7 @@ def test_a_dismissed_topics_automatic_draft_loses_its_card(session):
     session.get(Angle, row.angle_id).dismissed_at = T
     session.commit()
     _sync(session)
-    assert _card(session, row) is None
+    assert worklists.tasks(session, include_archived=True) == []
 
 
 def test_editing_an_automatic_draft_brings_its_card(session):
@@ -93,3 +99,25 @@ def test_editing_an_automatic_draft_brings_its_card(session):
     session.commit()
     _sync(session)
     assert _card(session, row) is not None
+
+
+def test_automatic_pitch_does_not_create_approval_until_requested(session):
+    from newspulse import desk
+    from newspulse.models import Outreach
+    asset = _asset(session)
+    pitch = Outreach(client_id=1, angle_id=asset.angle_id, subject='Automatischer Vorschlag', message='Text')
+    session.add(pitch)
+    session.commit()
+    assert desk.open_decisions(session) == []
+    _sync(session)
+    assert worklists.open_tasks(session) == []
+    manual = Task(title='Unsere Aufgabe', status='offen', priority='mittel')
+    session.add(manual)
+    session.commit()
+    assert [t.title for t in worklists.open_tasks(session)] == ['Unsere Aufgabe']
+    pitch.independent_draft = True
+    session.commit()
+    decisions = desk.open_decisions(session)
+    assert [d.title for d in decisions] == ['Automatischer Vorschlag']
+    worklists.sync_decision_tasks(session, decisions, worklists.task_boards(session))
+    assert {t.title for t in worklists.open_tasks(session)} == {'Unsere Aufgabe', 'Automatischer Vorschlag'}

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {NewsRefresh} from './NewsRefresh.jsx';
-import { fetchDesk, writeBriefing } from '../api.js';
+import { fetchDesk, fetchDeskNews, writeBriefing } from '../api.js';
 
 // What the Desk calls each kind of decision, in a list and in the briefing.
 const PRIORITY = {niedrig:'Niedrig',mittel:'Mittel',hoch:'Hoch',urgent:'Urgent'};
@@ -97,6 +97,26 @@ export function DeskPage({ translations = {}, language = 'de' }) {
     return () => controller.abort();
   }, [attempt]);
 
+  useEffect(() => {
+    if (!newsActive || error === 'auth') return;
+    const controller = new AbortController();
+    let pending = false;
+    async function updateNews() {
+      if (pending) return;
+      pending = true;
+      try {
+        const items = await fetchDeskNews(controller.signal);
+        if (!controller.signal.aborted) setBoard(current => current ? {...current, top_news: items} : current);
+      } catch (err) {
+        if (!controller.signal.aborted && err.message === 'auth') setError('auth');
+        // A temporary failure must not clear articles already on screen.
+      } finally { pending = false; }
+    }
+    updateNews();
+    const timer = setInterval(updateNews, 10000);
+    return () => { controller.abort(); clearInterval(timer); };
+  }, [newsActive, error]);
+
   // A signed-out session must not keep showing the saved Desk.
   if (error === 'auth' || (error && !board)) return <div role="alert">
     <p>{t(error === 'auth' ? 'Sitzung abgelaufen.' : 'Der Desk konnte nicht geladen werden.')}</p>
@@ -190,7 +210,7 @@ export function DeskPage({ translations = {}, language = 'de' }) {
               <span className="task__m"><a href={n.href}>{n.client.name}</a> · {n.source} · {t('Wichtigkeit')} {n.importance}/10</span></span>
             <span className="info-row__age">{date(n.published_at)}</span>
           </div>)}
-          {!(board.top_news || []).length && <p className="pane__empty">{newsActive ? 'Nachrichtenabruf läuft. Neue Meldungen erscheinen nach der Auswertung.' : 'Keine relevanten Meldungen aus den letzten sieben Tagen. Unter Alle Medien findest du das vollständige Archiv.'}</p>}
+          {!(board.top_news || []).length && <p className="pane__empty">{newsActive ? 'Nachrichtenabruf läuft. Neue Meldungen erscheinen nach der Auswertung.' : 'Noch keine relevanten Meldungen für aktive Mandanten vorhanden. Unter Alle Medien findest du das vollständige Archiv.'}</p>}
         </Card>
       </div>
       <div className="desk-col">

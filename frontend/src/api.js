@@ -9,6 +9,15 @@ export async function fetchDesk(signal) {
   return response.json();
 }
 
+export async function fetchDeskNews(signal) {
+  const response = await fetch('/api/v1/desk/news', {
+    credentials: 'same-origin', cache: 'no-store', headers: {Accept: 'application/json'}, signal,
+  });
+  if (response.status === 401) throw new Error('auth');
+  if (!response.ok) throw new Error('load');
+  return response.json();
+}
+
 export async function writeBriefing(signal) {
   const response = await fetch('/api/v1/desk/briefing', {
     method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' }, signal,

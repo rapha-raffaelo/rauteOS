@@ -173,10 +173,12 @@ def sync_decision_tasks(session: Session, decisions, boards: list[TaskBoard]) ->
     by_key = {task.source_key: task for task in session.scalars(
         select(Task).where(Task.source_key.is_not(None)))}
     dismissed = set(session.scalars(select(DismissedTaskSource.source_key)))
-    active = set()
+    eligible = developed_text_keys(session)
+    # Keep hidden legacy records intact; hiding an offer is not completing work.
+    active = {key for key in by_key if key.startswith(("asset:", "outreach:")) and key not in eligible}
     for decision in decisions:
         key = decision.source_key
-        if not key or key in dismissed:
+        if not key or key in dismissed or (key.startswith(("asset:", "outreach:")) and key not in eligible):
             continue
         active.add(key)
         task = by_key.get(key)
@@ -193,22 +195,14 @@ def sync_decision_tasks(session: Session, decisions, boards: list[TaskBoard]) ->
             task.source_open = True
             task.source_kind = decision.kind
             task.context_href = decision.href
-    from .models import Angle, Outreach, OutreachState
-    dismissed_angles = set(session.scalars(select(Angle.id).where(Angle.dismissed_at.is_not(None))))
+    from .models import Outreach, OutreachState
     for model, text_type in ((Asset,'asset'),(Outreach,'outreach')):
         for row in session.scalars(select(model).join(Client,Client.id==model.client_id).where(Client.active.is_(True),Client.is_competitor.is_(False))):
             if text_type=='outreach' and row.state!=OutreachState.ENTWURF:
                 continue
             key = f'{text_type}:{row.id}'
             task = by_key.get(key)
-            if text_type=='asset' and not worked_on(row, dismissed_angles) and not (task and task_touched(task)):
-                # The press release RauteOS prepares for every new topic is an
-                # offer, not a job: nobody asked for it yet. A card for each one
-                # buried the board under hundreds of drafts nobody opened. Its
-                # untouched card holds nothing a person put there, so it goes.
-                if task is not None and task.source_open:
-                    session.delete(task)
-                    active.add(key)
+            if key not in eligible:
                 continue
             task = asset_task(session,row,text_type,boards=boards)
             if task is not None:
@@ -372,7 +366,10 @@ def tasks(session: Session, *, status: str = "", client_id: int | None = None, i
         stmt = stmt.where(Task.status == status)
     if client_id:
         stmt = stmt.where(Task.client_id == client_id)
-    rows = [task for task in session.scalars(stmt) if include_archived or not task_archived(task)]
+    eligible = developed_text_keys(session)
+    rows = [task for task in session.scalars(stmt)
+            if (not (task.source_key or '').startswith(('asset:', 'outreach:')) or task.source_key in eligible)
+            and (include_archived or not task_archived(task))]
     order = {p: i for i, p in enumerate(TASK_PRIORITIES)}
     far = dt.date.max
     # Open work first, then by date due (none last), then priority.
@@ -681,6 +678,20 @@ def worked_on(row, dismissed_angles=frozenset()) -> bool:
     if row.angle_id in dismissed_angles:
         return False
     return bool(row.independent_draft)
+
+
+def developed_text_keys(session: Session) -> set[str]:
+    """Explicit text work, never an automatically prepared opportunity or card metadata."""
+    from .models import Angle, Outreach, OpportunityEvent
+    dismissed = set(session.scalars(select(Angle.id).where(Angle.dismissed_at.is_not(None))))
+    keys = {f'asset:{row.id}' for row in session.scalars(select(Asset)) if worked_on(row, dismissed)}
+    # Older outreach edits have an event rather than an edited_at column.
+    edited = {event.detail.get('id') for event in session.scalars(select(OpportunityEvent).where(
+        OpportunityEvent.kind == 'text_edited')) if (event.detail or {}).get('type') == 'outreach'}
+    for row in session.scalars(select(Outreach)):
+        if row.released_at or row.client_ok_at or row.id in edited or (row.independent_draft and row.angle_id not in dismissed):
+            keys.add(f'outreach:{row.id}')
+    return keys
 
 
 def task_touched(task) -> bool:

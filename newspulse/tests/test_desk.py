@@ -102,6 +102,7 @@ def _letter(session, client, angle, *, released_at=None, state=OutreachState.ENT
     row = Outreach(
         angle_id=angle.id,
         client_id=client.id,
+        independent_draft=over.pop("independent_draft", True),
         subject=over.pop("subject", "Ein Anschreiben"),
         message="x",
         generated_at=_NOW - dt.timedelta(days=1),
@@ -545,6 +546,7 @@ def test_api_shares_basic_auth(web, monkeypatch):
     from newspulse import config
     monkeypatch.setattr(config, "AUTH_USER", "reader")
     monkeypatch.setattr(config, "AUTH_PASSWORD", "secret")
+    assert web.get("/api/v1/desk/news").status_code == 401
     assert web.get("/api/v1/desk").status_code == 401
     assert web.get("/api/v1/desk", auth=("reader", "secret")).status_code == 200
 
@@ -736,9 +738,12 @@ def test_top_news_respects_local_midnight_and_falls_back_to_recent_coverage(sess
         session.add(Analysis(article_id=article.id,client_id=client.id,summary='s',category=Category.PRODUKT,
             is_relevant=True,relevance_score=8,importance_score=8,is_alert=False))
     session.commit()
-    assert [n.title for n in desk._top_news(session,{client.id:client},now)] == ['Local midnight']
+    assert [n.title for n in desk._top_news(session,{client.id:client},now)] == ['Future today','Local midnight']
     assert [n.title for n in desk._top_news(session,{client.id:client},now+dt.timedelta(days=1))] == ['Future today','Local midnight','Yesterday']
-    assert desk._top_news(session,{client.id:client},now+dt.timedelta(days=9)) == []
+    assert [n.title for n in desk._top_news(session,{client.id:client},now+dt.timedelta(days=9))] == ['Future today','Local midnight','Yesterday']
+    from newspulse.web.routes.workbench import today_news
+    profile = today_news(session, client.id, now=now)
+    assert {n.title for n in desk._top_news(session, {client.id:client}, now)} == {n['title'] for n in profile['items']}
 
 
 def test_desk_retains_all_open_topics_for_scrolling_newest_first(session):
@@ -786,3 +791,25 @@ def test_malformed_decision_support_is_not_cached(session, clean_brief):
     with pytest.raises(AnalyzerError):
         clean_brief.write(desk.build(session, now=_NOW), invoke=lambda *a, **k: '{"recommendation":"Freigeben"}')
     assert clean_brief.cached() is None
+
+
+def test_news_endpoint_reads_new_coverage_without_rebuilding_desk(web, session, monkeypatch):
+    from newspulse.models import Analysis, Category
+    active = _mandate(session)
+    inactive = _mandate(session, 'Inactive', active=False)
+    competitor = _mandate(session, 'Competitor', is_competitor=True)
+    monkeypatch.setattr(desk, 'build', lambda *a, **k: pytest.fail('News refresh must not rebuild Desk'))
+    assert web.get('/api/v1/desk/news').json() == []
+    for client in (active, inactive, competitor):
+        now = dt.datetime.now(dt.UTC)
+        article = Article(title=client.name, url=f'https://ex.de/{client.id}', source='Test',
+                          published_at=now, fetched_at=now, title_hash=str(client.id).ljust(20, 'x'))
+        session.add(article)
+        session.flush()
+        session.add(Analysis(article_id=article.id, client_id=client.id, summary='s',
+            category=Category.PRODUKT, is_relevant=True, relevance_score=8, importance_score=8, is_alert=False))
+    session.commit()
+    response = web.get('/api/v1/desk/news')
+    assert response.status_code == 200
+    assert response.headers['cache-control'] == 'no-store'
+    assert [n['title'] for n in response.json()] == [active.name]
