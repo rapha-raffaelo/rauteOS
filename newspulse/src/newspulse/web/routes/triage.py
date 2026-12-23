@@ -66,6 +66,30 @@ def set_triage_state(
     return RedirectResponse(target, status_code=_SEE_OTHER)
 
 
+@router.post("/coverage/{analysis_id}/thema")
+def create_coverage_thema(
+    analysis_id: int,
+    request: Request,
+    redirect_to: str = Form("/today"),
+    session: Session = Depends(get_db),
+) -> Response:
+    """Move coverage to its mandate's Themen, retaining the archive record."""
+    from ...coverage_identity import equivalents
+    from ..redirects import local_target
+    from .themen_view import StarInput, star
+
+    analysis = session.get(Analysis, analysis_id)
+    if analysis is not None and analysis.dismissed_at is None and analysis.triage_state != TriageState.ERLEDIGT:
+        copies = equivalents(session, analysis)
+        # Use the same creation and background enrichment as the Medien action.
+        # Only remove the item from the queue after the Thema was saved.
+        star(analysis.client_id, StarInput(article_id=analysis.article_id), request, session)
+        for copy in copies:
+            copy.triage_state = TriageState.ERLEDIGT
+        session.commit()
+    return RedirectResponse(local_target(redirect_to, "/today"), status_code=_SEE_OTHER)
+
+
 @router.post("/coverage/{analysis_id}/dismiss")
 def dismiss_coverage(
     analysis_id: int,

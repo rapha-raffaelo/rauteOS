@@ -431,11 +431,16 @@
 .intelligence .feedcol>.colhead,.feedcol>.intel-keywords>.colhead{display:flex;align-items:baseline;gap:8px}
 .intel-keywords{margin:0 0 28px}
 .feedcol>.intel-keywords:last-child{margin:28px 0 0}
-.intel-kwgroup{padding:12px 0;border-top:1px solid var(--line)}
-.intel-kwgroup h3{font-size:13px;margin:0 0 6px}
+.intel-kwgroup{padding:16px;margin:12px 0;border:1px solid var(--line);border-radius:12px}
+.intel-kwclient{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.intel-kwclient img{width:36px;height:36px;object-fit:contain;flex-shrink:0;border-radius:8px}
+.intel-kwtopic{margin:14px 0}
+.intel-kwtopic h4{font-size:12px;color:var(--muted);margin:0 0 6px;font-weight:600}
+.intel-kwgroup li+li{border-top:1px solid var(--line)}
+.intel-kwgroup h3{font-size:14px;margin:0}
 .intel-kwgroup h3 span{font-weight:400;color:var(--muted)}
 .intel-kwgroup ul{list-style:none;margin:0 0 8px;padding:0}
-.intel-kwgroup li{padding:5px 0;font-size:13px;line-height:1.45}
+.intel-kwgroup li{padding:9px 0;font-size:13px;line-height:1.45}
 .intel-kwgroup li a{color:var(--ink)}
 .intel-kwgroup small{display:block;font-size:11px;color:var(--muted)}
 .intel-kwall{font-size:12px;font-weight:600;color:var(--accent)}

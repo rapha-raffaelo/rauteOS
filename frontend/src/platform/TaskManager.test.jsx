@@ -40,11 +40,14 @@ it('filters by customer and preserves its default in inline creation',()=>{
   expect(new FormData(screen.getByLabelText('Aufgabe hinzufügen').closest('form')).get('client_id')).toBe('1');
   expect(screen.queryByText('Mir zugewiesen')).toBeNull();
 });
-it('provides an accessible status form and search across the board',()=>{
+it('submits status immediately and supports search across the board',()=>{
+  const submit=vi.spyOn(HTMLFormElement.prototype,'requestSubmit').mockImplementation(()=>{});
   render(<TasksPage data={base}/>);
   const move=screen.getByLabelText('Status: Pitch Qonto').closest('form');
   fireEvent.change(screen.getByLabelText('Status: Pitch Qonto'),{target:{value:'review'}});
   expect(new FormData(move).get('status')).toBe('review');
+  expect(submit).toHaveBeenCalledOnce();
+  expect(screen.queryByRole('button',{name:'Ändern'})).toBeNull();
   expect(new FormData(move).get('redirect_to')).toBe('/aufgaben');
   fireEvent.change(screen.getByLabelText('Aufgaben suchen'),{target:{value:'Medienliste'}});
   expect(screen.queryByText('Pitch Qonto')).toBeNull();
@@ -225,4 +228,21 @@ it('hides archived tasks from Done and makes them available in Archive',()=>{
  expect(screen.getByRole('link',{name:'Alt'})).toBeTruthy();
  expect(screen.queryByRole('link',{name:'Pitch Qonto'})).toBeNull();
  expect(screen.getByRole('combobox',{name:'Ansicht filtern'}).value).toBe('archiv');
+});
+
+
+it('opens and closes the centered editor without navigating away from the board',()=>{
+  render(<TasksPage data={base}/>);
+  fireEvent.click(screen.getByRole('link',{name:'Bearbeiten: Pitch Qonto'}));
+  const dialog=screen.getByRole('dialog',{name:'Aufgabe bearbeiten'});
+  expect(window.location.search).toContain('aufgabe=1');
+  expect(within(dialog).getByLabelText('Aufgabe').value).toBe('Pitch Qonto');
+  const form=within(dialog).getByRole('button',{name:'Speichern'}).closest('form');
+  fireEvent.change(within(dialog).getByLabelText('Fällig am'),{target:{value:'25.01.2027'}});
+  expect(new FormData(form).get('due_on')).toBe('2027-01-25');
+  expect(new FormData(form).get('redirect_to')).toContain('aufgabe=1');
+  fireEvent.click(within(dialog).getByRole('button',{name:'Abbrechen'}));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(window.location.search).not.toContain('aufgabe=');
+  expect(screen.getByRole('link',{name:'Pitch Qonto'})).toBeTruthy();
 });

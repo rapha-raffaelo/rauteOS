@@ -119,7 +119,7 @@ function Provider({provider: p}) {
       <span className={`settings-status ${connected ? 'is-connected' : 'is-disconnected'}`}>{connected ? 'Verbunden' : 'Getrennt'}</span>
       <button type="button" className="btn" disabled={!connected || test?.busy || disconnecting} onClick={check}>{test?.busy ? 'Wird getestet…' : 'Verbindung testen'}</button>
     </div>
-    {p.key === 'claude' && connected && account.state !== 'api_key' && !p.hint && (account.state === 'connected' || p.how?.includes('Abo')) && <div className="settings-row"><p className="settings-caption">Diese Claude-Anmeldung gilt für das gesamte RauteOS-Team.</p><button type="button" className="btn btn--quiet" disabled={disconnecting || test?.busy} onClick={disconnect}>{disconnecting ? 'Wird getrennt…' : 'Verbindung trennen'}</button></div>}
+    {p.key === 'claude' && connected && account.state !== 'api_key' && !p.hint && (account.state === 'connected' || p.how?.includes('Abo')) && <div className="settings-row"><p className="settings-caption">Diese Claude-Anmeldung gilt für das gesamte RauteOS-Team.</p><button type="button" className="btn" disabled={disconnecting || test?.busy} onClick={disconnect}>{disconnecting ? 'Wird getrennt…' : 'Verbindung trennen'}</button></div>}
     {connected && <Usage usage={usage} />}
     {test && <div role="status" className={`settings-test ${test.ok ? 'is-success' : test.busy ? '' : 'is-error'}`}>
       <strong>{test.busy ? '◌ ' : test.ok ? '✓ ' : '! '}{test.message}</strong>

@@ -1,10 +1,13 @@
+import {SalesDialog} from "./SalesDialog.jsx";
+import {SalesDateField} from "./SalesDateField.jsx";
+import {SalesIcon} from "./SalesIcon.jsx";
 import {Subtasks, SubtaskProgress} from "./Subtasks.jsx";
 import {WorkspaceTabs} from "./WorkspaceTabs.jsx";
 import React, { useEffect, useMemo, useState } from "react";
 import { Notice, t } from "./shared.jsx";
 import { TaskFilters, readTaskFilters, setFilterParams, matchesTaskFilters } from "./TaskFilters.jsx";
 
-// Shared tasks in a status board or list, with inline creation and a detail drawer.
+// Shared tasks in a status board or list, with inline creation and a centered editor.
 //
 // Every change is a plain form that posts and comes back to the same list
 // (``redirect_to``); the server checks each value (newspulse.worklists). The
@@ -150,15 +153,16 @@ function AreaFields({ clients, clientId, customer = false }) {
   </>;
 }
 
-function Details({ task, d, list, onSubtasksChange }) {
+function Details({ task, d, list, onSubtasksChange, onClose }) {
   const back = href(list, task.id);
   const topicReminder = ["followup", "wiedervorlage"].includes(task.source_kind);
   return (
+    <SalesDialog title="Aufgabe bearbeiten" onClose={onClose}>
     <aside className="tm-detail" aria-label={t("Aufgabe bearbeiten")}>
       <div className="tm-detail__head">
         <Check task={task} back={back} />
         <DeleteTask task={task} back={href(list)} label="Aufgabe löschen" />
-        <a className="tm-close" href={href(list)} aria-label={t("Details schließen")}>×</a>
+
       </div>
       <form method="post" action={`/aufgaben/${task.id}`} className="tm-detail__form">
         <input type="hidden" name="redirect_to" value={back} />
@@ -182,9 +186,10 @@ function Details({ task, d, list, onSubtasksChange }) {
         </fieldset>
         {task.source_key ? <p className="tm-source-client">{task.client?.name}</p> : <AreaFields clients={d.clients} clientId={task.client?.id} />}
         <small>{t("Einem Kunden zugeordnet, erscheint die Aufgabe auch auf seinem Dashboard.")}</small>
-        <label className="tm-field"><span>{t("Fällig am")}</span>
-          <input type="date" name="due_on" defaultValue={task.due_on || ""} readOnly={topicReminder} />
-          {topicReminder && <small>Dieser Termin wird im verknüpften Thema gepflegt.</small>}</label>
+        {topicReminder ? <label className="tm-field"><span>{t("Fällig am")}</span>
+          <input type="date" name="due_on" defaultValue={task.due_on || ""} readOnly />
+          <small>Dieser Termin wird im verknüpften Thema gepflegt.</small></label> :
+          <SalesDateField name="due_on" label="Fällig am" value={task.due_on || ""} />}
         <label className="tm-field"><span>{t("Priorität")}</span>
           <select aria-label="Priorität" name="priority" defaultValue={task.priority}>
             {d.priorities.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}
@@ -197,10 +202,12 @@ function Details({ task, d, list, onSubtasksChange }) {
           <a className="tm-link" href={task.context_href}>Zum Ursprung</a>
           {task.source_key && <small>{task.source_open === false ? "Im Ursprung abgeschlossen" : topicReminder ? "Termin und nächsten Schritt im verknüpften Thema bearbeiten" : "Freigaben werden im verknüpften Vorgang erteilt"}</small>}
         </div>}
-        <button type="submit" className="btn btn--go">{t("Speichern")}</button>
+        <div className="tm-detail-actions"><button type="submit" className="btn btn--go">{t("Speichern")}</button>
+          <button type="button" className="btn" onClick={onClose}>Abbrechen</button></div>
       </form>
 
     </aside>
+    </SalesDialog>
   );
 }
 
@@ -226,7 +233,7 @@ function CreateTask({ d, list, filters, status = "offen", onClose }) {
       <AreaFields clients={d.clients} clientId={defaults.client_id} customer={filters?.area === "kunde"} />
       <fieldset className="tm-field tm-people"><legend>Zuständig</legend>{d.team.map(person =>
         <label className="tm-tag" key={person.key}><input type="checkbox" name="assignees" value={person.key} defaultChecked={defaults.assignees === person.key} /><span>@{person.name}</span></label>)}</fieldset>
-      <label className="tm-field"><span>Fällig am</span><input type="date" name="due_on" defaultValue={defaults.due_on || ""} /></label>
+      <SalesDateField name="due_on" label="Fällig am" value={defaults.due_on || ""} />
       <label className="tm-field"><span>Priorität</span><select aria-label="Priorität" name="priority" defaultValue={defaults.priority || "mittel"}>{d.priorities.map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select></label>
     </div>
     <button type="submit" className="btn btn--go">Aufgabe erstellen</button>
@@ -279,13 +286,14 @@ function Board({ tasks, d, list, selectedId, createStatus, onCreate, filters, on
             <div className="tm-card-footer"><span>{task.client?.name || "Intern"}</span>
               {task.source_key && <a className="tm-source-link" href={task.context_href}>Zum Ursprung</a>}
               <DeleteTask task={task} back={href(list)} />
-              <details><summary aria-label={`Status ändern: ${task.title}`}>•••</summary>
-                <form method="post" action={`/aufgaben/${task.id}`} className="tm-move">
+              <a className="tm-edit" href={href(list,task.id)} aria-label={`Bearbeiten: ${task.title}`} title="Aufgabe bearbeiten"><SalesIcon name="edit" /></a>
+            </div>
+            <div className="tm-card-status">
+                <form method="post" action={`/aufgaben/${task.id}`} className="tm-status-form">
                   <Hidden values={{redirect_to: href(list)}} />
-                  <select name="status" aria-label={`Status: ${task.title}`} defaultValue={task.status}>{STATES.map(([key,name]) => <option key={key} value={key}>{name}</option>)}</select>
-                  <button className="btn btn--quiet" type="submit">Ändern</button>
+                  <select name="status" aria-label={`Status: ${task.title}`} defaultValue={task.status}
+                    onChange={event => event.currentTarget.form.requestSubmit()}>{STATES.map(([key,name]) => <option key={key} value={key}>{name}</option>)}</select>
                 </form>
-              </details>
             </div>
           </li>)}</ul>
         {createStatus === status ? <CreateTask key={status} d={d} list={list} filters={filters} status={status} onClose={() => onCreate(null)} /> :
@@ -308,7 +316,26 @@ export function TasksPage({ data }) {
     setFilters(next);
     setCreateStatus(null);
   }
-  const selectedId = Number(params.get("aufgabe")) || null;
+  const [selectedId, setSelectedId] = useState(() => Number(params.get("aufgabe")) || null);
+  useEffect(() => {
+    const sync = () => setSelectedId(Number(new URLSearchParams(window.location.search).get("aufgabe")) || null);
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
+  function closeDetails() {
+    window.history.pushState(null, "", href(list));
+    setSelectedId(null);
+  }
+  function openDetails(event) {
+    const link = event.target.closest("a");
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, window.location.href);
+    const id = Number(url.searchParams.get("aufgabe"));
+    if (url.origin !== window.location.origin || url.pathname !== "/aufgaben" || !id) return;
+    event.preventDefault();
+    window.history.pushState(null, "", url.pathname + url.search);
+    setSelectedId(id);
+  }
   const [showDone, setShowDone] = useState(false);
   const board = params.get("ansicht") !== "liste";
   const [createStatus, setCreateStatus] = useState(null);
@@ -339,7 +366,7 @@ export function TasksPage({ data }) {
 
 
   return (
-    <section className={`tm${selected ? " tm--detail" : ""}`}>
+    <section className={`tm${selected ? " tm--detail" : ""}`} onClick={openDetails}>
       <div className="tm-main">
         <header className="tm-head">
           <div>
@@ -385,7 +412,7 @@ export function TasksPage({ data }) {
 
       </div>
 
-      {selected && <Details key={selected.id} task={selected} d={d} list={list} onSubtasksChange={rows=>setSubtaskUpdates(prev=>({...prev,[selected.id]:rows}))} />}
+      {selected && <Details key={selected.id} task={selected} d={d} list={list} onClose={closeDetails} onSubtasksChange={rows=>setSubtaskUpdates(prev=>({...prev,[selected.id]:rows}))} />}
     </section>
   );
 }
