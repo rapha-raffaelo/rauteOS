@@ -14,7 +14,8 @@ it('creates assigned reminders and meetings on the correct card', () => {
   expect(screen.getByLabelText('Fällig am').required).toBe(true);
   fireEvent.click(screen.getByText('+ Meeting'));
   expect(screen.getByLabelText('Titel').closest('form').getAttribute('action')).toBe('/sales/7/meetings');
-  expect(screen.getByLabelText('Datum und Uhrzeit (Europe/Zurich)').type).toBe('datetime-local');
+  expect(screen.getByLabelText('Datum').required).toBe(true);
+  expect(screen.getByLabelText('Uhrzeit (Europe/Zurich)').type).toBe('time');
 });
 it('shows conversation history and lets users record outcomes', () => {
   render(<SalesActivities deal={deal} data={data} />);

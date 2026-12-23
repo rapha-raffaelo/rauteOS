@@ -422,7 +422,7 @@ def delete_post(post_id: int, session: Session = Depends(get_db)) -> Response:
 # --- Sales CRM ------------------------------------------------------------------
 
 
-def _deals_page(request: Request, session: Session, *, error: str = "", draft: dict | None = None, activity_draft: dict | None = None) -> Response:
+def _deals_page(request: Request, session: Session, *, error: str = "", draft: dict | None = None, activity_draft: dict | None = None, editing_deal_id: int | None = None) -> Response:
     rows = worklists.deals(session)
     columns = worklists.pipeline(rows)
     return render_react(request, "sales", dict(
@@ -432,7 +432,7 @@ def _deals_page(request: Request, session: Session, *, error: str = "", draft: d
         team=[[key, name] for key, name, _ in worklists.TEAM],
         me=worklists.member_for(request.scope.get("user_email")) or "lucas",
         today=worklists._now().astimezone(ZoneInfo(worklists.SALES_ZONE)).date(),
-        activity_draft=activity_draft, error=error, draft=draft or {}))
+        activity_draft=activity_draft, editing_deal_id=editing_deal_id, error=error, draft=draft or {}))
 
 
 @router.get("/sales")
@@ -465,7 +465,7 @@ async def update_deal(deal_id: int, request: Request, session: Session = Depends
         session.rollback()
         if "application/json" in request.headers.get("accept", ""):
             return JSONResponse({"error": str(exc)}, status_code=422)
-        return _deals_page(request, session, error=str(exc))
+        return _deals_page(request, session, error=str(exc), draft=form, editing_deal_id=deal_id)
     if "application/json" in request.headers.get("accept", ""):
         return JSONResponse({"id": deal.id, "stage": deal.stage})
     return RedirectResponse(f"/sales#deal-{deal.id}", status_code=_SEE_OTHER)

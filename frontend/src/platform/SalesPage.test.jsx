@@ -36,6 +36,30 @@ it('does not save drops in the current phase and retains the keyboard form',()=>
  const fetch=vi.fn();vi.stubGlobal('fetch',fetch);render(<SalesPage data={data}/>);
  dragTo('Lead');expect(fetch).not.toHaveBeenCalled();
  fireEvent.click(screen.getByRole('button',{name:'Bearbeiten'}));
- expect(screen.getByLabelText('Phase').value).toBe('lead');
- expect(screen.getByText('Nordlicht').closest('article').draggable).toBe(false);
+ expect(within(screen.getByRole('dialog')).getByLabelText('Phase').value).toBe('lead');
+ expect(within(screen.getByRole('region',{name:'Lead'})).getByText('Nordlicht').closest('article').draggable).toBe(false);
+});
+
+it('opens editing outside the card and keeps activity forms out of the pipeline',()=>{
+ render(<SalesPage data={data}/>);
+ fireEvent.click(screen.getByRole('button',{name:'+ Erinnerung'}));
+ const dialog=screen.getByRole('dialog',{name:'Nordlicht'});
+ expect(within(dialog).getByLabelText('Fällig am')).toBeTruthy();
+ expect(screen.getByRole('region',{name:'Lead'}).querySelector('.wl-form')).toBeNull();
+ fireEvent.click(within(dialog).getByRole('button',{name:'Schließen'}));
+ expect(screen.queryByRole('dialog')).toBeNull();
+});
+it('restores a rejected deal edit inside its dialog without creating another deal',()=>{
+ render(<SalesPage data={{...data,error:'Ungültiges Datum',editing_deal_id:1,draft:{company:'Geändert',stage:'lead',next_step_on:'2027-01-25'}}}/>);
+ const dialog=screen.getByRole('dialog',{name:'Nordlicht'});
+ expect(within(dialog).getByLabelText('Unternehmen').value).toBe('Geändert');
+ expect(within(dialog).getByLabelText('Am').value).toBe('25.01.2027');
+ expect(screen.queryByRole('button',{name:'Deal anlegen'})).toBeNull();
+});
+it('changes phase directly without opening the editor',async()=>{
+ const fetch=vi.fn().mockResolvedValue({ok:true,json:async()=>({id:1,stage:'angebot'})});vi.stubGlobal('fetch',fetch);
+ render(<SalesPage data={data}/>);
+ fireEvent.change(screen.getByRole('combobox',{name:'Phase · Nordlicht'}),{target:{value:'angebot'}});
+ await waitFor(()=>expect(screen.getByRole('status').textContent).toContain('Angebot gespeichert'));
+ expect(screen.queryByRole('dialog')).toBeNull();
 });

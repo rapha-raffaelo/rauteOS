@@ -102,3 +102,14 @@ def test_drag_drop_phase_updates_are_confirmed_as_json(web, session):
     assert bad.status_code == 422 and bad.json()['error']
     session.refresh(d)
     assert d.stage == 'gewonnen'
+
+
+def test_invalid_deal_edit_restores_existing_deal_draft(web, session):
+    d = deal(session)
+    response = web.post(f'/sales/{d.id}', data={'company': 'Changed', 'stage': 'lead', 'next_step_on': '2027-02-31'})
+    payload = json.loads(re.search(r'<script id="react-page-data" type="application/json">(.*?)</script>', response.text, re.S)[1])
+    assert payload['editing_deal_id'] == d.id
+    assert payload['draft']['company'] == 'Changed'
+    assert payload['draft']['next_step_on'] == '2027-02-31'
+    session.refresh(d)
+    assert d.company == 'Example'

@@ -2,6 +2,8 @@ import React, { useRef, useState } from "react";
 import { PageHeading } from "../components/PageHeading.jsx";
 import { Action, Field, Notice, t } from "./shared.jsx";
 import { SalesActivities } from "./SalesActivities.jsx";
+import { SalesDialog } from "./SalesDialog.jsx";
+import { SalesDateField } from "./SalesDateField.jsx";
 import { clip } from "../text.js";
 
 // Spec 10: Aufgaben, LinkedIn and Sales CRM. Plain forms that post and come
@@ -239,15 +241,17 @@ function dealFields(d, v = {}) {
       <Field name="value_eur" label="Potenzial pro Monat (€)" type="number" min={0} value={v.value_eur ?? ""} />
       <Field name="owner" label="Betreut von" value={v.owner} maxLength={120} />
       <Field name="next_step" label="Nächster Schritt" value={v.next_step} maxLength={300} />
-      <Field name="next_step_on" label="Am" type="date" value={v.next_step_on || ""} />
+      <SalesDateField name="next_step_on" label="Am" value={v.next_step_on || ""} />
       <Field name="note" label="Notiz" type="textarea" value={v.note} rows={3} />
     </>
   );
 }
 
 export function SalesPage({ data: d }) {
-  const [adding, setAdding] = useState(!!d.error && !!Object.keys(d.draft || {}).length);
-  const [editing, setEditing] = useState(null);
+  const [adding, setAdding] = useState(!!d.error && !d.editing_deal_id && !!Object.keys(d.draft || {}).length);
+  const [editing, setEditing] = useState(d.activity_draft?.deal_id || d.editing_deal_id || null);
+  const [tab, setTab] = useState(d.activity_draft ? "activities" : "details");
+  const [activityKind, setActivityKind] = useState(null);
   const [deals, setDeals] = useState(() => d.pipeline.flatMap(c => c.deals));
   const [dragging, setDragging] = useState(null);
   const [target, setTarget] = useState(null);
@@ -255,6 +259,8 @@ export function SalesPage({ data: d }) {
   const [moveError, setMoveError] = useState("");
   const [message, setMessage] = useState("");
   const dragId = useRef(null), savingRef = useRef(false);
+  function openDeal(id, section="details", kind=null) { setEditing(id); setTab(section); setActivityKind(kind); }
+  const current = deals.find(x => x.id === editing);
   const columns = d.stages.map(([key, label]) => {
     const items = deals.filter(x => x.stage === key);
     const value = items.reduce((sum, x) => sum + (x.value_eur || 0), 0);
@@ -290,13 +296,13 @@ export function SalesPage({ data: d }) {
     },
   });
   return (
-    <section className="worklist">
+    <section className="worklist sales-crm">
       <PageHeading eyebrow="WACHSTUM" title="Sales CRM" description={`${t("Offenes Potenzial")}: ${euro(openValue)} ${t("pro Monat")}`} />
       <Notice>{d.error || moveError}</Notice>
-      <p className="wl-hint">{t("Karten in die gewünschte Phase ziehen. Alternativ die Phase unter Bearbeiten ändern.")}</p>
+      <p className="wl-hint">{t("Deal öffnen zum Bearbeiten. Die Phase direkt auf der Karte wählen oder die Karte verschieben.")}</p>
       <p className="sales-move-status" role="status" aria-live="polite">{message}</p>
       <div className="wl-bar"><span /><Toggle open={adding} onClick={() => setAdding(!adding)}>+ Neuer Deal</Toggle></div>
-      {adding && <div className="wl-card"><Form action="/sales" fields={dealFields(d, d.draft)} submit="Deal anlegen" onCancel={() => setAdding(false)} /></div>}
+      {adding && <SalesDialog title="Neuer Deal" onClose={() => setAdding(false)}><Form action="/sales" fields={dealFields(d, d.draft)} submit="Deal anlegen" onCancel={() => setAdding(false)} /></SalesDialog>}
       <Board columns={columns} columnProps={dropProps} render={(x) => (
         <article key={x.id} id={`deal-${x.id}`} className={`wl-item sales-deal${dragging === x.id ? " sales-deal--dragging" : ""}`} draggable={!saving && editing !== x.id}
           onDragStart={event => {
@@ -304,17 +310,39 @@ export function SalesPage({ data: d }) {
             dragId.current = x.id; event.dataTransfer.setData("application/x-raute-deal", String(x.id)); event.dataTransfer.effectAllowed = "move"; setDragging(x.id); setMoveError("");
           }} onDragEnd={endDrag}>
           <span className="sales-deal__grip" aria-hidden="true">⠿</span>
-          <h3>{x.company}</h3>
+          <h3><button type="button" className="sales-deal__title" onClick={() => openDeal(x.id)}>{x.company}</button></h3>
           <p>{[x.contact_name, x.value_eur != null && `${euro(x.value_eur)}/Monat`, x.owner].filter(Boolean).join(" · ")}</p>
           {x.next_step && <p className="wl-note">{t("Nächster Schritt")}: {x.next_step}{x.next_step_on ? ` (${day(x.next_step_on)})` : ""}</p>}
-          <div className="wl-item__acts">
-            <button type="button" className="btn btn--quiet" onClick={() => setEditing(editing === x.id ? null : x.id)}>{t("Bearbeiten")}</button>
+          <label className="sales-deal__stage"><span>Phase</span><select aria-label={`Phase · ${x.company}`} value={x.stage} disabled={saving} onChange={e => moveDeal(x.id, e.target.value)}>{d.stages.map(([key,label])=><option key={key} value={key}>{t(label)}</option>)}</select></label>
+          <div className="sales-deal__actions">
+            <button type="button" onClick={() => openDeal(x.id)}>Bearbeiten</button>
+            <button type="button" onClick={() => openDeal(x.id,"activities","reminders")}>+ Erinnerung</button>
+            <button type="button" onClick={() => openDeal(x.id,"activities","meetings")}>+ Meeting</button>
           </div>
-          <SalesActivities deal={x} data={d} />
-          {editing === x.id && <><Form action={`/sales/${x.id}`} fields={dealFields(d, x)} submit="Speichern" onCancel={() => setEditing(null)} />
-            <Action action={`/sales/${x.id}/delete`} label="Deal löschen" className="wl-del" /></>}
+          <SalesActivityPreview deal={x} today={d.today} onOpen={() => openDeal(x.id,"activities")} />
         </article>
       )} />
+      {current && <SalesDialog title={current.company} onClose={() => setEditing(null)}>
+        <nav className="sales-dialog__tabs" aria-label="Deal-Ansicht">
+          <button type="button" aria-pressed={tab==="details"} onClick={()=>setTab("details")}>Details</button>
+          <button type="button" aria-pressed={tab==="activities"} onClick={()=>setTab("activities")}>Erinnerungen & Meetings</button>
+        </nav>
+        {d.error && <p role="alert">{d.error}</p>}
+        <div hidden={tab!=="details"}><Form action={`/sales/${current.id}`} fields={dealFields(d, d.editing_deal_id===current.id ? d.draft : current)} submit="Speichern" onCancel={() => setEditing(null)} />
+          <Action action={`/sales/${current.id}/delete`} label="Deal löschen" className="wl-del" /></div>
+        <div hidden={tab!=="activities"}><SalesActivities key={`${current.id}-${activityKind || "all"}`} deal={current} data={d} initialKind={activityKind} /></div>
+      </SalesDialog>}
     </section>
   );
+}
+
+function SalesActivityPreview({deal,today,onOpen}) {
+  const reminders=(deal.reminders||[]).filter(r=>r.status!=="erledigt").sort((a,b)=>(a.due_on||"9999").localeCompare(b.due_on||"9999"));
+  const meetings=(deal.meetings||[]).filter(m=>m.status==="geplant");
+  const next=reminders[0];
+  return <div className="sales-preview">
+    {next && <div className="sales-preview__next"><div><strong>{next.title}</strong><span className={next.due_on<today?"sales-activity__due":""}>{day(next.due_on)}{next.due_on<today?" · Überfällig":""}</span></div>
+      <Action action={`/aufgaben/${next.id}`} label="Erledigt" values={{status:"erledigt",redirect_to:`/sales#deal-${deal.id}`}} /></div>}
+    <button type="button" className="sales-preview__open" onClick={onOpen}>{reminders.length} offene Erinnerungen · {meetings.length} Meetings</button>
+  </div>;
 }
