@@ -61,3 +61,35 @@ def test_current_cli_terminal_hyperlink():
     url='https://claude.com/cai/oauth/authorize?code_challenge=abc&state=xyz'
     output='If the browser did not open: \x1b]8;;'+url+'\x07'+url+'\x1b]8;;\x07'
     assert login.login_url(output)==url
+
+
+def test_status_exposes_only_account_identity(monkeypatch):
+    payload={'loggedIn':True,'email':'lucas@example.test','subscriptionType':'pro','accessToken':'secret','orgId':'private'}
+    monkeypatch.setattr(login.subprocess,'run',lambda *a,**k:SimpleNamespace(stdout=json.dumps(payload)))
+    assert login.status(force=True)=={'state':'connected','email':'lucas@example.test','subscriptionType':'pro'}
+
+
+def test_disconnect_uses_app_profile_and_checks_logout(monkeypatch):
+    from newspulse import analyzer
+    monkeypatch.setattr(analyzer,'claude_env',lambda:{'CLAUDE_CONFIG_DIR':'/configured-profile'})
+    calls=[]
+    def run(argv,**kwargs):
+        calls.append((argv,kwargs))
+        return SimpleNamespace(returncode=0,stdout=json.dumps({'loggedIn':False}))
+    monkeypatch.setattr(login.subprocess,'run',run)
+    assert login.disconnect()=={'state':'login_required'}
+    assert calls[0][0]==['claude','auth','logout']
+    assert calls[0][1]['env']['CLAUDE_CONFIG_DIR']=='/configured-profile'
+    assert calls[1][0]==['claude','auth','status','--json']
+
+
+def test_disconnect_does_not_interrupt_an_active_login(monkeypatch):
+    monkeypatch.setattr(login,'_current',{'state':'waiting'})
+    monkeypatch.setattr(login.subprocess,'run',lambda *a,**k:pytest.fail('must not log out'))
+    with pytest.raises(ValueError,match='Anmeldung läuft'):login.disconnect()
+
+
+def test_disconnect_does_not_claim_success_or_expose_raw_output(monkeypatch):
+    monkeypatch.setattr(login.subprocess,'run',lambda *a,**k:SimpleNamespace(returncode=1,stdout='secret',stderr='secret'))
+    with pytest.raises(RuntimeError,match='konnte nicht getrennt') as error:login.disconnect()
+    assert 'secret' not in str(error.value)

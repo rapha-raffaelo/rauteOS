@@ -59,3 +59,27 @@ it('refreshes allowance and extra-credit status after testing the connection',as
  await screen.findByText('93 % frei');
  expect(screen.getByText(/Zusatzguthaben laut Claude aufgebraucht/)).toBeTruthy();
 });
+
+it('shows the signed-in account and disconnects only after the button is clicked',async()=>{
+ const fetch=vi.fn().mockResolvedValue({ok:true,json:async()=>({state:'login_required'})});vi.stubGlobal('fetch',fetch);
+ render(<AiSettings data={{...data,providers:[{...data.providers[0],account:{state:'connected',email:'lucas@example.test',subscriptionType:'pro'}}]}}/>);
+ expect(screen.getByText(/Angemeldet als lucas@example.test/)).toBeTruthy();
+ expect(fetch).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole('button',{name:'Verbindung trennen'}));
+ await screen.findByText('Getrennt');
+ expect(fetch.mock.calls[0][0]).toBe('/settings/ai/claude/disconnect');
+ expect(fetch.mock.calls[0][1].method).toBe('POST');
+ expect(screen.queryByText(/Angemeldet als/)).toBeNull();
+ expect(screen.getByRole('button',{name:'Anmelden',exact:true})).toBeTruthy();
+});
+it('keeps the connected state when disconnecting fails',async()=>{
+ vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:false,json:async()=>({message:'Abmeldung fehlgeschlagen'})}));
+ render(<AiSettings data={data}/>);
+ fireEvent.click(screen.getByRole('button',{name:'Verbindung trennen'}));
+ await screen.findByText(/Abmeldung fehlgeschlagen/);
+ expect(screen.getByText('Verbunden')).toBeTruthy();
+});
+it('does not offer subscription logout for an API key',()=>{
+ render(<AiSettings data={{...data,providers:[{...data.providers[0],how:'Server-Konfiguration',account:{state:'api_key'}}]}}/>);
+ expect(screen.queryByRole('button',{name:'Verbindung trennen'})).toBeNull();
+});

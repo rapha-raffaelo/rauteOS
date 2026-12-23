@@ -920,13 +920,15 @@ def _drive_state() -> dict[str, object]:
 
 def _ai_context(session: Session) -> dict[str, object]:
     """KI-Modelle: which providers are connected and which answers in each role."""
-    from ... import ai_models, ai_usage
+    from ... import ai_models, ai_usage, claude_login
 
+    claude_account = claude_login.status() if not ai_models.api_key(session, "claude") else {"state":"api_key"}
     usage = ai_usage.overview(session)
     return {
         "providers": [
             {"key": key, "label": meta["label"], "vendor": meta["vendor"],
              "usage": usage.get(key, {}),
+             **({"account": claude_account} if key == "claude" else {}),
              "default_model": meta["model"] or ("" if key in ai_models.SUBSCRIPTION_ONLY else config.GEMINI_MODEL),
              "models": ai_models.model_options(session, key),
              "subscription_only": key in ai_models.SUBSCRIPTION_ONLY,
@@ -2137,6 +2139,20 @@ def claude_login_status(session: Session = Depends(get_db)):
         result = {'state':'api_key'}
     else:
         result = claude_login.status()
+    return JSONResponse(result, headers={'Cache-Control':'no-store'})
+
+
+@router.post('/settings/ai/claude/disconnect')
+def claude_disconnect(session: Session = Depends(get_db)):
+    from ... import ai_models, claude_login
+    if ai_models.api_key(session, 'claude'):
+        return JSONResponse({'message':'Claude verwendet einen API-Schlüssel. Bitte den Schlüssel in der Verbindungskonfiguration entfernen.'}, status_code=409)
+    try:
+        result = claude_login.disconnect()
+    except ValueError as exc:
+        return JSONResponse({'message':str(exc)}, status_code=409)
+    except RuntimeError as exc:
+        return JSONResponse({'message':str(exc)}, status_code=503)
     return JSONResponse(result, headers={'Cache-Control':'no-store'})
 
 

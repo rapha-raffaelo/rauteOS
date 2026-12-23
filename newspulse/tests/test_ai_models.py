@@ -339,3 +339,27 @@ def test_claude_five_hour_limit_uses_configured_openai_fallback(session, monkeyp
     ai_models.save_order(session, {'designer':['claude','openai'],'reviewer':['openai'],'lektor':[]})
     assert ai_models.ask('designer', 'Briefing prüfen', timeout=5, session=session) == '{"questions":[]}'
     assert calls == [('claude','Briefing prüfen','designer'),('openai','Briefing prüfen','designer')]
+
+
+def test_claude_disconnect_route_uses_cli_logout_and_requires_post(web, monkeypatch):
+    from newspulse import claude_login
+    calls=[]
+    monkeypatch.setattr(claude_login,'disconnect',lambda:(calls.append(True) or {'state':'login_required'}))
+    assert web.get('/settings/ai/claude/disconnect').status_code==405
+    assert calls==[]
+    response=web.post('/settings/ai/claude/disconnect')
+    assert response.status_code==200
+    assert response.json()=={'state':'login_required'}
+    assert calls==[True]
+
+
+def test_claude_disconnect_rejects_cross_origin_and_preserves_api_connections(web, monkeypatch):
+    from newspulse import claude_login
+    calls=[]
+    monkeypatch.setattr(claude_login,'disconnect',lambda:(calls.append(True) or {'state':'login_required'}))
+    response=web.post('/settings/ai/claude/disconnect',headers={'Origin':'https://other.example'})
+    assert response.status_code==403
+    assert calls==[]
+    monkeypatch.setattr(ai_models,'api_key',lambda *a,**k:'configured-key')
+    assert web.post('/settings/ai/claude/disconnect').status_code==409
+    assert calls==[]

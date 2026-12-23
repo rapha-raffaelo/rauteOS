@@ -55,6 +55,9 @@ def status(force=False):
                     if expires.tzinfo and expires <= dt.datetime.now(dt.UTC): logged_in = False
                 except ValueError: pass
             answer = {'state':'connected' if logged_in else 'login_required'}
+            if logged_in:
+                for key in ('email', 'subscriptionType'):
+                    if isinstance(value.get(key), str): answer[key] = value[key][:320]
         except (OSError, subprocess.SubprocessError, ValueError, TypeError, AttributeError):
             answer = {'state':'unknown'}
         _cache = (time.monotonic(), answer)
@@ -172,3 +175,24 @@ def cancel(id,owner):
             session.update(state='cancelled',url=None,message='Anmeldung abgebrochen')
             terminate(session)
         return public(session)
+
+
+def disconnect():
+    """Log out only the server CLI profile used by RauteOS; never expose output."""
+    global _cache
+    from .analyzer import claude_env
+    with LOCK:
+        if _current and _current['state'] in {'starting', 'waiting', 'checking'}:
+            raise ValueError('Eine Claude-Anmeldung läuft gerade. Bitte zuerst abschließen oder abbrechen.')
+        try:
+            result = subprocess.run(['claude', 'auth', 'logout'], env=claude_env(),
+                capture_output=True, text=True, timeout=12)
+        except (OSError, subprocess.SubprocessError):
+            raise RuntimeError('Claude konnte nicht getrennt werden. Bitte erneut versuchen.') from None
+        _cache = (0, {})
+        if result.returncode != 0:
+            raise RuntimeError('Claude konnte nicht getrennt werden. Bitte erneut versuchen.')
+        checked = status(force=True)
+        if checked['state'] != 'login_required':
+            raise RuntimeError('Die Abmeldung konnte nicht bestätigt werden. Bitte den Status erneut prüfen.')
+        return checked

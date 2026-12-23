@@ -22,6 +22,7 @@ export default function ClaudeLogin() {
         const data = await request('/status');
         if (disposed || data.state === 'unknown') return;
         setRequired(data.state === 'login_required');
+        window.dispatchEvent(new CustomEvent('raute:claude-account', {detail:data}));
         window.dispatchEvent(new CustomEvent('raute:claude-status', {detail:data.state}));
         if (data.state === 'login_required' && !sessionStorage.getItem('claude-login-dismissed')) show();
         if (data.state === 'connected') sessionStorage.removeItem('claude-login-dismissed');

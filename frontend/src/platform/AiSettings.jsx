@@ -61,7 +61,9 @@ export function Usage({usage: u}) {
 }
 
 function Provider({provider: p}) {
-  const [connected, setConnected] = useState(p.connected);
+  const [connected, setConnected] = useState(p.account?.state === "login_required" ? false : p.connected);
+  const [account,setAccount] = useState(p.account || {});
+  const [disconnecting,setDisconnecting] = useState(false);
   const [usage, setUsage] = useState(p.usage || {});
   useEffect(() => {
     if (p.key !== 'claude') return;
@@ -69,8 +71,10 @@ function Provider({provider: p}) {
       if (event.detail === 'login_required') setConnected(false);
       if (['connected', 'api_key'].includes(event.detail)) setConnected(true);
     }
+    const updateAccount = event => setAccount(event.detail);
     window.addEventListener('raute:claude-status', update);
-    return () => window.removeEventListener('raute:claude-status', update);
+    window.addEventListener('raute:claude-account', updateAccount);
+    return () => {window.removeEventListener('raute:claude-status', update);window.removeEventListener('raute:claude-account', updateAccount);};
   }, [p.key]);
   const [test, setTest] = useState(null);
   const abort = useRef(null);
@@ -93,18 +97,33 @@ function Provider({provider: p}) {
     } catch { setTest({ok: false, message: 'Keine Antwort erhalten – bitte erneut testen'}); }
     finally {clearTimeout(timeout);}
   }
+  async function disconnect() {
+    setDisconnecting(true); setTest(null);
+    try {
+      const response = await fetch('/settings/ai/claude/disconnect', {method:'POST',headers:{Accept:'application/json'},signal:AbortSignal.timeout(25000)});
+      const result = await response.json();
+      if (!response.ok || result.state !== 'login_required') throw new Error(result.message || 'Die Abmeldung konnte nicht bestätigt werden.');
+      setConnected(false); setAccount(result); setUsage({});
+      sessionStorage.setItem('claude-login-dismissed','1');
+      window.dispatchEvent(new CustomEvent('raute:claude-status',{detail:'login_required'}));
+      window.dispatchEvent(new CustomEvent('raute:claude-account',{detail:result}));
+      setTest({ok:true,message:'Claude-Verbindung getrennt. Du kannst jetzt ein anderes Konto anmelden.'});
+    } catch (error) {setTest({ok:false,message:error.message || 'Verbindung konnte nicht getrennt werden.'});}
+    finally {setDisconnecting(false);}
+  }
   return <article className="settings-provider">
     <div className="settings-row">
       <div className="settings-provider__icon" aria-hidden="true">{p.label.slice(0,1)}</div>
-      <div className="settings-row__body"><h3>{p.label}</h3><p>{p.how || 'Noch nicht eingerichtet'}</p></div>
+      <div className="settings-row__body"><h3>{p.label}</h3><p>{p.how || 'Noch nicht eingerichtet'}</p>{p.key === 'claude' && connected && account.email && <p>Angemeldet als {account.email}{account.subscriptionType ? ` · ${account.subscriptionType}` : ''}</p>}</div>
       {p.key === 'claude' && !connected && <button type="button" className="btn" onClick={() => window.dispatchEvent(new Event('raute:claude-login'))}>Anmelden</button>}
       <span className={`settings-status ${connected ? 'is-connected' : 'is-disconnected'}`}>{connected ? 'Verbunden' : 'Getrennt'}</span>
-      <button type="button" className="btn" disabled={!connected || test?.busy} onClick={check}>{test?.busy ? 'Wird getestet…' : 'Verbindung testen'}</button>
+      <button type="button" className="btn" disabled={!connected || test?.busy || disconnecting} onClick={check}>{test?.busy ? 'Wird getestet…' : 'Verbindung testen'}</button>
     </div>
+    {p.key === 'claude' && connected && account.state !== 'api_key' && !p.hint && (account.state === 'connected' || p.how?.includes('Abo')) && <div className="settings-row"><p className="settings-caption">Diese Claude-Anmeldung gilt für das gesamte RauteOS-Team.</p><button type="button" className="btn btn--quiet" disabled={disconnecting || test?.busy} onClick={disconnect}>{disconnecting ? 'Wird getrennt…' : 'Verbindung trennen'}</button></div>}
     {connected && <Usage usage={usage} />}
     {test && <div role="status" className={`settings-test ${test.ok ? 'is-success' : test.busy ? '' : 'is-error'}`}>
       <strong>{test.busy ? '◌ ' : test.ok ? '✓ ' : '! '}{test.message}</strong>
-      {test.ok && <span>{test.model} · {test.seconds} s</span>}
+      {test.ok && test.model && <span>{test.model} · {test.seconds} s</span>}
       {test.busy && <span>Die gespeicherte Verbindung wird aufgerufen, maximal 60 Sekunden</span>}
     </div>}
     <details className="settings-config" open={!connected || undefined}>
