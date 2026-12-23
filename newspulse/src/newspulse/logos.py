@@ -136,7 +136,7 @@ class _GuardedRedirects(urllib.request.HTTPRedirectHandler):
 _OPENER = urllib.request.build_opener(_GuardedRedirects)
 
 
-def _get(url: str, *, limit: int = _MAX_BYTES) -> tuple[bytes, str] | None:
+def _get(url: str, *, limit: int = _MAX_BYTES, truncate: bool = False) -> tuple[bytes, str] | None:
     try:
         _reachable(url)
     except Blocked as exc:
@@ -153,13 +153,17 @@ def _get(url: str, *, limit: int = _MAX_BYTES) -> tuple[bytes, str] | None:
         _log.debug("logo fetch failed for %s: %s", url, exc)
         return None
     if len(body) > limit:
-        return None
+        if not truncate:
+            return None
+        body = body[:limit]
     return body, content_type
 
 
 def _candidate_icons(website: str) -> list[str]:
     """Icon URLs advertised by the site's own HTML, best first."""
-    page = _get(website, limit=1_000_000)
+    # The icons stand in the <head>, so the start of an oversized page is enough.
+    # Refusing it whole left sites built with a page builder without a logo.
+    page = _get(website, limit=1_000_000, truncate=True)
     if page is None:
         return []
     html = page[0].decode("utf-8", errors="replace")
