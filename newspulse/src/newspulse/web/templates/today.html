@@ -39,23 +39,15 @@
           </details>
         {% endif %}
       </div>
-      {# One-click workflow. Clicking the state an item already has clears it,
-         so each button both marks and un-marks. redirect_to carries the current
-         URL so the day/filter the operator was looking at survives the POST. #}
       <div class="triage" aria-label="{{ t('Meldung bearbeiten') }}">
-        {% for state, label in [('gelesen', t('gelesen')), ('markiert', t('für Mandant')), ('erledigt', t('erledigt'))] %}
-          <form method="post" action="/triage/{{ item.analysis_id }}">
-            <input type="hidden" name="state" value="{{ state }}">
-            <input type="hidden" name="redirect_to" value="{{ request.url.path }}?{{ request.url.query }}">
-            <button type="submit" aria-pressed="{{ 'true' if item.triage_state == state else 'false' }}" class="triage-btn{% if item.triage_state == state %} triage-btn--on{% endif %}">{{ label }}</button>
-          </form>
-        {% endfor %}
-        {# Not a triage state: those mean "dealt with" and still count. This means
-           the matcher was wrong, so the row leaves this client's coverage. #}
+        <form method="post" action="/coverage/{{ item.analysis_id }}/thema">
+          <input type="hidden" name="redirect_to" value="{{ request.url.path }}?{{ request.url.query }}">
+          <button type="submit" class="triage-btn">{{ t("Thema erstellen") }}</button>
+        </form>
         <form method="post" action="/coverage/{{ item.analysis_id }}/dismiss">
           <input type="hidden" name="redirect_to" value="{{ request.url.path }}?{{ request.url.query }}">
           <button type="submit" class="triage-btn triage-btn--dismiss"
-                  title="{{ t('Diese Meldung handelt nicht von diesem Mandanten — aus seiner Berichterstattung entfernen') }}">{{ t("nicht relevant") }}</button>
+                  title="{{ t('Diese Meldung handelt nicht von diesem Mandanten — aus seiner Berichterstattung entfernen') }}">{{ t("Nicht relevant") }}</button>
         </form>
       </div>
     </div>
@@ -73,13 +65,21 @@
     <p class="intel-rail-note">{{ t("Artikel zu den Themen der Mandanten, in denen sie selbst nicht vorkommen.") }}</p>
     {% for group in keyword_hits %}
       <div class="intel-kwgroup">
-        <h3>{{ group.client_name }} <span>{{ group.total }}</span></h3>
+        <header class="intel-kwclient">
+          <img src="/client/{{ group.client_id }}/logo" alt="" loading="lazy" decoding="async">
+          <h3>{{ group.client_name }} <span>{{ group.total }}</span></h3>
+        </header>
+        {% for topic in group.topics %}
+        <section class="intel-kwtopic">
+          <h4>{{ topic.label or t("Weitere Meldungen") }}</h4>
         <ul>
-          {% for row in group.rows %}
+          {% for row in topic.rows %}
             <li><a href="{{ row.url | safe_url }}" target="_blank" rel="noopener noreferrer">{{ row.headline }}</a>
-              <small>{{ row.source }} · {{ row.published_at.strftime('%H:%M') }}{% if row.keyword %} · {{ row.keyword }}{% endif %}</small></li>
+              <small>{{ row.source }} · {{ row.published_at.strftime('%H:%M') }}</small></li>
           {% endfor %}
         </ul>
+        </section>
+        {% endfor %}
         <a class="intel-kwall" href="{{ group.href }}">{{ t("Alle unter Medien ansehen") }}</a>
       </div>
     {% endfor %}

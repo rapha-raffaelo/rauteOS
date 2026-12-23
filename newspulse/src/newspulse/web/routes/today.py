@@ -28,6 +28,7 @@ from ...models import (
     Run,
     Standing,
     TopicHit,
+    TriageState,
     visible_coverage,
 )
 from ...outlets import tier_for
@@ -466,6 +467,7 @@ def _fetch_items(session: Session, day: dt.date) -> list[TodayItem]:
             Article.published_at >= start_utc,
             Article.published_at < end_utc,
             visible_coverage(),
+            Analysis.triage_state != TriageState.ERLEDIGT,
             # Mandates only. A competitor is monitored so its volume can be
             # compared, not so it lands in the morning triage queue — coverage
             # of a rival is not work, and mixing the two makes the day look
@@ -764,7 +766,13 @@ def _fetch_keyword_hits(
         total = medien._keyword_count(session, conditions)
         if total:
             rows = medien._keyword_page(session, mandate, conditions, 1)
+            topics = {}
+            for row in rows[:_KEYWORD_HITS_SHOWN]:
+                label = " ".join((row.keyword or "").split())
+                topic = topics.setdefault(label.casefold(), dict(label=label, rows=[]))
+                topic["rows"].append(row)
             groups.append(dict(
+                topics=list(topics.values()),
                 client_id=mandate.id, client_name=mandate.name, total=total,
                 rows=rows[:_KEYWORD_HITS_SHOWN],
                 href=f"/client/{mandate.id}/medien?quelle=keywords"

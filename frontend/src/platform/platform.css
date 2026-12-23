@@ -976,3 +976,17 @@
 .raute-ui .sales-preview__open{display:inline-flex;align-items:center;gap:16px;min-height:40px}
 .sales-preview__open span{display:inline-flex;align-items:center;gap:6px}
 .sales-date__entry>button{flex-shrink:0;white-space:nowrap}
+
+/* Task editing shares the centered CRM dialog; cards never expand for status. */
+.tm .sales-dialog .tm-detail{position:static;width:auto;max-width:none;max-height:none;overflow:visible;padding:0;border:0;border-radius:0;box-shadow:none}
+.tm .tm-detail__head{justify-content:flex-end;gap:12px}
+.tm .tm-detail__head .tm-check{margin-right:auto}
+.tm .tm-detail-actions{display:flex;gap:10px;position:sticky;bottom:-24px;background:var(--card);padding:16px 0;border-top:1px solid var(--line);z-index:2}
+.tm .tm-card-footer{flex-wrap:wrap;justify-content:flex-start}
+.tm .tm-card-footer>span{flex:1;min-width:80px}
+.tm .tm-card-footer .tm-delete,.tm .tm-edit{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;padding:8px;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px}
+.tm .tm-card-footer .tm-delete:hover{color:var(--alert)}
+.tm .tm-edit:hover{color:var(--ink);background:var(--fill-2)}
+.tm .tm-card-status{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.tm .tm-status-form{margin:0}
+.tm .tm-status-form select{width:100%;margin:0;font-size:12px;min-height:36px}

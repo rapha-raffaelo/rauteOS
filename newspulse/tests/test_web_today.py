@@ -1252,3 +1252,76 @@ def test_intelligence_does_not_duplicate_current_impulse_as_chance(factory, clie
         session.commit()
     body = client.get('/today', params={'date': _TEST_DAY.isoformat()}).text
     assert body.count('EINMALIGER STORYANSATZ') == 1
+
+
+def test_coverage_becomes_one_thema_and_leaves_queue(factory, client, monkeypatch):
+    from newspulse.models import Angle, OpportunityWorkspace, TriageState
+    from newspulse.web.routes import themen_view
+    jobs = []
+    monkeypatch.setattr(themen_view, "start_or_release", lambda *args, **kwargs: jobs.append(kwargs))
+    with factory() as session:
+        _seed_coverage(session, client_name="Alpha", title="Coverage to develop",
+                       url="https://ex.de/develop", importance=7, is_alert=True,
+                       published_at=_local_noon(_TEST_DAY))
+        session.commit()
+        analysis = session.scalar(select(Analysis))
+        identity, mandate_id, article_id = analysis.id, analysis.client_id, analysis.article_id
+    target = f"/today?date={_TEST_DAY.isoformat()}"
+    before = client.get(target).text
+    assert 'Thema erstellen</button>' in before
+    assert 'Nicht relevant</button>' in before
+    assert 'für Mandant</button>' not in before
+    for _ in range(2):
+        result = client.post(f"/coverage/{identity}/thema", data={"redirect_to": target}, follow_redirects=False)
+        assert result.status_code == 303
+        assert result.headers["location"] == target
+    with factory() as session:
+        rows = session.scalars(select(OpportunityWorkspace)).all()
+        assert len(rows) == 1
+        assert rows[0].client_id == mandate_id
+        assert rows[0].data["article_id"] == article_id
+        assert session.get(Angle, rows[0].context_id).article_ids == [article_id]
+        analysis = session.get(Analysis, identity)
+        assert analysis.triage_state == TriageState.ERLEDIGT
+        assert analysis.dismissed_at is None  # Coverage still belongs in reports.
+        assert today._fetch_items(session, _TEST_DAY) == []
+    assert len(jobs) == 1
+    assert f'id="meldung-{identity}"' not in client.get(target).text
+
+
+def test_irrelevant_coverage_leaves_without_a_thema(factory, client):
+    from newspulse.models import OpportunityWorkspace
+    with factory() as session:
+        _seed_coverage(session, client_name="Alpha", title="Irrelevant story",
+                       url="https://ex.de/irrelevant", importance=7, is_alert=True,
+                       published_at=_local_noon(_TEST_DAY))
+        session.commit()
+        identity = session.scalar(select(Analysis.id))
+    client.post(f"/coverage/{identity}/dismiss", follow_redirects=False)
+    # A stale create click must not resurrect dismissed coverage.
+    client.post(f"/coverage/{identity}/thema", follow_redirects=False)
+    with factory() as session:
+        assert session.get(Analysis, identity).dismissed_at is not None
+        assert session.scalar(select(OpportunityWorkspace)) is None
+        assert today._fetch_items(session, _TEST_DAY) == []
+
+
+def test_keyword_preview_groups_by_theme_with_client_logo(factory, client):
+    with factory() as session:
+        mandate = Client(name="Alpha", keywords=["Cannabis", "Versorgung"])
+        session.add(mandate)
+        session.flush()
+        for title in ["Cannabis A", "Versorgung B", "Cannabis C", "Sonstiges"]:
+            _seed_keyword_hit(session, mandate, title, _TEST_DAY)
+        session.commit()
+        groups = today._fetch_keyword_hits(session, _TEST_DAY, [mandate])
+        topics = {topic["label"]: topic["rows"] for topic in groups[0]["topics"]}
+        assert len(topics["Cannabis"]) == 2
+        assert len(topics["Versorgung"]) == 1
+        assert len(topics[""]) == 1
+        mandate_id = mandate.id
+    body = client.get(f"/today?date={_TEST_DAY.isoformat()}").text
+    assert f'src="/client/{mandate_id}/logo"' in body
+    assert '<h4>Cannabis</h4>' in body
+    assert '<h4>Versorgung</h4>' in body
+    assert '<h4>Weitere Meldungen</h4>' in body
