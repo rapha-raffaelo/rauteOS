@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { PageHeading } from "../components/PageHeading.jsx";
 import { Action, Field, Notice, t } from "./shared.jsx";
 import { SalesActivities } from "./SalesActivities.jsx";
+import { SalesIcon } from "./SalesIcon.jsx";
 import { SalesDialog } from "./SalesDialog.jsx";
 import { SalesDateField } from "./SalesDateField.jsx";
 import { clip } from "../text.js";
@@ -315,9 +316,9 @@ export function SalesPage({ data: d }) {
           {x.next_step && <p className="wl-note">{t("Nächster Schritt")}: {x.next_step}{x.next_step_on ? ` (${day(x.next_step_on)})` : ""}</p>}
           <label className="sales-deal__stage"><span>Phase</span><select aria-label={`Phase · ${x.company}`} value={x.stage} disabled={saving} onChange={e => moveDeal(x.id, e.target.value)}>{d.stages.map(([key,label])=><option key={key} value={key}>{t(label)}</option>)}</select></label>
           <div className="sales-deal__actions">
-            <button type="button" onClick={() => openDeal(x.id)}>Bearbeiten</button>
-            <button type="button" onClick={() => openDeal(x.id,"activities","reminders")}>+ Erinnerung</button>
-            <button type="button" onClick={() => openDeal(x.id,"activities","meetings")}>+ Meeting</button>
+            <button type="button" aria-label="Bearbeiten" title="Deal bearbeiten" onClick={() => openDeal(x.id)}><SalesIcon name="edit" /></button>
+            <button type="button" aria-label="+ Erinnerung" title="Erinnerung hinzufügen" onClick={() => openDeal(x.id,"activities","reminders")}><SalesIcon name="bell" /></button>
+            <button type="button" aria-label="+ Meeting" title="Meeting hinzufügen" onClick={() => openDeal(x.id,"activities","meetings")}><SalesIcon name="calendar" /></button>
           </div>
           <SalesActivityPreview deal={x} today={d.today} onOpen={() => openDeal(x.id,"activities")} />
         </article>
@@ -342,7 +343,7 @@ function SalesActivityPreview({deal,today,onOpen}) {
   const next=reminders[0];
   return <div className="sales-preview">
     {next && <div className="sales-preview__next"><div><strong>{next.title}</strong><span className={next.due_on<today?"sales-activity__due":""}>{day(next.due_on)}{next.due_on<today?" · Überfällig":""}</span></div>
-      <Action action={`/aufgaben/${next.id}`} label="Erledigt" values={{status:"erledigt",redirect_to:`/sales#deal-${deal.id}`}} /></div>}
-    <button type="button" className="sales-preview__open" onClick={onOpen}>{reminders.length} offene Erinnerungen · {meetings.length} Meetings</button>
+      <form method="post" action={`/aufgaben/${next.id}`} className="platform-action"><input type="hidden" name="status" value="erledigt"/><input type="hidden" name="redirect_to" value={`/sales#deal-${deal.id}`}/><button type="submit" aria-label="Erledigt" title="Erinnerung erledigen"><SalesIcon name="check" /></button></form></div>}
+    <button type="button" className="sales-preview__open" aria-label={`${reminders.length} offene Erinnerungen · ${meetings.length} Meetings`} title="Erinnerungen und Meetings öffnen" onClick={onOpen}><span><SalesIcon name="bell" />{reminders.length}</span><span><SalesIcon name="calendar" />{meetings.length}</span></button>
   </div>;
 }

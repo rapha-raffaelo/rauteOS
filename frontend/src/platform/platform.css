@@ -966,3 +966,13 @@
 .raute-ui .sales-date__days button{border:0;background:none;padding:6px 0}
 .raute-ui .sales-date__days button[aria-pressed=true]{background:var(--tint);color:var(--on-fill)}
 @media(max-width:700px){.sales-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}.sales-dialog__head,.sales-dialog__body{padding:16px}.sales-dialog__tabs{gap:12px}.sales-dialog__tabs button{font-size:13px}}
+
+/* Explicit centering overrides the global reset of dialog margins. */
+.raute-ui .sales-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box}
+.sales-icon{display:block;flex:none}
+.raute-ui .sales-deal__actions{gap:8px}
+.raute-ui .sales-deal__actions button,.raute-ui .sales-preview__next button{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--muted)}
+.raute-ui .sales-deal__actions button:hover,.raute-ui .sales-preview__next button:hover{background:var(--fill-2);color:var(--ink)}
+.raute-ui .sales-preview__open{display:inline-flex;align-items:center;gap:16px;min-height:40px}
+.sales-preview__open span{display:inline-flex;align-items:center;gap:6px}
+.sales-date__entry>button{flex-shrink:0;white-space:nowrap}
