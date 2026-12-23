@@ -414,7 +414,7 @@
 .intelligence .alertcol>.colhead{grid-column:1/-1;margin-bottom:0}
 .intelligence .intel-layout>.feedcol{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
 .intelligence .intel-layout>.anglecol{grid-column:2;min-width:0}
-.intelligence .feedcol>.colhead{font-size:18px;letter-spacing:-.025em;text-transform:none;margin:0 0 20px;color:var(--ink)}
+.intelligence .feedcol>.colhead,.feedcol>.intel-keywords>.colhead{font-size:18px;letter-spacing:-.025em;text-transform:none;margin:0 0 20px;color:var(--ink)}
 .intelligence .feedcol .item{padding:20px 0;background:transparent;border-bottom:1px solid var(--line)}
 .intelligence .feedcol .item:last-child{border-bottom:0;padding-bottom:0}
 .intelligence .feedcol .hl{font-size:18px;line-height:1.4;margin:8px 0}
@@ -428,7 +428,17 @@
 .intelligence .feedcol .item--alert .sum{color:var(--ink-2)}
 .intelligence .feedcol>.colhead + .item{padding-top:4px}
 .intel-feed-date{margin-left:auto;color:var(--muted);font-size:12px;font-weight:400;letter-spacing:0}
-.intelligence .feedcol>.colhead{display:flex;align-items:baseline;gap:8px}
+.intelligence .feedcol>.colhead,.feedcol>.intel-keywords>.colhead{display:flex;align-items:baseline;gap:8px}
+.intel-keywords{margin:0 0 28px}
+.feedcol>.intel-keywords:last-child{margin:28px 0 0}
+.intel-kwgroup{padding:12px 0;border-top:1px solid var(--line)}
+.intel-kwgroup h3{font-size:13px;margin:0 0 6px}
+.intel-kwgroup h3 span{font-weight:400;color:var(--muted)}
+.intel-kwgroup ul{list-style:none;margin:0 0 8px;padding:0}
+.intel-kwgroup li{padding:5px 0;font-size:13px;line-height:1.45}
+.intel-kwgroup li a{color:var(--ink)}
+.intel-kwgroup small{display:block;font-size:11px;color:var(--muted)}
+.intel-kwall{font-size:12px;font-weight:600;color:var(--accent)}
 .intel-date-nav{display:flex;align-items:center;gap:4px;margin-left:6px}
 .intel-date-nav a{display:inline-flex;justify-content:center;align-items:center;min-height:36px;padding:4px 10px;border-radius:6px;font-size:12px;color:var(--ink-2)}
 .intel-date-nav a:hover{background:var(--fill-2);text-decoration:none}

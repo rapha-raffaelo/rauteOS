@@ -226,19 +226,18 @@ def test_without_a_second_model_the_writer_never_checks_its_own_text(web,db,monk
     assert row.quality['status']=='failed' and 'Kein Zweitmodell' in row.quality['note']
 
 
-def test_asset_stage_is_shared_with_task_board_and_delete_is_recoverable(web,db):
+def test_asset_stage_stays_out_of_tasks_and_delete_is_recoverable(web,db):
     from newspulse import worklists, recycle_bin
     from newspulse.models import Task, TrashEntry
     identity=launch(web)
     activation.run(db,identity,invoke=draft,review_invoke=reviewer)
     text=web.get(path()).json()['texts'][0]
-    task=db.get(Task,text['task_id'])
-    assert task.status==text['stage']=='offen'
-    assert task.board_id==next(b.id for b in worklists.task_boards(db) if b.system_key=='decisions')
+    assert text['stage']=='offen' and text['task_id'] is None
     response=web.put(f"{path()}/asset/{text['id']}/stage",json={'stage':'review'})
     assert response.status_code==200
     assert response.json()['texts'][0]['stage']=='review'
-    db.refresh(task)
+    task=db.get(Task,response.json()['texts'][0]['task_id'])
+    assert worklists.tasks(db)==[]
     assert task.status=='review'
     worklists.set_task_status(task,'in_arbeit');db.commit()
     assert web.get(path()).json()['texts'][0]['stage']=='in_arbeit'

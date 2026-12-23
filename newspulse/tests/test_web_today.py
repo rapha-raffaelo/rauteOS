@@ -20,7 +20,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from newspulse import config
-from newspulse.models import Analysis, Article, Base, Category, Client, Run, RunStatus
+from newspulse.models import Analysis, Article, Base, Category, Client, Run, RunStatus, TopicHit
 from newspulse.web.app import create_app, get_db, safe_url
 from newspulse.web.routes import today
 
@@ -654,8 +654,91 @@ def test_an_empty_today_shows_the_newest_day_that_has_something(factory, client)
     # And the page says which day it is showing, rather than passing it off as
     # today: a page headed "Heute" quietly showing yesterday is worse than an
     # empty one.
-    assert "liegt noch keine Berichterstattung vor" in body
+    assert "liegt noch keine Berichterstattung über Mandanten vor" in body
     assert f'href="/today?date={today.isoformat()}"' in body, "today stays reachable"
+
+
+@pytest.mark.parametrize("flags", [{"is_competitor": True}, {"active": False}])
+def test_the_fallback_day_has_stories_the_feed_can_show(factory, client, flags):
+    """Coverage of a rival or a deactivated mandate must not pick the day: the
+    page then said "der letzte Tag mit Meldungen" above "Meldungen 0"."""
+    today = dt.datetime.now(config.local_zone()).date()
+    with factory() as session:
+        for name, title, days in (("Alpha AG", "MANDANT Story", 2), ("Beta AG", "ANDERE Story", 1)):
+            _seed_coverage(
+                session, client_name=name, title=title, url=f"https://ex.de/{days}",
+                importance=6, is_alert=False,
+                published_at=_local_noon(today - dt.timedelta(days=days)),
+            )
+        other = session.scalar(select(Client).where(Client.name == "Beta AG"))
+        for key, value in flags.items():
+            setattr(other, key, value)
+        session.commit()
+
+    body = rendered(client.get("/today"))
+
+    assert "MANDANT Story" in body
+    assert "ANDERE Story" not in body
+
+
+def _seed_keyword_hit(session, mandate, title, day):
+    article = Article(
+        title=title, url=f"https://ex.de/{title}", source="FAZ",
+        published_at=_local_noon(day), fetched_at=_local_noon(day),
+        summary_text="s", language="de", title_hash=title,
+    )
+    session.add(article)
+    session.flush()
+    session.add(TopicHit(article_id=article.id, client_id=mandate.id))
+
+
+def test_a_chosen_day_without_coverage_leads_with_its_keyword_hits(factory, client):
+    """Picking today showed an empty box while 31 articles were stored for it."""
+    today = dt.datetime.now(config.local_zone()).date()
+    with factory() as session:
+        mandate = Client(name="Alpha", aliases=[], keywords=["Thema"], alert_topics=[])
+        session.add(mandate)
+        session.flush()
+        _seed_keyword_hit(session, mandate, "HEUTE-Treffer", today)
+        session.commit()
+
+    body = rendered(client.get("/today", params={"date": today.isoformat()}))
+
+    assert body.count(">HEUTE-Treffer") == 1
+    assert body.index(">HEUTE-Treffer") < body.index("Keine Berichterstattung für")
+
+
+def test_todays_keyword_hits_show_even_while_the_feed_falls_back(factory, client):
+    today = dt.datetime.now(config.local_zone()).date()
+    yesterday = today - dt.timedelta(days=1)
+    with factory() as session:
+        _seed_coverage(
+            session, client_name="Alpha AG", title="MANDANT Story", url="https://ex.de/m",
+            importance=6, is_alert=False, published_at=_local_noon(yesterday),
+        )
+        mandate = session.scalar(select(Client).where(Client.name == "Alpha AG"))
+        for n in range(7):
+            _seed_keyword_hit(session, mandate, f"HEUTE-{n}", today)
+        _seed_keyword_hit(session, mandate, "GESTERN-Treffer", yesterday)
+        session.commit()
+
+    body = rendered(client.get("/today"))
+
+    assert "MANDANT Story" in body
+    assert body.count(">HEUTE-") == 5, "five per mandate, the rest under Medien"
+    assert "GESTERN-Treffer" not in body
+    assert "quelle=keywords" in body
+
+    earlier = rendered(client.get("/today", params={"date": yesterday.isoformat()}))
+    assert "GESTERN-Treffer" in earlier and "HEUTE-" not in earlier
+
+
+def test_the_header_names_today_whatever_day_is_viewed(factory, client):
+    today = dt.datetime.now(config.local_zone()).date()
+    body = rendered(client.get("/today", params={"date": _TEST_DAY.isoformat()}))
+    meta = body.split('id="runmeta"', 1)[1].split("<br", 1)[0]
+    assert str(today.year) in meta and f"{today.day}. " in meta
+    assert "20. Juli 2026" not in meta
 
 
 def test_an_explicit_date_gets_its_real_answer(factory, client):

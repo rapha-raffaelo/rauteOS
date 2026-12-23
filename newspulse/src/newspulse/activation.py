@@ -284,9 +284,6 @@ def run(session,identity,*,invoke=invoke_with_fallback,review_invoke=None,briefi
         session.add(OpportunityEvent(workspace_id=workspace.id,kind='text_created',detail=dict(
             kind=job.kind,asset_id=job.asset_id,outreach_id=job.outreach_id,contact_id=options.get('contact_id'))))
         session.flush()
-        # A text somebody ordered is work in progress: its card starts now.
-        from . import worklists
-        worklists.asset_task(session,row,'outreach' if job.kind=='pitch' else 'asset')
         session.commit()  # Preserve a paid-for draft even if its checker fails.
     try:
         quality=asset_evidence.review(title,body,context,invoke=call_reviewer)

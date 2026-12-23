@@ -412,6 +412,7 @@ def _recent_coverage_count(
                 # own view, and offering to navigate to it here would contradict
                 # the rule that competitors are not listed as clients.
                 Client.is_competitor.is_(False),
+                Client.active.is_(True),
             )
         ).scalar_one()
     )
@@ -468,8 +469,10 @@ def _fetch_items(session: Session, day: dt.date) -> list[TodayItem]:
             # Mandates only. A competitor is monitored so its volume can be
             # compared, not so it lands in the morning triage queue — coverage
             # of a rival is not work, and mixing the two makes the day look
-            # busier than it is.
+            # busier than it is. A deactivated mandate is not work either, and it
+            # has no card in the filter strip to explain its rows.
             Client.is_competitor.is_(False),
+            Client.active.is_(True),
         )
         .order_by(
             Analysis.is_alert.desc(),
@@ -713,6 +716,10 @@ def _latest_covered_day(
 
     Bounded to a week: past that the honest answer is the empty state and the
     setup checklist it carries, not a fortnight-old day dressed up as news.
+
+    Asks for exactly the coverage :func:`_fetch_items` lists. It used to count
+    competitors too, so a day with nothing but a rival's coverage was announced
+    as "der letzte Tag mit Meldungen" above an empty feed (23.12.2026).
     """
     tz = _local_tz()
     floor = dt.datetime.combine(
@@ -724,13 +731,46 @@ def _latest_covered_day(
     newest = session.scalar(
         select(func.max(Article.published_at))
         .join(Analysis, Analysis.article_id == Article.id)
+        .join(Client, Client.id == Analysis.client_id)
         .where(
             visible_coverage(),
+            Client.is_competitor.is_(False),
+            Client.active.is_(True),
             Article.published_at >= floor,
             Article.published_at < ceiling,
         )
     )
     return newest.astimezone(tz).date() if newest else None
+
+
+#: Keyword hits listed per mandate; the rest is one click away under Medien.
+_KEYWORD_HITS_SHOWN = 5
+
+
+def _fetch_keyword_hits(
+    session: Session, day: dt.date, mandates: list[Client]
+) -> list[dict]:
+    """The day's articles on each mandate's keywords that do not name the mandate.
+
+    Kept apart from the coverage: they are market material, not reports about a
+    client, and carry no triage. The selection is the one Medien uses, so the
+    count here and the list behind the link agree.
+    """
+    from . import client as medien  # client.py imports this module
+
+    groups = []
+    for mandate in mandates:
+        conditions = medien._keyword_conditions(mandate, day, day, "", "", "")
+        total = medien._keyword_count(session, conditions)
+        if total:
+            rows = medien._keyword_page(session, mandate, conditions, 1)
+            groups.append(dict(
+                client_id=mandate.id, client_name=mandate.name, total=total,
+                rows=rows[:_KEYWORD_HITS_SHOWN],
+                href=f"/client/{mandate.id}/medien?quelle=keywords"
+                     f"&date_from={day.isoformat()}&date_to={day.isoformat()}",
+            ))
+    return groups
 
 
 @router.get("/client/{client_id}/heute")
@@ -942,6 +982,14 @@ def today_view(
             c for c in opportunity_cuts if c.client_id == selected_client
         ]
 
+    # Always of the day the reader asked for, also while the feed falls back to
+    # an earlier one. A category belongs to coverage, so that filter hides them.
+    keyword_day = shown_instead_of or day
+    keyword_hits = [] if selected else _fetch_keyword_hits(
+        session, keyword_day,
+        [m for m in mandates if selected_client in (None, m.id)],
+    )
+
     chances = [] if selected_client else _portfolio_chances(session)
     # The latest impulses already have their own expandable text below. Do not
     # show the same subject again as an additional opportunity card.
@@ -967,6 +1015,8 @@ def today_view(
             # and this is the newest day that did. The banner has to say it: a page
             # headed "Heute" quietly showing yesterday is worse than an empty one.
             "shown_instead_of": shown_instead_of,
+            "keyword_day": keyword_day,
+            "keyword_hits": keyword_hits,
             # Only computed when there is nothing to show, so the ordinary path
             # does not pay for a count nobody reads.
             # Scoped to the filter the reader is looking through, and only

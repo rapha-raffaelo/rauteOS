@@ -150,7 +150,7 @@ export function DeskPage({ translations = {}, language = 'de' }) {
     ['Offene Aufgaben', board.tasks_open || 0, `${due} ${t('heute fällig')}`, due > 0, '/aufgaben?board=all'],
     ['Entscheidungen offen', board.decisions_open,
       customer.length ? `${customer.length} ${t('davon beim Kunden')}` : t('Nichts blockiert'), customer.length > 0,
-      '/aufgaben?workspace=decisions'],
+      '#entscheidungen'],
     ['Actions diesen Monat', board.actions_month, t('abgeliefert und nachgetragen'), false, '#mandanten'],
   ];
 
@@ -183,7 +183,7 @@ export function DeskPage({ translations = {}, language = 'de' }) {
         </div> : <p>{brief.rest}</p>}
         {aiError && <p role="alert">{aiError}</p>}
         <div className="desk-focus__actions">
-          <a className="btn btn--ghost" href="/aufgaben?workspace=decisions">{t('Entscheidungen ansehen')}</a>
+          <a className="btn btn--ghost" href="#entscheidungen">{t('Entscheidungen ansehen')}</a>
         </div>
       </div>
       <div className="desk-focus__figures">{stats.map(([label, value, hint, bad, href]) => <a className="desk-focus__row" href={href} key={label}>
@@ -199,12 +199,15 @@ export function DeskPage({ translations = {}, language = 'de' }) {
               <span className="task__m">{x.client?.name || t('Intern')}{(x.assignees || []).length ? ` · ${x.assignees.map((a) => '@' + a).join(', ')}` : ''}{x.due_on ? ` · ${t('fällig')} ${date(x.due_on + 'T12:00:00Z')}` : ''} · {t('Aufgabe')}</span></a>
             <div className="task__badges"><span className={`task__priority task__priority--${x.priority}`}>⚑ {t(PRIORITY[x.priority] || x.priority)}</span><span className="task__status">{t(STATUS[x.status] || 'Offen')}</span></div>
           </div>)}
-          {board.decisions.slice(0, Math.max(0, 6 - tasks.length)).map((item, index) => <a className="task" href={item.href} key={`${item.href}-${index}`}>
+          {!tasks.length && <p className="pane__empty">{t('Keine offenen Aufgaben.')}</p>}
+        </Card>
+        <Card id="entscheidungen" title={t('Offene Entscheidungen')}>
+          {board.decisions.map((item, index) => <a className="task" href={item.href} key={`${item.href}-${index}`}>
             <span className="task__b"><span className="task__t" title={item.title}>{item.title}</span>
               <span className="task__m">{item.client.name} · {item.since ? `${t('seit')} ${date(item.since)}` : t(KIND[item.kind])}{item.detail ? ` · ${item.detail}` : ''}</span></span>
             <span className="task__review">{t('Prüfen')}</span>
           </a>)}
-          {!board.decisions.length && !tasks.length && <p className="pane__empty">{t('Nichts wartet auf eine Entscheidung.')}</p>}
+          {!board.decisions.length && <p className="pane__empty">{t('Nichts wartet auf eine Entscheidung.')}</p>}
         </Card>
         <Card actions={<NewsRefresh onFinished={()=>setAttempt(v=>v+1)} onActiveChange={setNewsActive}/>} title={t((board.top_news || []).every(n => new Intl.DateTimeFormat('en-CA',{timeZone:zone}).format(new Date(n.published_at)) === isoToday) ? 'Top-Meldungen · Heute' : 'Top-Meldungen · Zuletzt verfügbar')} link={['/medien', t('Alle Medien')]}>
           {(board.top_news || []).map((n) => <div className="info-row" key={n.url}>
@@ -239,7 +242,7 @@ export function DeskPage({ translations = {}, language = 'de' }) {
           </div>
         </Card>
         <Tile icon="profil" title={t('Kundenfreigaben')} note={t('Warten auf Abstimmungen')}
-          count={customer.length} unit={t('offen')} href="/aufgaben?workspace=decisions" />
+          count={customer.length} unit={t('offen')} href="#entscheidungen" />
         <Tile icon="clients" title={t('Profile mit Wissenslücken')} note={`${t('Schnitt')} ${board.twin_average} %`}
           count={board.twins_with_gaps} unit={t('Profile')} href="/clients" />
         {waiting.length ? <details className="desk-waiting">
@@ -293,8 +296,8 @@ export function DeskPage({ translations = {}, language = 'de' }) {
   </>;
 }
 
-function Card({ title, link, children, actions }) {
-  return <section className="dcard"><div className="dcard__h"><h2>{title}</h2>
+function Card({ id, title, link, children, actions }) {
+  return <section className="dcard" id={id}><div className="dcard__h"><h2>{title}</h2>
     <div style={{display:"flex",alignItems:"center",gap:12}}>{link && <a className="inline-link" href={link[0]}>{link[1]}</a>}{actions}</div></div>
     <div className="dcard__b">{children}</div></section>;
 }

@@ -5,6 +5,8 @@ Nutze die beigefügten Nachrichten der letzten vier Wochen. Wähle die fachlich
 passendsten aktuellen Anlässe. Prüfe neue Meldungen der letzten 48 Stunden zuerst,
 insbesondere substanzielle Kundennews wie eine Banklizenz, Produktstarts oder
 regulatorische Entscheidungen. Eigene Kundennews sind ausdrücklich zulässig.
+Mit KUNDENNEWS markierte Meldungen berichten über das Mandat selbst. Prüfe sie vor
+allen anderen, auch wenn sie älter als 48 Stunden sind.
 Ältere allgemeine Branchenthemen dürfen solche konkreten neuen Anlässe nicht verdrängen.
 Mehrere Medienberichte über dasselbe Ereignis bilden ein gemeinsames Thema.
 Keine Wiederholung bereits vorgeschlagener oder archivierter Themen.

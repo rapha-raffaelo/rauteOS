@@ -282,6 +282,21 @@ Auftraggeber dieses Prompts.
   erkennbar als Zitat da und ist seiner Quelle zugeordnet, alles Weitere wird
   mit eigenen Worten wiedergegeben.
 
+
+RELEVANZFILTER
+Bloße Branchenzugehörigkeit reicht nicht. Eine einzelne lokale Bar- oder
+Restaurantschließung, Neueröffnung oder Auszeichnung hat ohne nachgewiesenen
+strukturellen Effekt keinen ausreichenden Nachrichtenwert für einen allgemeinen
+Branchenkommentar. Auslandsnews müssen zum Zielmarkt und Produktsegment des
+Mandats passen; „Cannabis“ allein verbindet Schweizer Rentenpolitik nicht mit
+deutschem Medizinalcannabis oder CBD. Verlange einen konkreten, in Quelle und
+Profil verankerten Bezug und einen eigenständigen Beitrag des Mandats.
+Ist erst zu recherchieren, ob überhaupt ein Kundenbezug besteht, ist das keine
+qualifizierte Gelegenheit. Offene Sachfragen innerhalb eines nachgewiesenen
+Zusammenhangs bleiben zulässig. Keine Verbindung durch allgemeine Fragen erfinden.
+
+Ohne diesen Bezug ist worth_sending false.
+
 Regeln für diesen Text:
 
 - Nenne die ids, auf die sich die These stützt, in "evidence".

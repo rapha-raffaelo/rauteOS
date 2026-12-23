@@ -577,3 +577,72 @@ def test_weak_today_news_does_not_displace_substantive_yesterday_news(session,ma
         return json.dumps({'topics':[dict(title='Versorgung einordnen',pitch='Studie einordnen',situation='Versorgungsdaten',relevance='Medizinische Versorgung',evidence=[1])]})
     topic_suggestions.generate(session,mandate.id,topic_suggestions.claim(session,mandate.id,now=now),invoke=invoke)
     assert session.query(Angle).one().article_ids == [strong.id]
+
+
+def _proposal(session, client, title, article, **data):
+    from newspulse.models import OpportunityWorkspace
+    angle = Angle(client_id=client.id, subject=title, message='Pitch', context='Kontext', article_ids=[article.id])
+    session.add(angle)
+    session.flush()
+    session.add(OpportunityWorkspace(client_id=client.id, context_kind='developed', context_id=angle.id,
+        angle_id=angle.id, status='draft', data={'origin': 'pitch', 'next_steps': ['Prüfen'], **data}))
+    session.commit()
+    return angle
+
+
+def test_old_forced_proposals_leave_themen_but_topics_on_client_news_stay(session, mandate):
+    """Medien led with the client's crisis while Themen led with a closing bar."""
+    from newspulse import topic_suggestions, workspaces
+    bar = _article(session, 'Kultbar schließt', 'https://ex.de/kultbar', radar=mandate)
+    news = _article(session, 'Remexian meldet Vorfall', 'https://ex.de/vorfall', about=mandate)
+    stale = _article(session, 'Alte Studie', 'https://ex.de/alt', radar=mandate)
+    stale.published_at = dt.datetime.now(dt.UTC) - dt.timedelta(days=40)
+    session.commit()
+    _proposal(session, mandate, 'Kultbar: Gibt es einen Bezug?', bar)
+    _proposal(session, mandate, 'Vorfall einordnen', news)
+    _proposal(session, mandate, 'Zu alt', stale, relevance_policy=4)
+    _proposal(session, mandate, 'Kultbar neu bewertet', bar, relevance_policy=4)
+    _proposal(session, mandate, 'Mit Notiz', bar, development_notes='Idee von Lucas')
+    expected = {'Vorfall einordnen', 'Kultbar neu bewertet', 'Mit Notiz'}
+    assert {row['title'] for row in workspaces.listings(session, mandate.id)} == expected
+    assert {item['title'] for item in topic_suggestions.agenda_steps(session, mandate.id)} == expected
+    assert session.query(Angle).count() == 5
+
+
+def test_a_retired_proposal_does_not_block_its_report_and_client_news_come_first(session, mandate, monkeypatch):
+    from newspulse import topic_suggestions
+    monkeypatch.setattr(topic_suggestions, 'MATERIAL', 2)
+    now = dt.datetime.now(dt.UTC)
+    first = _article(session, 'Marktbericht', 'https://ex.de/markt', radar=mandate)
+    second = _article(session, 'Zweiter Bericht', 'https://ex.de/zwei', radar=mandate)
+    news = _article(session, 'Remexian meldet Vorfall', 'https://ex.de/vorfall', about=mandate)
+    first.published_at, second.published_at = now - dt.timedelta(hours=1), now - dt.timedelta(hours=2)
+    news.published_at = now - dt.timedelta(days=20)
+    session.commit()
+    _proposal(session, mandate, 'Erzwungene Frage', first)
+    seen = []
+    def invoke(prompt, **kwargs):
+        seen.append(prompt)
+        return '{"topics": [], "note": "Kein Anlass"}'
+    topic_suggestions.generate(session, mandate.id, topic_suggestions.claim(session, mandate.id), invoke=invoke)
+    assert '[0] KUNDENNEWS | ' in seen[0] and 'Remexian meldet Vorfall' in seen[0]
+    assert 'Marktbericht' in seen[0] and 'Zweiter Bericht' not in seen[0]
+    assert 'Erzwungene Frage' not in seen[0]
+
+
+def test_a_topic_can_be_waved_off_and_taken_back(web, session, mandate):
+    article = _article(session, 'Marktbericht', 'https://ex.de/markt', radar=mandate)
+    angle = _proposal(session, mandate, 'Preise', article, relevance_policy=4)
+    base = f'/api/v1/clients/{mandate.id}/opportunities'
+    def row():
+        return web.get(base).json()['opportunities'][0]
+    assert (row()['status'], row()['dismissed']) == ('draft', False)
+    assert web.put(f'{base}/developed/{angle.id}/dismissal', json={'dismissed': True}).json() == {
+        'dismissed': True, 'status': 'closed'}
+    assert (row()['status'], row()['dismissed']) == ('closed', True)
+    web.put(f'{base}/developed/{angle.id}/dismissal', json={'dismissed': False})
+    assert row()['status'] == 'draft'
+    from newspulse.models import OpportunityWorkspace
+    session.query(OpportunityWorkspace).one().status = 'active'
+    session.commit()
+    assert web.put(f'{base}/developed/{angle.id}/dismissal', json={'dismissed': True}).status_code == 409

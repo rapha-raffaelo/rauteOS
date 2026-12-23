@@ -267,3 +267,20 @@ Verlauf. Neue Texterstellung und Versand bleiben bis zur Reaktivierung gesperrt.
 Laufende Textjobs und ungeklärte Versandversuche müssen vorher abgeschlossen werden.
 Agenda-Highlights trennen Thema, Zeitraum, Status und Format. Ein fehlender Tag
 wird ausdrücklich als „Termin noch offen“ gekennzeichnet.
+
+### Themen passen zu den Medien (23. Dezember 2026)
+
+Bis zum 22.12.2026 musste RAUTE für jeden Tag mit Meldungen ein Thema liefern.
+Daraus entstanden Füllthemen wie „Dortmunder Kultbar schließt“, während unter
+Medien die Berichte über den Kunden selbst standen. Der strengere Filter galt
+nur für neue Vorschläge.
+
+- Automatische Vorschläge nach der alten Regel verschwinden aus Themen, Desk,
+  Überblick und Agenda. Sie bleiben, wenn jemand daran gearbeitet hat oder wenn
+  sie auf einer Meldung über den Kunden beruhen. Gelöscht wird nichts.
+- Ihre Meldungen sind wieder frei und werden nach der neuen Regel geprüft.
+- Unbearbeitete Vorschläge fallen nach vier Wochen heraus.
+- Meldungen über den Kunden kommen immer zuerst in die Prüfung, auch wenn das
+  Keyword-Radar inzwischen hundert neuere Treffer hat.
+- „Nicht relevant“ auf der Karte nimmt ein Thema heraus. Es liegt danach unter
+  „Abgeschlossen“ und lässt sich dort wieder aufnehmen.

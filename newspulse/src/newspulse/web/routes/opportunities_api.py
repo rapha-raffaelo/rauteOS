@@ -177,6 +177,30 @@ def activate_workspace(client_id:int,kind:Kind,identity:int,body:Choices,request
     return save_choices(session,client_id,kind,identity,body,str(request.scope.get('user_email') or 'mensch')[:200],activate=True)
 
 
+class Dismissal(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    dismissed:bool
+
+
+@router.put('/{kind}/{identity}/dismissal')
+def dismiss(client_id:int,kind:Kind,identity:int,body:Dismissal,request:Request,session:Session=Depends(get_db)):
+    """Wave a proposal off as not relevant, or take that back. Marked, never
+    deleted, so its reports are not proposed again."""
+    mandate_or_404(session,client_id)
+    anchor=workspaces.anchor(session,client_id,kind,identity)
+    if anchor is None:raise HTTPException(404,'Thema nicht gefunden.')
+    row=workspaces.stored(session,client_id,kind,identity)
+    if body.dismissed and row and row.status=='active':
+        raise HTTPException(409,'Das Thema ist aktiviert. Bitte zuerst deaktivieren.')
+    if (anchor.dismissed_at is not None)!=body.dismissed:
+        anchor.dismissed_at=dt.datetime.now(dt.UTC) if body.dismissed else None
+        if row:
+            session.add(OpportunityEvent(workspace_id=row.id,kind='dismissed' if body.dismissed else 'restored',
+                actor=str(request.scope.get('user_email') or 'mensch')[:200],detail={}))
+        session.commit()
+    return dict(dismissed=body.dismissed,status=workspaces.status_of(anchor,kind,row,dt.datetime.now(dt.UTC)))
+
+
 class WorkflowInput(BaseModel):
     model_config=ConfigDict(extra='forbid',str_strip_whitespace=True)
     revision:int=Field(ge=1)

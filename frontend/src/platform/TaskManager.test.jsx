@@ -71,6 +71,19 @@ it('explains recoverable task deletion and honors cancellation',()=>{
   expect(confirm).toHaveBeenCalledWith('Aufgabe in den Papierkorb verschieben? Sie kann dort bis zu 12 Wochen wiederhergestellt werden.');
 });
 
+it('puts a delete button on every card and row, asking first',()=>{
+  const confirm=vi.spyOn(window,'confirm').mockReturnValue(false);
+  for(const view of ['board','liste']){
+    window.history.replaceState(null,'',`/aufgaben?ansicht=${view}`);
+    const {unmount}=render(<TasksPage data={base}/>);
+    const form=screen.getByRole('button',{name:`Löschen: ${base.tasks[0].title}`}).closest('form');
+    expect(form.getAttribute('action')).toBe(`/aufgaben/${base.tasks[0].id}/delete`);
+    expect(fireEvent.submit(form)).toBe(false);
+    unmount();
+  }
+  expect(confirm).toHaveBeenCalledTimes(2);
+});
+
 it('names dated topic reminders and directs edits to their workflow',()=>{
   window.history.replaceState(null,'','/aufgaben?aufgabe=1');
   render(<TasksPage data={{...base,tasks:[{...base.tasks[0],source_key:'topic-followup:1:2',source_kind:'followup',source_open:true,context_href:'/client/1/themen?kind=developed&context=1&step=followup'}]}}/>);

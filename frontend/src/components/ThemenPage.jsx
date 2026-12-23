@@ -62,9 +62,10 @@ function Card({clientId,clientName,row,onChanged}){
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
  const active=row.status==='active'&&!row.workflow_summary?.completed;
  async function toggle(){setBusy(true);setError('');try{const next=await setTopicActive(clientId,row,!active);if(!next)return;details.delete(`clients/${clientId}/opportunities/${row.context_kind}/${row.context_id}`);onChanged(next);}catch(e){setError(e.message);}finally{setBusy(false);}}
+ async function dismiss(dismissed){setBusy(true);setError('');try{onChanged(await request(`clients/${clientId}/opportunities/${row.context_kind}/${row.context_id}/dismissal`,{method:'PUT',body:JSON.stringify({dismissed})}));}catch(e){setError(e.message);}finally{setBusy(false);}}
  return <article id={`thema-${row.context_kind}-${row.context_id}`} className={`themen-card${active?' themen-card--active':''}`}>
   <div className="themen-card__meta"><span className={`themen-tag${fromMedien(row)?' themen-tag--star':''}`}>{ORIGIN[row.origin]||'Vorschlag von RAUTE'}{row.starred_by&&` · @${row.starred_by}`}</span>
-   {active&&<span className="themen-tag themen-tag--on">✓ Aktiviert</span>}{!active&&row.workflow_summary?.label&&<span className="themen-tag">{row.workflow_summary.label}</span>}
+   {active&&<span className="themen-tag themen-tag--on">✓ Aktiviert</span>}{row.dismissed?<span className="themen-tag">Nicht relevant</span>:!active&&row.workflow_summary?.label&&<span className="themen-tag">{row.workflow_summary.label}</span>}
    {o&&<span className="themen-card__source">{o.source}{o.published_at&&` · ${day(o.published_at)}`}</span>}</div>
   <h2>{row.title}</h2>
   {o?.url&&<p className="themen-hint">Auslöser: <a href={o.url} target="_blank" rel="noopener noreferrer">{o.title||o.source}</a></p>}
@@ -74,6 +75,8 @@ function Card({clientId,clientName,row,onChanged}){
    <div className="topic-actions">
    {row.workflow_summary?.completed?<a className="btn btn--go" href={`/client/${clientId}/themen?kind=${row.context_kind}&context=${row.context_id}&step=ergebnis`}>Ergebnis ansehen</a>:<>
     <a className="btn btn--go" href={`/client/${clientId}/themen?kind=${row.context_kind}&context=${row.context_id}&step=anlass`}>Thema erkunden</a>
+    {row.dismissed?<button type="button" className="btn btn--quiet" disabled={busy} onClick={()=>dismiss(false)}>Wieder aufnehmen</button>
+     :!active&&row.status!=='closed'&&<button type="button" className="btn btn--quiet" disabled={busy} onClick={()=>dismiss(true)}>Nicht relevant</button>}
     {active&&<button type="button" className="btn btn--quiet" disabled={busy} onClick={toggle}>{busy?'Wird gespeichert…':'Thema deaktivieren'}</button>}
     {active&&<a className="btn btn--quiet" href={`/client/${clientId}/assets?kind=${row.context_kind}&context=${row.context_id}`}>Zu den Assets</a>}
    </>}
@@ -153,7 +156,7 @@ function ThemenList({clientId}){
     <p className="themen-hint">RAUTE schlägt Themen aus den Meldungen der letzten vier Wochen vor.</p>
     {suggestion?.note&&<p role={suggestion.status==='failed'?'alert':'status'}>{suggestion.note}</p>}
     <div className="themen-filters" role="group" aria-label="Themen filtern">{FILTERS.map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label} · {counts[key]}</button>)}</div>
-    {shown.length?shown.map(row=><Card key={`${row.context_kind}-${row.context_id}`} clientId={clientId} clientName={board.client.name} row={row} onChanged={next=>setBoard(current=>({...current,opportunities:current.opportunities.map(item=>item.context_kind===row.context_kind&&item.context_id===row.context_id?{...item,status:next.status,workflow_summary:next.workflow_summary}:item)}))}/>)
+    {shown.length?shown.map(row=><Card key={`${row.context_kind}-${row.context_id}`} clientId={clientId} clientName={board.client.name} row={row} onChanged={next=>setBoard(current=>({...current,opportunities:current.opportunities.map(item=>item.context_kind===row.context_kind&&item.context_id===row.context_id?{...item,status:next.status,workflow_summary:next.workflow_summary??item.workflow_summary,dismissed:next.dismissed??item.dismissed}:item)}))}/>)
      :<p className="themen-empty">{filter==='medien'?'Noch nichts aus Medien übernommen. Unter Medien macht der Stern einen Artikel zum Thema.':'Gerade kein offenes Thema.'}</p>}
     <p className="themen-hint"><a href={`/client/${clientId}/medien`}>Weitere Themen in Medien finden</a></p>
    </main>

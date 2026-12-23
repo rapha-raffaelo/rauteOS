@@ -167,3 +167,12 @@ genannte Kunden bestimmen den Fokus, auch wenn ein anderer Mandant geöffnet ist
 Quellen und Mandantenzuordnung bleiben im Modellkontext erhalten. Die Treffer
 sind eine begrenzte Auswahl; keine Treffer sind kein Beweis für fehlende Daten.
 Die Suche ist rein lesend und führt keine externe Webrecherche aus.
+
+**Korrekturen, 23. Dezember 2026.** Intelligence springt nur noch auf einen
+früheren Tag zurück, an dem ein aktiver Mandant Berichterstattung hat;
+Wettbewerber und deaktivierte Mandanten zählen dafür und in der Liste nicht mit.
+Darunter stehen die Keyword-Treffer des gewählten Tages je Mandant („Zu den
+Keywords“), im Rückfall die von heute über der älteren Berichterstattung. Die
+Kopfzeile nennt immer das heutige Datum.
+- Hat der gewählte Tag keine Berichterstattung über Mandanten, stehen seine
+  Keyword-Artikel oben, auch wenn der Tag ausdrücklich ausgewählt wurde.

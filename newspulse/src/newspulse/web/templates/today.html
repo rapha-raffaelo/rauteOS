@@ -62,6 +62,30 @@
   </div>
 {% endmacro %}
 
+{# Articles on the mandates' keywords that do not name a mandate: listed, never
+   triaged, and dated on their own because the feed may show an earlier day. #}
+{% macro keyword_section() %}
+  <section class="intel-keywords" aria-label="{{ t('Zu den Keywords') }}">
+    <div class="colhead">
+      {{ t("Zu den Keywords") }} <span class="n">{{ keyword_hits | sum(attribute='total') }}</span>
+      <span class="intel-feed-date">{{ keyword_day.strftime('%d.%m.%Y') }}</span>
+    </div>
+    <p class="intel-rail-note">{{ t("Artikel zu den Themen der Mandanten, in denen sie selbst nicht vorkommen.") }}</p>
+    {% for group in keyword_hits %}
+      <div class="intel-kwgroup">
+        <h3>{{ group.client_name }} <span>{{ group.total }}</span></h3>
+        <ul>
+          {% for row in group.rows %}
+            <li><a href="{{ row.url | safe_url }}" target="_blank" rel="noopener noreferrer">{{ row.headline }}</a>
+              <small>{{ row.source }} · {{ row.published_at.strftime('%H:%M') }}{% if row.keyword %} · {{ row.keyword }}{% endif %}</small></li>
+          {% endfor %}
+        </ul>
+        <a class="intel-kwall" href="{{ group.href }}">{{ t("Alle unter Medien ansehen") }}</a>
+      </div>
+    {% endfor %}
+  </section>
+{% endmacro %}
+
 {# Reached from a mandate — a chip on this page, or its own workspace tab — the
    title says whose day this is, the same way every other workspace tab does. The
    word "Heute" is not lost: it is the active tab in the strip right below, which
@@ -219,9 +243,9 @@
      0 items, yesterday 21 including 14 alerts, none of them ever seen. #}
   <div class="notice notice--day">
     {{ t("Für") }} {{ shown_instead_of.strftime("%d.%m.%Y") }}
-    {{ t("liegt noch keine Berichterstattung vor. Angezeigt wird deshalb") }}
+    {{ t("liegt noch keine Berichterstattung über Mandanten vor. Die Meldungen sind deshalb vom") }}
     <strong>{{ day.strftime("%d.%m.%Y") }}</strong>,
-    {{ t("der letzte Tag mit Meldungen") }}.
+    {{ t("dem letzten Tag mit Meldungen") }}.
     <a href="/today?date={{ shown_instead_of.isoformat() }}">{{ t("Trotzdem heute ansehen") }}</a>
   </div>
 {% endif %}
@@ -316,6 +340,9 @@
   {% endif %}
 
   <section class="feedcol" aria-label="{{ t('Gesamter Tag') }}">
+    {# The day's keyword hits lead when it has no coverage of its own: the feed
+       below is then empty or from an earlier day. #}
+    {% if keyword_hits and (shown_instead_of or not items) %}{{ keyword_section() }}{% endif %}
     {# Counts stories, not articles: a syndicated event is one thing to read.
        The article count is shown alongside when the two differ. #}
     <div class="colhead">
@@ -405,6 +432,7 @@
         </div>
       {% endif %}
     {% endif %}
+    {% if keyword_hits and items and not shown_instead_of %}{{ keyword_section() }}{% endif %}
   </section>
 
   {# The third column: what to send a mandate, drafted by the daily run off market

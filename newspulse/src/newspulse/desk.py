@@ -460,10 +460,9 @@ def _decisions(session: Session, clients: dict[int, Client], *, hide_settled: bo
             )
         )
 
-    # The Desk counts what the board "Offene Entscheidungen" shows: a decision
-    # whose task was deleted there, or moved to Erledigt, is settled for the
-    # team even though the letter itself is still waiting. Counting it anyway
-    # left a "1 offene Entscheidung" nobody could find.
+    # A text whose stage somebody set to Done is settled for the team even
+    # though the letter itself is still waiting. A row that was only closed
+    # because its source had closed (source_open) says nothing about it now.
     from .models import DismissedTaskSource, Task
 
     keys = [d.source_key for d in pending if d.source_key]
@@ -471,7 +470,8 @@ def _decisions(session: Session, clients: dict[int, Client], *, hide_settled: bo
         settled = set(session.scalars(
             select(DismissedTaskSource.source_key).where(DismissedTaskSource.source_key.in_(keys))))
         settled |= set(session.scalars(
-            select(Task.source_key).where(Task.source_key.in_(keys), Task.status == "erledigt")))
+            select(Task.source_key).where(Task.source_key.in_(keys), Task.status == "erledigt",
+                                          Task.source_open.is_not(False))))
         pending = [d for d in pending if d.source_key not in settled]
 
     # Oldest first: a decision that has been waiting three weeks is more urgent
@@ -639,8 +639,7 @@ def _open_tasks(session: Session, *, member: str | None = None) -> list[TaskItem
     return [TaskItem(id=t.id, client=t.client, title=t.title, priority=t.priority, due_on=t.due_on, status=t.status,
                      href=t.context_href or f"/aufgaben?aufgabe={t.id}",
                      assignees=tuple(names.get(a, a) for a in (t.assignees or [])))
-            for t in worklists.open_tasks(session) if (not t.source_key or t.source_kind in worklists.TOPIC_REMINDER_KINDS)
-            and (member is None or member in (t.assignees or []))]
+            for t in worklists.open_tasks(session) if (member is None or member in (t.assignees or []))]
 
 
 def _personal_decisions(session, decisions, member):

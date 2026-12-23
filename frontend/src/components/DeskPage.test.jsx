@@ -86,13 +86,13 @@ describe('Desk', () => {
     const {container} = render(<DeskPage />);
     await screen.findByText('Pitch');
     const hrefs = [...container.querySelectorAll('.desk-focus__figures a.desk-focus__row')].map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['/aufgaben?board=all', '/aufgaben?workspace=decisions', '#mandanten']);
+    expect(hrefs).toEqual(['/aufgaben?board=all', '#entscheidungen', '#mandanten']);
     expect(screen.queryByRole('button', {name: 'Erledigt: Pitch'})).toBeNull();
     expect(screen.getByRole('link', {name: /Pitch/}).getAttribute('href')).toBe('/aufgaben#task-4');
     const decision = screen.getByRole('link', {name: /Brief.*Prüfen/});
     expect(decision.getAttribute('href')).toBe('/client/7/x');
     expect(decision.querySelector('.task__box')).toBeNull();
-    expect(screen.getByRole('link', {name: /Kundenfreigaben/}).getAttribute('href')).toBe('/aufgaben?workspace=decisions');
+    expect(screen.getByRole('link', {name: /Kundenfreigaben/}).getAttribute('href')).toBe('#entscheidungen');
   });
 
   it('lists the open, not yet activated Themen and the top news of Medien', async () => {

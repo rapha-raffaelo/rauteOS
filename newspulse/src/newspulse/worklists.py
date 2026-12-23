@@ -112,11 +112,12 @@ def member_for(email: str | None) -> str | None:
     return next((key for key, _, emails in TEAM if address in emails), None)
 
 
-DEFAULT_BOARDS = (("decisions", "Offene Entscheidungen"), ("rauteos", "rauteOS"))
+DEFAULT_BOARDS = (("rauteos", "rauteOS"),)
 #: Where a task without a workspace lands, and the board the page opens on.
 DEFAULT_BOARD = "rauteos"
-#: The board "Allgemein" was retired; its tasks moved to rauteOS.
-_RETIRED_BOARD = "general"
+#: Retired boards; their tasks moved to rauteOS. "Allgemein" (general) and
+#: "Offene Entscheidungen" (decisions), which mirrored the texts of active Themen.
+_RETIRED_BOARDS = frozenset({"general", "decisions"})
 
 
 def task_boards(session: Session) -> list[TaskBoard]:
@@ -128,12 +129,11 @@ def task_boards(session: Session) -> list[TaskBoard]:
                 created_at=_now()).on_conflict_do_nothing())
     rows = list(session.scalars(select(TaskBoard).order_by(TaskBoard.id)))
     home = next(board for board in rows if board.system_key == DEFAULT_BOARD)
-    retired = next((board for board in rows if board.system_key == _RETIRED_BOARD), None)
-    if retired is not None:
+    for retired in [board for board in rows if board.system_key in _RETIRED_BOARDS]:
         session.execute(update(Task).where(Task.board_id == retired.id).values(board_id=home.id))
         session.delete(retired)
         session.flush()
-        rows = [board for board in rows if board is not retired]
+        rows.remove(retired)
     session.execute(update(Task).where(Task.board_id.is_(None)).values(board_id=home.id))
     return rows
 
@@ -163,57 +163,8 @@ def _task_board(session: Session, form: Mapping, task: Task) -> int:
     if board_id not in {b.id for b in boards}:
         raise Invalid("Unbekannter Workspace")
     if task.source_key and board_id != task.board_id:
-        raise Invalid("Diese Entscheidung gehört zum Workspace Offene Entscheidungen")
+        raise Invalid("Diese Wiedervorlage gehört zu einem Thema und bleibt in ihrem Workspace")
     return board_id
-
-
-def sync_decision_tasks(session: Session, decisions, boards: list[TaskBoard]) -> None:
-    """Mirror decision sources without treating a task move as an approval."""
-    board_id = next(b.id for b in boards if b.system_key == "decisions")
-    by_key = {task.source_key: task for task in session.scalars(
-        select(Task).where(Task.source_key.is_not(None)))}
-    dismissed = set(session.scalars(select(DismissedTaskSource.source_key)))
-    eligible = developed_text_keys(session)
-    # Keep hidden legacy records intact; hiding an offer is not completing work.
-    active = {key for key in by_key if key.startswith(("asset:", "outreach:")) and key not in eligible}
-    for decision in decisions:
-        key = decision.source_key
-        if not key or key in dismissed or (key.startswith(("asset:", "outreach:")) and key not in eligible):
-            continue
-        active.add(key)
-        task = by_key.get(key)
-        if task is None:
-            session.execute(sqlite_insert(Task).values(
-                board_id=board_id, source_key=key, source_kind=decision.kind, source_open=True,
-                client_id=decision.client.id, title=decision.title[:200], note=decision.detail,
-                priority="mittel", status="offen", owner="", assignees=[],
-                context_href=decision.href, created_at=_now(),
-            ).on_conflict_do_nothing(index_elements=["source_key"]))
-        else:
-            if task.source_open is False:
-                set_task_status(task, "offen")
-            task.source_open = True
-            task.source_kind = decision.kind
-            task.context_href = decision.href
-    from .models import Outreach, OutreachState
-    for model, text_type in ((Asset,'asset'),(Outreach,'outreach')):
-        for row in session.scalars(select(model).join(Client,Client.id==model.client_id).where(Client.active.is_(True),Client.is_competitor.is_(False))):
-            if text_type=='outreach' and row.state!=OutreachState.ENTWURF:
-                continue
-            key = f'{text_type}:{row.id}'
-            task = by_key.get(key)
-            if key not in eligible:
-                continue
-            task = asset_task(session,row,text_type,boards=boards)
-            if task is not None:
-                active.add(task.source_key)
-                task.source_open = True
-    active.update(sync_topic_reminders(session, boards=boards))
-    for key, task in by_key.items():
-        if key not in active and task.source_open:
-            task.source_open = False
-            set_task_status(task, "erledigt")
-    session.commit()
 
 
 TOPIC_REMINDER_KINDS = frozenset({"followup", "wiedervorlage"})
@@ -229,7 +180,7 @@ def sync_topic_reminders(session: Session, boards: list[TaskBoard] | None = None
     from .models import Angle, OpportunityWorkspace, Outreach, OutreachState
 
     boards = boards or task_boards(session)
-    board_id = next(board.id for board in boards if board.system_key == "decisions")
+    board_id = next(board.id for board in boards if board.system_key == DEFAULT_BOARD)
     existing = {task.source_key: task for task in session.scalars(
         select(Task).where(Task.source_kind.in_(TOPIC_REMINDER_KINDS)))}
     dismissed = set(session.scalars(select(DismissedTaskSource.source_key)))
@@ -360,16 +311,24 @@ def task_archived(task: Task, *, now: dt.datetime | None = None) -> bool:
                 and task.done_at <= (now or _now()) - dt.timedelta(days=10))
 
 
+def is_task(task: Task) -> bool:
+    """Whether a row belongs in Aufgaben: written by a person, or a dated
+    reminder somebody set in a Thema.
+
+    Texts and approvals of active Themen live at the Thema and on the Desk. Their
+    rows only hold the stage chosen in the asset editor.
+    """
+    return not task.source_key or task.source_kind in TOPIC_REMINDER_KINDS
+
+
 def tasks(session: Session, *, status: str = "", client_id: int | None = None, include_archived: bool = False) -> list[Task]:
     stmt = select(Task)
     if status:
         stmt = stmt.where(Task.status == status)
     if client_id:
         stmt = stmt.where(Task.client_id == client_id)
-    eligible = developed_text_keys(session)
     rows = [task for task in session.scalars(stmt)
-            if (not (task.source_key or '').startswith(('asset:', 'outreach:')) or task.source_key in eligible)
-            and (include_archived or not task_archived(task))]
+            if is_task(task) and (include_archived or not task_archived(task))]
     order = {p: i for i, p in enumerate(TASK_PRIORITIES)}
     far = dt.date.max
     # Open work first, then by date due (none last), then priority.
@@ -666,7 +625,7 @@ ASSET_TASK_NOTE = 'Asset bearbeiten und abstimmen.'
 
 
 def worked_on(row, dismissed_angles=frozenset()) -> bool:
-    """Whether a person has put work into this asset, so it earns a card.
+    """Whether a person has put work into this asset.
 
     A draft somebody ordered (an independent draft from the topic workflow),
     edited by hand or released is work in progress. The automatic draft of a
@@ -694,27 +653,20 @@ def developed_text_keys(session: Session) -> set[str]:
     return keys
 
 
-def task_touched(task) -> bool:
-    """Whether someone did anything with a mirrored card: moved, assigned, dated it."""
-    return bool(task.status != 'offen' or task.assignees or task.due_on or task.favorite
-                or task.owner or task.priority != 'mittel' or task.subtasks
-                or (task.note or '') != ASSET_TASK_NOTE)
-
-
 def find_asset_task(session, row, text_type='asset'):
-    """The card of a text if it has one. Reading never creates one."""
+    """The stage row of a text if it has one. Reading never creates one."""
     return session.scalar(select(Task).where(Task.source_key==f'{text_type}:{row.id}'))
 
 
 def asset_task(session, row, text_type='asset', *, boards=None):
-    """One shared work stage for an asset and its card on the decisions board."""
+    """The row holding a text's work stage. Never listed in Aufgaben."""
     key = f'{text_type}:{row.id}'
     task = session.scalar(select(Task).where(Task.source_key==key))
     if task is not None: return task
     if session.get(DismissedTaskSource,key): return None
     from . import workspaces
     boards = boards or task_boards(session)
-    board_id = next(b.id for b in boards if b.system_key=='decisions')
+    board_id = next(b.id for b in boards if b.system_key==DEFAULT_BOARD)
     session.execute(sqlite_insert(Task).values(board_id=board_id, source_key=key, source_kind='asset',
         source_open=True, client_id=row.client_id, title=(getattr(row,'title','') or getattr(row,'subject','') or 'Asset ohne Titel')[:200],
         note=ASSET_TASK_NOTE,priority='mittel',status='offen',owner='',assignees=[],

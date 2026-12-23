@@ -16,7 +16,7 @@ client document goes along.
 Each mandate is asked once per slot. A ledger beside the database remembers
 each answer, so a second sweep in the same slot (a click on "Jetzt abrufen")
 spends no second search, and a failed search is reported rather than retried
-in a loop. Every article must be one Google actually returned and must carry a
+in a loop. Only a spent quota leaves the slot open for the next sweep. Every article must be one Google actually returned and must carry a
 publication time inside the window, exactly as for the Claude web research
 (:func:`newspulse.daily_news_search._parse`); after that, the matcher and the
 analyzer judge it like any other item.
@@ -184,12 +184,18 @@ def harvest(clients, since, *, fetched_at, search=None, resolve=None, ledger_pat
             except Exception as exc:  # noqa: BLE001 - one mandate's search never stops the sweep
                 reason = "Leere Antwort von Gemini nach mehreren Versuchen" if "returned no text" in str(exc) else type(exc).__name__
                 error = f"Google web search for client {client.id}: {reason}"
-                conn.execute("UPDATE google_search SET status='failed',error=? WHERE slot=? AND client_id=?",
-                             (error, *key))
+                spent = is_quota_error(exc)
+                if spent:
+                    # Nothing was searched. Leave the slot open, so a sweep after
+                    # the account was topped up asks again.
+                    conn.execute("DELETE FROM google_search WHERE slot=? AND client_id=?", key)
+                else:
+                    conn.execute("UPDATE google_search SET status='failed',error=? WHERE slot=? AND client_id=?",
+                                 (error, *key))
                 conn.commit()
                 errors.append(error)
                 _log.warning("%s (%s)", error, str(exc)[:300])
-                if is_quota_error(exc):
+                if spent:
                     # Out of quota for one is out of quota for all: stop here
                     # instead of writing the same failure once per mandate.
                     errors.append("Google web search: quota exhausted, remaining mandates skipped")

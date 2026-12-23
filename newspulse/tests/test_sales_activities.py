@@ -31,7 +31,7 @@ def test_reminder_is_shared_with_tasks_and_completion_survives_sync(web, session
     assert task in worklists.overdue_for(session, 'lucas', today=dt.date(2026, 12, 20))
     assert not worklists.overdue_for(session, 'raphael', today=dt.date(2026, 12, 20))
     web.post(f'/aufgaben/{task.id}', data={'status': 'erledigt'}, follow_redirects=False)
-    worklists.sync_decision_tasks(session, [], worklists.task_boards(session))
+    worklists.sync_topic_reminders(session)
     session.refresh(task)
     assert task.status == 'erledigt'
     assert page(web)['pipeline'][0]['deals'][0]['reminders'][0]['status'] == 'erledigt'

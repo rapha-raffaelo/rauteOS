@@ -11,11 +11,15 @@ from pydantic import BaseModel, Field, StrictInt
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
-from . import angles, brain, guide, quoting, prose, coverage_identity
-from .models import Angle, Article, Client, OpportunityWorkspace, Setting, TopicHit, Analysis
+from . import angles, brain, guide, quoting, prose, coverage_identity, workspaces
+from .models import Angle, Article, Client, OpportunityWorkspace, Setting, TopicHit, Analysis, visible_coverage
 
 log = logging.getLogger(__name__)
-WINDOW = dt.timedelta(days=28)
+WINDOW = workspaces.PROPOSAL_WINDOW
+#: Raise it to have every mandate's reports judged again on the next check.
+VERSION = 5
+#: How many reports one check reads.
+MATERIAL = 100
 
 
 class TopicIdea(BaseModel):
@@ -47,10 +51,21 @@ def state(session, client_id):
 
 
 def material(session,client_id,now):
-    linked=select(TopicHit.article_id).where(TopicHit.client_id==client_id).union(
-        select(Analysis.article_id).where(Analysis.client_id==client_id,Analysis.is_relevant.is_(True),Analysis.dismissed_at.is_(None)))
-    return list(session.scalars(select(Article).where(Article.id.in_(linked),Article.published_at>=now-WINDOW,
-        Article.published_at<=now).order_by(Article.published_at.desc(),Article.id.desc()).limit(100)))
+    """The reports a check may read, the mandate's own coverage first.
+
+    Own coverage leads because a busy keyword radar fills the cut within days:
+    what Medien shows about the mandate must reach the check whatever its age.
+    """
+    own=own_coverage(session,client_id)
+    hits=select(TopicHit.article_id).where(TopicHit.client_id==client_id)
+    recent=select(Article).where(Article.published_at>=now-WINDOW,Article.published_at<=now).order_by(
+        Article.published_at.desc(),Article.id.desc()).limit(MATERIAL)
+    first=list(session.scalars(recent.where(Article.id.in_(own))))
+    return (first+list(session.scalars(recent.where(Article.id.in_(hits),Article.id.not_in(own)))))[:MATERIAL]
+
+
+def own_coverage(session,client_id):
+    return set(session.scalars(select(Analysis.article_id).where(Analysis.client_id==client_id,visible_coverage())))
 
 
 def claim(session, client_id, now=None):
@@ -63,10 +78,10 @@ def claim(session, client_id, now=None):
     if old.get('checked_at'):
         age = now - dt.datetime.fromisoformat(old['checked_at'])
         wait = dt.timedelta(minutes=15 if old['status'] == 'running' else 30 if old['status'] == 'failed' else 360)
-        same_input=old.get('input_signature')==signature and old.get('version')==4
+        same_input=old.get('input_signature')==signature and old.get('version')==VERSION
         if age < wait and (old['status'] in {'running','failed'} or same_input):
             return None
-    job = dict(status='running', checked_at=now.isoformat(),input_signature=signature,version=4,note='RAUTE prüft die Meldungen der letzten vier Wochen.')
+    job = dict(status='running', checked_at=now.isoformat(),input_signature=signature,version=VERSION,note='RAUTE prüft die Meldungen der letzten vier Wochen.')
     value = json.dumps(job)
     if row:
         changed = session.execute(update(Setting).where(Setting.key == key(client_id), Setting.value == previous).values(value=value)).rowcount
@@ -100,6 +115,9 @@ def generate(session, client_id, lease, *, invoke=None):
         # Existing open suggestions must never prevent considering new reports.
         # Used sources (including dismissed topics and alternate section URLs)
         # remain excluded, so refreshing does not resurrect prior proposals.
+        # Retired proposals do not count: their reports are judged afresh.
+        retired=workspaces.retired_proposals(session,client_id,now)
+        previous=[angle for angle in previous if angle.id not in retired]
         used={identity for angle in previous for identity in (angle.article_ids or [])}
         used_keys={coverage_identity.identity(a) for a in session.scalars(select(Article).where(Article.id.in_(used)))}
         articles=[];seen=set(used_keys)
@@ -112,8 +130,9 @@ def generate(session, client_id, lease, *, invoke=None):
             return
         from .analyzer import invoke_with_fallback
         written_under = brain.version(session)
+        own = own_coverage(session, client_id)
         template = resources.files('newspulse').joinpath('prompts/topic_suggestions.txt').read_text('utf-8')
-        article_text = '\n'.join(f'[{i}] {a.published_at:%d.%m.%Y} | {a.source}: {a.title}\n{(a.summary_text or "")[:800]}'
+        article_text = '\n'.join(f'[{i}] {"KUNDENNEWS | " if a.id in own else ""}{a.published_at:%d.%m.%Y} | {a.source}: {a.title}\n{(a.summary_text or "")[:800]}'
                              for i, a in enumerate(articles))
         prompt = Template(brain.compose(template)).substitute(profile=angles._client_profile(client),
             guide=guide.for_prompt(client), articles=quoting.fence(article_text, label='MELDUNGEN'))
@@ -137,7 +156,7 @@ def generate(session, client_id, lease, *, invoke=None):
             session.add(angle);session.flush()
             steps=[prose.plain(step.strip())[:1500] for step in idea.next_steps if step.strip()]
             session.add(OpportunityWorkspace(client_id=client_id,context_kind='developed',context_id=angle.id,
-                angle_id=angle.id,status='draft',data=dict(origin='pitch',relevance_policy=4,situation=angle.context,relevance=angle.credibility,
+                angle_id=angle.id,status='draft',data=dict(origin='pitch',relevance_policy=workspaces.RELEVANCE_POLICY,situation=angle.context,relevance=angle.credibility,
                     storylines=[angle.thesis],next_steps=steps,
                     sources=[dict(article_id=articles[i].id,title=articles[i].title,url=articles[i].url,source=articles[i].source,
                         published_at=articles[i].published_at.isoformat()) for i in dict.fromkeys(idea.evidence)])))
@@ -158,13 +177,13 @@ def refresh(session):
 
 def agenda_steps(session,client_id):
     items=[]
-    workspaces=session.scalars(select(OpportunityWorkspace).where(OpportunityWorkspace.client_id==client_id)
+    retired=workspaces.retired_proposals(session,client_id)
+    rows=session.scalars(select(OpportunityWorkspace).where(OpportunityWorkspace.client_id==client_id)
         .order_by(OpportunityWorkspace.created_at.desc()))
-    for workspace in workspaces:
+    for workspace in rows:
         data=workspace.data or {};flow=data.get('workflow',{})
         steps=data.get('next_steps',[])
-        from .workspaces import unqualified_fallback
-        if unqualified_fallback(workspace):continue
+        if workspace.context_kind=='developed' and workspace.context_id in retired:continue
         if not steps or workspace.status=='closed' or flow.get('completed_at') or flow.get('deactivated_at'):continue
         angle=session.get(Angle,workspace.angle_id) if workspace.angle_id else None
         if not angle or angle.dismissed_at:continue

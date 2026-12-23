@@ -92,6 +92,19 @@ function Check({ task, back }) {
   );
 }
 
+// Into the recycle bin after a question, from the card, the row or the details.
+function DeleteTask({ task, back, label = `Löschen: ${task.title}` }) {
+  return (
+    <form method="post" action={`/aufgaben/${task.id}/delete`} className="tm-delete-form"
+      onSubmit={e => { if (!window.confirm(`Aufgabe in den Papierkorb verschieben? Sie kann dort bis zu 12 Wochen wiederhergestellt werden.${task.source_key ? " Der verknüpfte Vorgang bleibt erhalten." : ""}`)) e.preventDefault(); }}>
+      <Hidden values={{ redirect_to: back }} />
+      <button type="submit" className="tm-delete" aria-label={label} title="Aufgabe löschen">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" /></svg>
+      </button>
+    </form>
+  );
+}
+
 function Star({ task, back }) {
   const on = !!task.favorite;
   return (
@@ -110,7 +123,7 @@ function TaskList({ tasks, d, list, selectedId }) {
     <thead><tr><th>Aufgabe</th><th>Favorit</th><th>Status</th><th>Zuständig</th><th>Fälligkeit</th><th>Bereich</th><th>Priorität</th></tr></thead>
     <tbody>{tasks.map(task => <tr key={task.id} id={`task-${task.id}`} className={task.id === selectedId ? "tm-table-selected" : undefined}>
       <td><div className="tm-table-title"><Check task={task} back={href(list)} /><a href={href(list,task.id)} className={task.status === "erledigt" ? "tm-table-done" : undefined}>{task.title}</a></div><SubtaskProgress task={task}/>{task.source_key && <a className="tm-source-link" href={task.context_href}>Zum Ursprung</a>}</td>
-      <td><Star task={task} back={href(list)} /></td>
+      <td><div className="tm-row-actions"><Star task={task} back={href(list)} /><DeleteTask task={task} back={href(list)} /></div></td>
       <td><span className={`tm-table-status tm-table-status--${task.status}`}>{STATES.find(([key]) => key === task.status)?.[1]}</span></td>
       <td>{task.assignees.length ? task.assignees.map(key => <span className="tm-chip tm-chip--person" key={key}>@{names[key] || key}</span>) : "—"}</td>
       <td className={task.status !== "erledigt" && task.due_on && task.due_on < isoToday() ? "tm-overdue" : undefined}>{task.due_on ? shortDay(task.due_on) : "—"}</td>
@@ -144,13 +157,7 @@ function Details({ task, d, list, onSubtasksChange }) {
     <aside className="tm-detail" aria-label={t("Aufgabe bearbeiten")}>
       <div className="tm-detail__head">
         <Check task={task} back={back} />
-        <form method="post" action={`/aufgaben/${task.id}/delete`} style={{marginLeft: "auto"}}
-          onSubmit={e => { if (!window.confirm(`Aufgabe in den Papierkorb verschieben? Sie kann dort bis zu 12 Wochen wiederhergestellt werden.${task.source_key ? " Der verknüpfte Vorgang bleibt erhalten." : ""}`)) e.preventDefault(); }}>
-          <input type="hidden" name="redirect_to" value={href(list)} />
-          <button type="submit" className="btn btn--quiet tm-danger" aria-label="Aufgabe löschen" title="Aufgabe löschen">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" /></svg>
-          </button>
-        </form>
+        <DeleteTask task={task} back={href(list)} label="Aufgabe löschen" />
         <a className="tm-close" href={href(list)} aria-label={t("Details schließen")}>×</a>
       </div>
       <form method="post" action={`/aufgaben/${task.id}`} className="tm-detail__form">
@@ -271,6 +278,7 @@ function Board({ tasks, d, list, selectedId, createStatus, onCreate, filters, on
             {task.source_kind && <span className="tm-chip tm-decision-kind">{DECISION[task.source_kind] || task.source_kind}</span>}
             <div className="tm-card-footer"><span>{task.client?.name || "Intern"}</span>
               {task.source_key && <a className="tm-source-link" href={task.context_href}>Zum Ursprung</a>}
+              <DeleteTask task={task} back={href(list)} />
               <details><summary aria-label={`Status ändern: ${task.title}`}>•••</summary>
                 <form method="post" action={`/aufgaben/${task.id}`} className="tm-move">
                   <Hidden values={{redirect_to: href(list)}} />

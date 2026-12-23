@@ -41,7 +41,7 @@ def sync(session):
 def test_planned_followup_is_backfilled_by_task_sync_once_without_sending(session, planned):
     workspace, letter = planned
     for _ in range(2):
-        worklists.sync_decision_tasks(session, [], worklists.task_boards(session))
+        sync(session)
     task = session.scalar(select(Task))
     assert len(list(session.scalars(select(Task)))) == 1
     assert task.source_key == f"topic-followup:{workspace.id}:{letter.id}"

@@ -89,6 +89,15 @@ def test_a_spent_quota_stops_the_search_for_everyone(tmp_path):
                                    resolve=resolve, ledger_path=tmp_path / "news.db")
     assert items == [] and len(calls) == 1 and any("quota" in e for e in errors)
 
+    # Topped up within the same slot: the next sweep searches for everyone.
+    def works(prompt):
+        calls.append(prompt)
+        return '{"articles":[]}', []
+
+    assert google.harvest([client(1), client(2)], MORNING, fetched_at=MORNING, search=works,
+                          resolve=resolve, ledger_path=tmp_path / "news.db") == ([], [])
+    assert len(calls) == 3
+
 
 def test_on_with_a_gemini_key_unless_switched_off(monkeypatch):
     from newspulse import config

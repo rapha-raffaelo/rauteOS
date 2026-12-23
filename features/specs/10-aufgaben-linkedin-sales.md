@@ -37,16 +37,13 @@ priorisiert“ zeigt zuerst überfällige und heute fällige Aufgaben, dann die
 offenen Entscheidungen. Seite `/aufgaben` mit Anlegen, Status ändern,
 Erledigen, Löschen und Filter nach Status und Mandant.
 
-Asset-Karten auf „Offene Entscheidungen“ (21.12.2026): Die Pressemitteilung,
-die RauteOS für jedes neue Thema automatisch vorbereitet, ist ein Angebot und
-bekommt keine Karte. Eine Karte entsteht erst, wenn jemand an dem Text arbeitet:
-ein im Thema bestellter Text, ein von Hand bearbeiteter oder freigegebener Text,
-oder wer die Stufe eines Textes setzt. Das Öffnen eines Themas legt keine Karte
-an. Eine Karte, mit der jemand etwas gemacht hat (verschoben, zugewiesen,
-datiert, favorisiert, Priorität, Notiz oder Unteraufgabe), bleibt bestehen.
-Unberührte Karten automatischer Entwürfe entfallen, ebenso die automatischer
-Entwürfe verworfener Themen. Vorher hatte Qonto allein 243 offene Karten für
-Entwürfe, die nie jemand geöffnet hatte.
+Keine Themen in den Aufgaben (23.12.2026): Texte, Pitches und Freigaben aus
+aktiven Themen stehen am Thema und auf dem Desk unter „Offene Entscheidungen“,
+nicht in den Aufgaben. In Aufgaben steht, was eine Person angelegt hat, dazu
+Follow-ups und Wiedervorlagen, die jemand im Thema mit Datum gesetzt hat. Das
+Board „Offene Entscheidungen“ entfällt; von Hand angelegte Aufgaben darauf
+wandern nach „rauteOS“. Die Stufe eines Textes wird im Asset-Editor gesetzt und
+bleibt erhalten; „Done“ nimmt eine Freigabe weiterhin vom Desk.
 
 ## LinkedIn (`linkedin_posts`)
 

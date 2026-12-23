@@ -6,8 +6,8 @@ from collections import defaultdict
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from . import journalists, twin, topic_workflow
-from .models import (Angle, Article, Asset, Client, ClientFact, Contact, NewsjackOpportunity, OpportunityEvent, Outreach,
-                     OpportunityWorkspace, Standing)
+from .models import (Analysis, Angle, Article, Asset, Client, ClientFact, Contact, NewsjackOpportunity, OpportunityEvent, Outreach,
+                     OpportunityWorkspace, Standing, visible_coverage)
 
 _log=logging.getLogger(__name__)
 SPEAKER_KEYS={'ceo','sprecher','pressekontakt','A11.01'}
@@ -192,13 +192,49 @@ def _origin(kind,row,workspace):
     return 'anlass'
 
 
-def unqualified_fallback(workspace):
-    """Legacy forced daily questions are not qualified topic recommendations."""
-    if workspace is None or workspace.status != 'draft':
-        return False
-    data=workspace.data or {}
-    return bool(data.get('daily_research_question') and not data.get('starred_by')
-                and not data.get('workflow'))
+#: Proposals carry the relevance policy they were judged under. Before 4 the
+#: model had to deliver a topic for every day with news, however thin the link.
+RELEVANCE_POLICY=4
+#: The page promises topics from the reports of the last four weeks.
+PROPOSAL_WINDOW=dt.timedelta(days=28)
+
+
+def retired_proposals(session,client_id,now=None):
+    """Angles RAUTE proposed on its own that no longer stand as topics.
+
+    Untouched by a person, and either judged under the old policy or resting on
+    reports older than :data:`PROPOSAL_WINDOW`. A proposal under the old policy
+    stays when it rests on coverage of the mandate itself: Medien shows that
+    article, so Themen keeps its topic. Nothing is deleted.
+    """
+    from .worklists import worked_on
+    now=now or dt.datetime.now(dt.UTC)
+    proposals={}
+    for w in session.scalars(select(OpportunityWorkspace).where(OpportunityWorkspace.client_id==client_id,
+            OpportunityWorkspace.context_kind=='developed',OpportunityWorkspace.status=='draft')):
+        data=w.data or {}
+        automatic=(data.get('origin')=='pitch' or data.get('daily_research_question')) and not data.get('development_id')
+        touched=(data.get('starred_by') or data.get('workflow') or data.get('selected_storylines')
+                 or data.get('development_notes') or w.storyline or w.contact_ids
+                 or w.speaker_person_id or w.speaker_statement_id)
+        if automatic and not touched:proposals[w.context_id]=data
+    if not proposals:return set()
+    worked={a.angle_id for a in session.scalars(select(Asset).where(Asset.client_id==client_id)) if worked_on(a)}
+    worked|={o.angle_id for o in session.scalars(select(Outreach).where(Outreach.client_id==client_id))
+             if o.independent_draft or o.client_ok_at or o.released_at}
+    covered=set(session.scalars(select(Analysis.article_id).where(Analysis.client_id==client_id,visible_coverage())))
+    angles=[a for a in session.scalars(select(Angle).where(Angle.client_id==client_id))
+            if a.id in proposals and a.id not in worked]
+    cited={i for a in angles for i in a.article_ids or []}
+    published=dict(session.execute(select(Article.id,Article.published_at).where(Article.id.in_(cited))).all()) if cited else {}
+    result=set()
+    for angle in angles:
+        ids=angle.article_ids or []
+        newest=max((published[i] for i in ids if i in published),default=angle.generated_at)
+        old_policy=proposals[angle.id].get('relevance_policy',0)<RELEVANCE_POLICY
+        if newest<now-PROPOSAL_WINDOW or (old_policy and not covered.intersection(ids)):
+            result.add(angle.id)
+    return result
 
 
 def listings(session,client_id):
@@ -209,16 +245,16 @@ def listings(session,client_id):
         assets_by_angle[asset.angle_id].append(asset)
     for letter in session.scalars(select(Outreach).where(Outreach.client_id==client_id)):
         letters_by_angle[letter.angle_id].append(letter)
+    retired=retired_proposals(session,client_id)
     for kind,model,order in [('detected',NewsjackOpportunity,NewsjackOpportunity.created_at),('developed',Angle,Angle.generated_at)]:
         stmt=select(model).where(model.client_id==client_id)
         if kind=='detected':stmt=stmt.where(model.standing==Standing.BELEGT)
         else:stmt=stmt.where(model.newsjack_id.is_(None))
-        for row in session.scalars(stmt.order_by(order.desc()).limit(100)):
+        # Cut after the retired ones are gone: a pile of them must not push an
+        # active topic off the list.
+        rows=[row for row in session.scalars(stmt.order_by(order.desc())) if kind=='detected' or row.id not in retired]
+        for row in rows[:100]:
             workspace=workspaces.get((kind,row.id))
-            if unqualified_fallback(workspace):
-                from .worklists import worked_on
-                if not any(worked_on(asset) for asset in assets_by_angle[workspace.angle_id]) and not any(letter.independent_draft or letter.client_ok_at or letter.released_at for letter in letters_by_angle[workspace.angle_id]):
-                    continue
             article=session.get(Article,row.article_id) if kind=='detected' else None
             # The story it rests on: the detected one's own article, or the
             # first market report an impulse cites. Shown on the card's hover.
@@ -227,6 +263,7 @@ def listings(session,client_id):
                 status=status_of(row,kind,workspace,dt.datetime.now(dt.UTC)),
                 workflow_summary=topic_workflow.summary(session,workspace,assets=assets_by_angle[workspace.angle_id] if workspace else [],letters=letters_by_angle[workspace.angle_id] if workspace else []),
                 created_at=row.created_at if kind=='detected' else row.generated_at,
+                dismissed=row.dismissed_at is not None,
                 origin=_origin(kind,row,workspace),
                 starred_by=(workspace.data or {}).get('starred_by','') if workspace else '',
                 summary=(row.reason if kind=='detected' else row.message or row.context or '')[:400],

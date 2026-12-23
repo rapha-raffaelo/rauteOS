@@ -123,17 +123,21 @@ def _client_letter(session, subject="Was beim Wechsel zum Depot nicht mitwandert
     session.commit()
 
 
-def test_the_desks_open_decisions_are_listed_on_the_tasks_page(web, session):
-    """"Entscheidungen offen" on the Desk has a page: the same rows, each linked."""
+def test_active_topics_stay_out_of_the_tasks(web, session):
+    """Texts and approvals live at the Thema and on the Desk, not in Aufgaben."""
     _client_letter(session)
-    board = desk.build(session)
-    assert board.decisions_open == len(desk.open_decisions(session))
-    body = rendered(web.get("/aufgaben?workspace=decisions"))
-    assert "Offene Entscheidungen" in body
-    assert "Was beim Wechsel zum Depot nicht mitwandert" in body
-    assert "Kundenfreigabe" in body
-    for decision in board.decisions:
-        assert decision.href.replace("&", "&amp;") in body or decision.href in body
+    letter = session.scalar(select(Outreach))
+    worklists.asset_task(session, letter, "outreach")  # a card from before, or a chosen stage
+    worklists.save_task(session, {"title": "Unsere Aufgabe"})
+    session.commit()
+
+    body = rendered(web.get("/aufgaben?board=all"))
+
+    assert "Unsere Aufgabe" in body
+    assert letter.subject not in body
+    assert "Offene Entscheidungen" not in body
+    assert [t.title for t in worklists.open_tasks(session)] == ["Unsere Aufgabe"]
+    assert [d.title for d in desk.build(session).decisions] == [letter.subject]
 
 
 def test_the_decisions_follow_the_mandate_filter(web, session):
@@ -400,55 +404,6 @@ def test_workspaces_keep_tasks_separate_and_can_be_created_and_changed(web, sess
     assert "Unbekannter Workspace" in response.text
 
 
-def test_decision_board_is_idempotent_and_status_does_not_approve_source(web, session):
-    _client_letter(session)
-    web.get("/aufgaben?workspace=decisions")
-    task = session.scalar(select(Task).where(Task.source_key.is_not(None)))
-    letter = session.scalar(select(Outreach))
-    board = session.scalar(select(TaskBoard).where(TaskBoard.system_key == "decisions"))
-    assert task.board_id == board.id and task.status == "offen"
-    assert task.source_key == f"outreach:{letter.id}"
-    web.post(f"/aufgaben/{task.id}", data={"status": "review"})
-    web.get("/aufgaben?workspace=decisions")
-    session.refresh(task)
-    assert task.status == "review"
-    web.post(f"/aufgaben/{task.id}", data={"status": "erledigt"})
-    web.get("/aufgaben?workspace=decisions")
-    session.refresh(letter)
-    assert letter.state == OutreachState.ENTWURF and letter.client_ok_at is None
-    assert len(list(session.scalars(select(Task).where(Task.source_key.is_not(None))))) == 1
-    # Advancing the source gate must reuse the same card, not create another.
-    letter.client_ok_at = dt.datetime.now(dt.UTC)
-    session.commit()
-    web.get("/aufgaben?workspace=decisions")
-    session.refresh(task)
-    assert task.source_kind == "freigabe" and task.status == "erledigt"
-    letter.state = OutreachState.RAUS
-    session.commit()
-    web.get("/aufgaben?workspace=decisions")
-    session.refresh(task)
-    assert task.source_open is False and task.status == "erledigt"
-    letter.state = OutreachState.ENTWURF
-    session.commit()
-    web.get("/aufgaben?workspace=decisions")
-    session.refresh(task)
-    assert task.source_open is True and task.status == "offen"
-
-
-def test_deleted_decision_stays_deleted_without_changing_source(web, session):
-    _client_letter(session)
-    web.get("/aufgaben?workspace=decisions")
-    task = session.scalar(select(Task).where(Task.source_key.is_not(None)))
-    task_id = task.id
-    assert web.post(f"/aufgaben/{task_id}/delete", follow_redirects=False).status_code == 303
-    for _ in range(2):
-        web.get("/aufgaben?workspace=decisions")
-    session.expire_all()
-    assert session.get(Task, task_id) is None
-    letter = session.scalar(select(Outreach))
-    assert letter.state == OutreachState.ENTWURF and letter.client_ok_at is None
-
-
 def test_favorites_are_independent_of_all_four_priorities(web, session):
     web.post('/aufgaben', data={'title':'Dringende Aufgabe','priority':'urgent'})
     task = session.scalar(select(Task))
@@ -499,11 +454,10 @@ def test_subtasks_persist_and_stay_with_their_parent(web, session):
 
 
 
-def test_the_retired_board_allgemein_hands_its_tasks_to_rauteos(session):
-    """Allgemein was removed from the task manager; nothing on it may be lost."""
-    from newspulse.models import Task, TaskBoard
-
-    old = TaskBoard(name="Allgemein", name_key="allgemein", system_key="general", created_at=_now_for_boards())
+@pytest.mark.parametrize("key, name", [("general", "Allgemein"), ("decisions", "Offene Entscheidungen")])
+def test_a_retired_board_hands_its_tasks_to_rauteos(session, key, name):
+    """The board is gone from the task manager; nothing on it may be lost."""
+    old = TaskBoard(name=name, name_key=name.casefold(), system_key=key, created_at=_now_for_boards())
     session.add(old)
     session.flush()
     session.add(Task(board_id=old.id, title="Steuerberater absagen", priority="mittel", status="offen",
@@ -513,10 +467,9 @@ def test_the_retired_board_allgemein_hands_its_tasks_to_rauteos(session):
     boards = worklists.task_boards(session)
     session.commit()
 
-    assert [b.system_key for b in boards] == ["decisions", "rauteos"]
-    rauteos = next(b for b in boards if b.system_key == "rauteos")
-    assert session.query(Task).filter_by(title="Steuerberater absagen").one().board_id == rauteos.id
-    assert session.query(TaskBoard).filter_by(system_key="general").count() == 0
+    assert [b.system_key for b in boards] == ["rauteos"]
+    assert session.query(Task).filter_by(title="Steuerberater absagen").one().board_id == boards[0].id
+    assert session.query(TaskBoard).filter_by(system_key=key).count() == 0
 
 
 def _now_for_boards():

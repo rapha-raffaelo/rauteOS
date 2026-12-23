@@ -52,6 +52,18 @@ it('offers exploration before activation while retaining deactivation for active
  expect(JSON.parse(calls.find(c=>c.url.endsWith('/workflow')).body).action).toBe('deactivate');
 });
 
+it('waves a topic off as not relevant and takes it back',async()=>{
+ const calls=routes({'/opportunities':board,'/agenda':{items:[]},'/opportunities/developed/7/dismissal':options=>{const {dismissed}=JSON.parse(options.body);return {dismissed,status:dismissed?'closed':'draft'};}});
+ render(<ThemenPage clientId={1}/>);
+ await screen.findByText('Online-Verschreibung');
+ fireEvent.click(screen.getByRole('button',{name:'Nicht relevant'}));
+ await waitFor(()=>expect(screen.queryByText('Online-Verschreibung')).toBeNull());
+ fireEvent.click(screen.getByRole('button',{name:'Abgeschlossen · 1'}));
+ fireEvent.click(screen.getByRole('button',{name:'Wieder aufnehmen'}));
+ await screen.findByRole('button',{name:'Abgeschlossen · 0'});
+ expect(calls.filter(c=>c.url.endsWith('/dismissal')).map(c=>c.method)).toEqual(['PUT','PUT']);
+});
+
 it('draws the Agenda with a detail link instead of a hover note',async()=>{
  routes({'/agenda':{items:[{id:1,title:'Fachtagung',reason:'Externer Anlass',month:'2026-12',day:2,format:'',state:'angenommen',href:'/client/1/plan#monat-2026-12'}],total:1,href:'/client/1/plan'}});
  render(<Agenda clientId={1}/>);
