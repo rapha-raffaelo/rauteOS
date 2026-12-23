@@ -45,6 +45,9 @@ def plain(text: str) -> str:
     not punctuation, it is notation, and nobody reads it as a stylistic choice.
     Hyphens are untouched throughout — ``KI-Hautpflege`` is a word, not a pause.
     """
+    from . import drive_guides
+    if drive_guides.enabled():
+        return text or ""
     if not text:
         return text
 

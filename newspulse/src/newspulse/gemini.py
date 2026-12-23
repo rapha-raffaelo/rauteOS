@@ -104,10 +104,14 @@ def generate(
     model: str | None = None,
     api_key: str | None = None,
     use_shared_knowledge: bool = True,
+    use_guides: bool = True,
 ) -> str:
     """One prompt in, the model's text out. Raises ``BackendError`` on failure."""
     from .analyzer import BackendError
 
+    from . import drive_guides
+    if use_guides:
+        prompt = drive_guides.enrich_prompt(prompt, channel="gemini_generate")
     if use_shared_knowledge:
         prompt = shared_guides.enrich_prompt(prompt, channel="gemini_generate")
     name = model or config.GEMINI_MODEL
@@ -174,6 +178,8 @@ def stream(
     """
     from .analyzer import BackendError
 
+    from . import drive_guides
+    prompt = drive_guides.enrich_prompt(prompt, channel="gemini_stream")
     prompt = shared_guides.enrich_prompt(prompt, channel="gemini_stream")
     name = model or config.GEMINI_MODEL
     url = f"{_ENDPOINT}/{name}:streamGenerateContent?alt=sse"
@@ -220,6 +226,8 @@ def search(
     """
     from .analyzer import BackendError
 
+    from . import drive_guides
+    prompt = drive_guides.enrich_prompt(prompt, channel="gemini_search")
     prompt = shared_guides.enrich_prompt(prompt, channel="gemini_search")
     name = model or config.review_model()
     url = f"{_ENDPOINT}/{name}:generateContent"

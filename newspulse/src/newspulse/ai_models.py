@@ -371,6 +371,8 @@ def call(session, provider: str, prompt: str, *, timeout: float, role: str | Non
         raise NotConnected(f"{PROVIDERS[provider]['label']} ist nicht verbunden.")
     if knowledge:
         prompt = shared_guides.enrich_prompt(prompt, channel=f"{provider}_api")
+    from . import drive_guides
+    prompt = drive_guides.enrich_prompt(prompt, channel="claude_api")
     payload = _post("https://api.anthropic.com/v1/messages",
                     {"model": model, "max_tokens": 8192, "messages": [{"role": "user", "content": prompt}]},
                     {"x-api-key": key, "anthropic-version": "2023-06-01"}, timeout, "Claude")

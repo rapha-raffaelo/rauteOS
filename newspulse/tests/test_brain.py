@@ -319,6 +319,9 @@ def test_composition_reads_the_installed_override_source(monkeypatch):
 #: crosscheck.txt when the original carried six: two standards could have been
 #: deleted from it and the suite would have stayed green.
 CARRIED_BEFORE = {
+    "drive_asset.txt": set(),
+    "drive_crisis.txt": set(),
+    "drive_crosscheck.txt": set(),
     # The six formats and the guide check, added with the formats feature and
     # brought under the layer here. Each one already said the house style in its
     # own words — "Keine Gedankenstriche", "Kein Werbeton, keine Superlative" —
@@ -429,6 +432,9 @@ CARRIED_BEFORE = {
 #: standard nobody chose for them. Together with CARRIED_BEFORE this accounts for
 #: every include in every prompt, so an addition cannot arrive as a side effect.
 ADDED_IN_MIGRATION = {
+    "drive_asset.txt": {"quoted_material"},
+    "drive_crisis.txt": {"quoted_material"},
+    "drive_crosscheck.txt": {"quoted_material"},
     # Workspace drafts use the same positioning, evidence and prose standards
     # as existing assets; the format-specific refusal remains supplied by caller.
     "workspace_asset.txt": {"position", "evidence", "no_invention", "house_style"},

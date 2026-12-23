@@ -38,6 +38,7 @@ from sqlalchemy.orm import Session
 from ... import (
     angles,
     brain,
+    drive_guides,
     config,
     gmail_link,
     guide,
@@ -854,6 +855,7 @@ def _page_context(session: Session) -> dict[str, object]:
         # last round trip to Google came back with.
         "gmail_configured": config.gmail_configured(),
         "drive": _drive_state(),
+        "drive_guides": drive_guides.status(include_text=True),
         "gmail": gmail_link.connected(),
         "gmail_scopes": gmail_link.scope_words(),
         "mail_signature": mailbox.signature(session),
@@ -876,7 +878,7 @@ def _page_context(session: Session) -> dict[str, object]:
         # Read on every settings render rather than cached: this is the page the
         # edit lands on, and a panel that shows the previous wording after a save
         # is worse than one that shows nothing.
-        "brain_blocks": _brain_blocks(session),
+        "brain_blocks": [] if drive_guides.enabled() else _brain_blocks(session),
         "brain_version": brain.version(session),
         # Which block is open for editing, its history, and any refused edit.
         # None means "the panel is a list", which is every render but the one
@@ -997,6 +999,27 @@ def settings_view(
 
 
 # --- The brain: what the house believes, and who last changed it ---------------
+
+
+@router.post("/settings/guides/sync")
+def sync_drive_guides(request: Request) -> Response:
+    drive_guides.sync(force=True)
+    return RedirectResponse("/settings#brain", status_code=_SEE_OTHER)
+
+
+@router.get("/settings/guides/export")
+def export_drive_guides() -> Response:
+    # Covered by the same application authentication as all settings routes.
+    return JSONResponse(drive_guides.status(include_text=True),
+        headers={"Cache-Control": "no-store", "Content-Disposition": 'attachment; filename="raute-guides.json"'})
+
+
+@router.get("/settings/guides/versions/{version}")
+def export_drive_guide_version(version: str) -> Response:
+    result = drive_guides.archive(version)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Guide-Fassung nicht gefunden.")
+    return JSONResponse(result, headers={"Cache-Control": "no-store"})
 #
 # The standards live in the repository and are overridden here, which is the
 # whole of DEC-1 option C: a fresh install thinks correctly on day one, git keeps
@@ -1028,6 +1051,8 @@ def brain_block_view(
     every other block on the page shows what it says today. Without the note the
     page would read as "the standards at version N", which it is not.
     """
+    if drive_guides.enabled():
+        return RedirectResponse("/settings#brain", status_code=_SEE_OTHER)
     _require_block(session, key)
     return _render_settings(
         request,
@@ -1120,6 +1145,8 @@ def edit_brain_block_route(
     ``brain.edit`` to raise: one function deciding what exists is what keeps a GET
     and a POST for the same URL from giving different answers.
     """
+    if drive_guides.enabled():
+        raise HTTPException(status_code=409, detail="Guides werden ausschließlich in Google Docs bearbeitet.")
     _require_block(session, key)
     try:
         brain.edit(session, key, text)
@@ -1145,6 +1172,8 @@ def revert_brain_block_route(
     Lands back on the block unless the revert was the last thing keeping an
     orphan alive, in which case there is no block left to land on.
     """
+    if drive_guides.enabled():
+        raise HTTPException(status_code=409, detail="Guides werden ausschließlich in Google Docs bearbeitet.")
     _require_block(session, key)
     brain.revert(session, key)
     back = f"/settings/brain/{key}" if key in brain.shipped() else "/settings#brain"

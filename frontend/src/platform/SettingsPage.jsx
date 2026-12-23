@@ -1,3 +1,4 @@
+import DriveGuides from './DriveGuides.jsx';
 import {AiSettings} from "./AiSettings.jsx";
 import {MediaReload} from "./MediaReload.jsx";
 import React, { useState, useEffect, useRef } from "react";
@@ -460,7 +461,7 @@ export function SettingsPage({ data: d, onData }) {
       </Panel>
       </div>
       <div hidden={section !== "text"}>
-      <Panel title={`Format & Text · Fassung ${d.brain_version}`} id="brain">
+      {d.drive_guides?.enabled ? <DriveGuides data={d.drive_guides}/> : <Panel title={`Format & Text · Fassung ${d.brain_version}`} id="brain">
         <p>
           Der RAUTE Communications Guide, aufgeteilt in seine Bereiche. Jedes
           Modell schreibt jeden Text in RauteOS danach. Änderungen gelten ab dem
@@ -561,7 +562,7 @@ export function SettingsPage({ data: d, onData }) {
             ) : null}
           </article>
         ))}
-      </Panel>
+      </Panel>}
       </div>
       <div hidden={section !== "ai"}><AiSettings data={d.ai}/></div>
       <div hidden={section !== "roles"}><AiSettings data={d.ai} roles/></div>

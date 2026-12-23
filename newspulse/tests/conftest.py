@@ -18,6 +18,12 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
+def no_live_drive_guides(monkeypatch):
+    """Legacy fixtures run offline; guide integration tests explicitly enable it."""
+    monkeypatch.setenv("NEWSPULSE_DRIVE_GUIDES", "0")
+
+
+@pytest.fixture(autouse=True)
 def no_background_onboarding(monkeypatch):
     """Stop client creation from starting a real onboarding fetch."""
     from newspulse.web.routes import settings

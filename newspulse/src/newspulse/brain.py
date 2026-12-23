@@ -435,6 +435,12 @@ def current() -> dict[str, str]:
     an edit take effect on the next generated text instead of on the next
     deployment.
     """
+    from . import drive_guides
+    if drive_guides.enabled():
+        # Editorial policy now comes exclusively from Google Docs at the model
+        # boundary. Retain the data/instruction distinction, not a second style.
+        return {key: value if key == "quoted_material" else ""
+                for key, value in shipped().items()}
     return resolved(_override_source())
 
 

@@ -157,16 +157,30 @@ def stream_claude(
     interface; a German "Zeitüberschreitung" in an English drawer is exactly the
     half-translated result the language work set out to avoid.
     """
-    from . import shared_guides
+    from . import shared_guides, drive_guides
+    import tempfile
 
-    prompt = shared_guides.enrich_prompt(prompt, channel="claude_stream")
+    try:
+        prompt = drive_guides.enrich_prompt(prompt, channel="claude_stream")
+        prompt = shared_guides.enrich_prompt(prompt, channel="claude_stream")
+    except drive_guides.GuideUnavailable as exc:
+        yield StreamEvent("error", str(exc))
+        return
     # The lean text-job argv every claude call uses, the prompt last: it follows
     # a plain switch, so no list-valued option can swallow it.
-    argv = [*claude_argv(partial=True), prompt]
+    prompt_file = None
+    if drive_guides.enabled():
+        # Full guides exceed OS argument limits. A file avoids blocking stdin
+        # writes while the child is producing streamed stdout.
+        prompt_file = tempfile.TemporaryFile(mode="w+")
+        prompt_file.write(prompt)
+        prompt_file.seek(0)
+    argv = [*claude_argv(partial=True)] + ([] if prompt_file else [prompt])
     process = None
     try:
         process = subprocess.Popen(  # noqa: S603 - fixed argv, no shell
             argv,
+            **({"stdin": prompt_file} if prompt_file else {}),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -181,6 +195,9 @@ def stream_claude(
     except OSError as exc:
         yield StreamEvent("error", f'{t("Start fehlgeschlagen")}: {exc}')
         return
+    finally:
+        if prompt_file:
+            prompt_file.close()
 
     expired = threading.Event()
     def expire():

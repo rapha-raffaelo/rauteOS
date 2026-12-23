@@ -101,6 +101,8 @@ def run(prompt: str, *, timeout: float = _TIMEOUT_SECONDS, model: str = "") -> s
     """The model's final answer to ``prompt``. Raises ``BackendError``."""
     from .analyzer import BackendError
 
+    from . import drive_guides
+    prompt = drive_guides.enrich_prompt(prompt, channel="codex_cli")
     with tempfile.TemporaryDirectory(prefix="rauteos-codex-") as workdir:
         answer = Path(workdir) / "answer.txt"
         argv = [

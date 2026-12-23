@@ -518,3 +518,16 @@ def test_gemini_spending_routes_require_valid_scoped_source(client, monkeypatch)
     assert client.post('/settings/ai/gemini/spending/config',data={'table':'bad','project':'gemini-project','services':'ABC','location':'EU'}).status_code==422
     response=client.post('/settings/ai/gemini/spending/config',data={'table':'billing-project.costs.export_table','project':'gemini-project','services':'ABC','location':'EU'})
     assert response.status_code==200 and response.json()['state']=='pending'
+
+
+def test_drive_guides_replace_editor_and_reject_local_writes(client, tmp_path, monkeypatch):
+    monkeypatch.setenv('NEWSPULSE_DRIVE_GUIDES', '1')
+    monkeypatch.setattr(config, 'DATABASE_PATH', tmp_path / 'app.db')
+    body = rendered(client.get('/settings'))
+    assert 'Guide-Ordner öffnen' in body
+    assert 'Communications DNA' in body
+    assert client.post('/settings/brain/house_style', data={'text': 'Andere Regeln'}).status_code == 409
+    exported = client.get('/settings/guides/export')
+    assert exported.status_code == 200 and exported.headers['cache-control'] == 'no-store'
+    assert len(exported.json()['guides']) == 17
+    assert client.get('/settings/guides/versions/missing').status_code == 404

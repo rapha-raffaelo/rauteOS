@@ -55,6 +55,10 @@ class DriveError(RuntimeError):
     """Drive could not be reached, refused, or is not connected."""
 
 
+class DriveAuthorizationError(DriveError):
+    """The connection is missing or has explicitly been revoked."""
+
+
 @dataclass(frozen=True)
 class Link:
     email: str
@@ -179,7 +183,7 @@ def token(*, call=_call) -> str:
     stored = _read()
     refresh = str(stored.get("refresh_token") or "")
     if not refresh:
-        raise DriveError("Google Drive ist nicht verbunden. Unter Einstellungen verbinden.")
+        raise DriveAuthorizationError("Google Drive ist nicht verbunden. Unter Einstellungen verbinden.")
     try:
         expires = dt.datetime.fromisoformat(str(stored.get("expires_at")))
     except ValueError:
@@ -190,7 +194,7 @@ def token(*, call=_call) -> str:
                                  "refresh_token": refresh, "grant_type": "refresh_token"})
     if payload.get("error") == "invalid_grant":
         token_path().unlink(missing_ok=True)
-        raise DriveError("Die Drive-Anmeldung ist abgelaufen. Unter Einstellungen neu verbinden.")
+        raise DriveAuthorizationError("Die Drive-Anmeldung ist abgelaufen. Unter Einstellungen neu verbinden.")
     access = str(payload.get("access_token") or "")
     if not access:
         raise DriveError(f"Drive-Zugriff nicht erneuerbar ({_error(payload)})")

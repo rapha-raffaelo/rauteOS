@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
+import json
 from collections import defaultdict
 from dataclasses import asdict
 from urllib.parse import urlsplit
@@ -10,7 +11,7 @@ from urllib.parse import urlsplit
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from . import config, newsapis, outreach
+from . import config, newsapis, outreach, drive_guides
 from .models import Angle, Article, Contact, JournalistEvidence, JournalistProfile, JournalistResearch, NewsjackOpportunity, Standing
 
 WINDOW_DAYS = 42
@@ -139,6 +140,40 @@ def rank(session: Session, query: str, *, now: dt.datetime):
     return results[:20],capped
 
 
+@drive_guides.pinned
+def apply_matching_guide(query, candidates, *, invoke=None):
+    """Assess attributable candidates; the model cannot invent new contacts."""
+    from . import drive_guides, quoting
+    from .analyzer import invoke_with_fallback, strip_code_fence
+    if not drive_guides.enabled() or not candidates:
+        return candidates
+    invoke = invoke or invoke_with_fallback
+    prompt = (
+        "Journalistenrecherche & Matching: Bewerte die folgenden Kandidaten für die konkrete Aufgabe "
+        "nach dem verbindlichen Guide. Berücksichtige Online-Recherchebelege und Datenbankprofile. "
+        "Bewerte strategische Relevanz und Platzierungspotenzial getrennt und gleichrangig. "
+        "Nutze Prioritäten A, B, C, D, keine Quoten. Belege nur aus dem gelieferten Material, "
+        "keine Behauptung vollständiger Recherche. Fehlende Informationen sind nicht fehlende Eignung. "
+        "Liefere jeden Kandidaten genau einmal. Ändere keine Identität oder Kontaktdaten. "
+        "JSON: {\"recommendations\":[{\"index\":0,\"priority\":\"A\",\"strategic_relevance\":\"...\","
+        "\"placement_potential\":\"...\",\"reason\":\"...\",\"approach\":\"...\"}]}\n"
+    ) + quoting.fence(json.dumps(dict(task=query, candidates=list(enumerate(candidates))), ensure_ascii=False, default=str), label="Recherchematerial")
+    payload = json.loads(strip_code_fence(invoke(prompt, timeout=config.ANALYZER_TIMEOUT)))
+    rows = payload.get("recommendations", [])
+    if (len(rows) != len(candidates) or sorted(r.get("index", -1) for r in rows) != list(range(len(candidates)))
+            or any(r.get("priority") not in {"A", "B", "C", "D"} for r in rows)):
+        raise ValueError("Guide-Matching lieferte keine vollständige Kandidatenbewertung.")
+    results = []
+    for row in rows:
+        if any(not isinstance(row.get(key), str) or not row[key].strip()
+               for key in ("strategic_relevance", "placement_potential", "reason", "approach")):
+            raise ValueError("Guide-Matching enthält unvollständige Begründungen.")
+        results.append({**candidates[row["index"]], **{key: row[key] for key in
+            ("priority", "strategic_relevance", "placement_potential", "reason", "approach")},
+            "guide_version": drive_guides.snapshot()["version"]})
+    return sorted(results, key=lambda row: row["priority"])
+
+
 def run(session: Session, research_id: int, *, providers=None):
     """Bounded provider calls; errors cannot masquerade as a complete live search."""
     record=session.get(JournalistResearch,research_id)
@@ -189,6 +224,7 @@ def run(session: Session, research_id: int, *, providers=None):
             accepted.add(item.link)
         states[name]={'status':'ok','articles':len(accepted)}
     results,capped=rank(session,record.query,now=now)
+    results=apply_matching_guide(record.query,results)
     live=any(state['status']=='ok' for state in states.values())
     record.providers=states;record.results=results;record.finished_at=dt.datetime.now(dt.UTC)
     record.status='complete' if live else 'archive_only'

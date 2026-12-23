@@ -1,0 +1,42 @@
+#blocks: quoted_material
+
+{{brain:quoted_material}}
+
+Erstelle $format_name nach den verbindlichen Google-Docs-Guides und dem konkreten Briefing.
+Der Text ist ein Entwurf, keine Freigabe und kein Versand.
+
+MANDANT
+$client_profile
+
+BELEGTE ANGABEN MIT HERKUNFT
+$profile_facts
+
+MANDANTENSPEZIFISCHER GUIDE
+$comms_guide
+
+THEMA UND BRIEFING
+$angle_message
+$context
+These: $thesis
+Abzugrenzende Übertreibung: $overclaim
+
+QUELLEN
+$evidence
+
+SPRECHER
+$speaker
+
+EMPFÄNGER
+$recipient
+
+Wende den passenden Asset-Guide vollständig an. Das konkrete Briefing bestimmt
+Ziel, Umfang und Absender. Bei fehlendem Format-Guide gelten Communications DNA,
+Language Guide und Quality Standards; kennzeichne keine formatspezifische Prüfung
+als durchgeführt. Erfinde keine Person, Belege, Termine oder Zusagen. Das heutige
+Datum ist kein bestätigtes Veröffentlichungsdatum. Formuliere Zitate nur als
+Entwurf zur Freigabe; unterstelle keine tatsächlich getätigte Äußerung.
+Liefere den Empfängertext ohne interne Prüfprotokolle. Notwendige offene Angaben
+sind im Entwurf kenntlich zu machen, bevor er extern verwendet werden kann.
+
+Antworte ausschließlich als JSON mit drei String-Feldern:
+{"title":"Betreff oder Titel", "body":"Vollständiger Text", "speaker":"Name und Funktion der vorgegebenen Person, sonst leer"}

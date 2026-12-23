@@ -389,7 +389,7 @@ def claude_workdir() -> str:
 
 
 def invoke_claude_cli(prompt: str, *, timeout: float = _SUBPROCESS_TIMEOUT_SECONDS,
-                      use_shared_knowledge: bool = True, model: str = "") -> str:
+                      use_shared_knowledge: bool = True, model: str = "", use_guides: bool = True) -> str:
     """Run one ``claude -p`` call and return the model's text.
 
     The single place the subscription CLI is invoked, shared by the analyzer and
@@ -397,6 +397,9 @@ def invoke_claude_cli(prompt: str, *, timeout: float = _SUBPROCESS_TIMEOUT_SECON
     string), a wall-clock ceiling, and no token or API endpoint touched here —
     the CLI subprocess owns authentication.
     """
+    from . import drive_guides
+    if use_guides:
+        prompt = drive_guides.enrich_prompt(prompt, channel="claude_cli")
     if use_shared_knowledge:
         prompt = shared_guides.enrich_prompt(prompt, channel="claude_cli")
     # The stream rather than the single envelope: it carries the subscription's
@@ -472,6 +475,8 @@ def invoke_claude_search(
     those two tools exist in the session: the prompt carries page text from the
     open web, and nothing in it may run a command.
     """
+    from . import drive_guides
+    prompt = drive_guides.enrich_prompt(prompt, channel="claude_search")
     prompt = shared_guides.enrich_prompt(prompt, channel="claude_search")
     argv = claude_argv(tools="WebSearch,WebFetch")
     try:
@@ -589,6 +594,8 @@ class ClaudeApiAnalyzer(_BaseClaudeAnalyzer):
                 "ClaudeApiAnalyzer requires the 'anthropic' package (metered backend)"
             ) from exc
         try:
+            from . import drive_guides
+            prompt = drive_guides.enrich_prompt(prompt, channel="claude_api_analyzer")
             client = anthropic.Anthropic()
             message = client.messages.create(
                 model=self.model,

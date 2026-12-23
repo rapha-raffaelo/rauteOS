@@ -1,5 +1,7 @@
 """Draft and review opportunity assets using explicit saved context."""
 from __future__ import annotations
+
+from . import drive_guides
 import datetime as dt
 import hashlib
 import json
@@ -191,6 +193,7 @@ def text_parts(row):
 
 
 
+@drive_guides.pinned
 def run(session,identity,*,invoke=invoke_with_fallback,review_invoke=None,briefing_invoke=None):
     job=session.get(OpportunityAssetRun,identity)
     if job is None or job.status!='running':return
@@ -207,6 +210,8 @@ def run(session,identity,*,invoke=invoke_with_fallback,review_invoke=None,briefi
     context['contact_id']=options.get('contact_id')
     context['operation']=options.get('operation','generate')
     context['attempt']=options.get('attempt',0)
+    if drive_guides.enabled():
+        context['guide_version']=drive_guides.snapshot()['version']
     if context['operation'] != 'check':
         context['briefing']=options.get('briefing') or dict(status='checking',questions=[],answers=[])
     job.context=context

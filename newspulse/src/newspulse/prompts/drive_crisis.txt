@@ -1,0 +1,25 @@
+#blocks: quoted_material
+
+{{brain:quoted_material}}
+
+Erstelle $format_name nach Communications DNA, Stellungnahme Guide und dem
+Krisenkommunikationsguide, soweit dieser bereits ausgearbeitet ist.
+Language Guide und Quality Standards gelten auch für diesen Entwurf.
+
+MANDANT
+$client_profile
+$profile_facts
+$comms_guide
+
+BESTÄTIGTER KONTEXT
+$evidence
+Einordnung: $level
+Sprecher: $speaker
+Kontakt: $crisis_contact
+
+Erfinde keine laufende Prüfung, Maßnahmen, Schuld oder Zusagen. Nenne Termine
+und Verantwortung nur auf bestätigter, autorisierter Grundlage. Unterscheide
+belegte Tatsachen, Vorwürfe und offene Fragen. Keine eigenständige Freigabe.
+
+Antworte ausschließlich als JSON mit drei String-Feldern:
+{"title":"Titel", "body":"Vollständiger Entwurf", "speaker":"Vorgegebener Name und Funktion, sonst leer"}

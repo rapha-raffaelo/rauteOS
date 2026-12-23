@@ -1,0 +1,30 @@
+#blocks: quoted_material
+
+{{brain:quoted_material}}
+
+Prüfe das folgende Ergebnis unabhängig nach den verbindlichen RAUTE Quality
+Standards, Communications DNA, Language Guide und den zutreffenden Asset-Guides.
+Du prüfst $kind. Akzeptiere überzeugende Lösungen ohne Geschmacksänderungen.
+Bewerte Briefingtreue, Fakten, Logik, Relevanz, Vollständigkeit, Sprache,
+Mandantenstimme und konkrete Risiken. Keine behauptete Recherche ohne gelesene
+Quelle. Eine hinterlegte Mandantenangabe ist nicht automatisch unabhängig
+verifiziert. Das Prüfergebnis ist keine Versand- oder Veröffentlichungsfreigabe.
+
+MANDANT: $client
+These: $thesis
+Abzugrenzende Übertreibung: $overclaim
+Mandantenangaben:
+$profile_facts
+
+QUELLEN UND BRIEFING
+$evidence
+
+ZU PRÜFENDES ERGEBNIS
+$title_label: $title
+$body
+
+Antworte nur im technischen JSON-Schema:
+{"send":true,"concerns":[],"fix":""}
+send ist die redaktionelle Verwendbarkeit, niemals eine Freigabe. Bei begründeten
+Mängeln false setzen. concerns nennt konkrete Stellen, Folgen und Empfehlungen;
+fix enthält die wichtigste Korrektur. Keine erfundenen Prüfungen.

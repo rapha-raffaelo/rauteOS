@@ -14,6 +14,8 @@ def codex_home() -> Path:
 
 
 def generate(provider: str, prompt: str, *, timeout: float = 180) -> str:
+    from . import drive_guides
+    prompt = drive_guides.enrich_prompt(prompt, channel=f'daily_news_{provider}')
     prompt = shared_guides.enrich_prompt(prompt, channel=f'daily_news_{provider}')
     if provider == 'claude':
         argv = analyzer.claude_argv()

@@ -429,6 +429,17 @@ def _suggestions_loop(stop):
             _log.exception("Topic suggestions failed; retry on next tick")
 
 
+def _guides_loop(stop):
+    from .. import drive_guides
+    while not stop.is_set():
+        try:
+            drive_guides.sync()
+        except Exception:
+            _log.exception("Guide synchronization failed; retry next interval")
+        if stop.wait(drive_guides.INTERVAL):
+            break
+
+
 def start() -> threading.Event | None:
     """Start all three clocks. Returns the stop event they share, or ``None``
     if off.
@@ -446,6 +457,7 @@ def start() -> threading.Event | None:
         _log.info("daily scheduler is switched off (%s)", config.ENV_SCHEDULER)
         return None
     stop = threading.Event()
+    threading.Thread(target=_guides_loop, args=(stop,), daemon=True, name="newspulse-guides").start()
     threading.Thread(
         target=_loop, args=(stop,), daemon=True, name="newspulse-scheduler"
     ).start()

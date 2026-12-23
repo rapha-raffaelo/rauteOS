@@ -48,6 +48,8 @@ verdict. An asset with neither recorded renders as unchecked, never as clean.
 
 from __future__ import annotations
 
+from . import drive_guides
+
 import datetime as dt
 import json
 import logging
@@ -1360,6 +1362,9 @@ class FormatDef:
         return str(self.kind)
 
     def template(self) -> Template:
+        if drive_guides.enabled():
+            crisis = self.prompt in {"prompts/holding_statement.txt", "prompts/krisen_qa.txt"}
+            return _template("prompts/drive_crisis.txt" if crisis else "prompts/drive_asset.txt")
         return _template(self.prompt)
 
 
@@ -2283,6 +2288,22 @@ def validate(fmt: FormatDef, draft: AssetDraft, given: Given) -> list[str]:
     in the prompt and taken on trust, which is what a seventh format starts as and
     what none of the six is.
     """
+    if drive_guides.enabled():
+        # Editorial shape belongs to the live guide, not frozen sentence/quote
+        # counts. Keep factual attribution checks independently of house style.
+        faults = []
+        if fmt.key == "statement" and given.speaker and not _names(draft.body, given.speaker):
+            faults.append("Die Zuschreibung an die vorgegebene Person fehlt.")
+        if fmt.key == "pressemitteilung":
+            spoken = [q for q in _quotations(draft.body) if q.spoken]
+            if spoken and not given.speaker:
+                faults.append("Ohne benannten Sprecher darf kein Personenzitat zugeschrieben werden.")
+            elif any(not _names(q.frame, given.speaker) for q in spoken):
+                faults.append("Ein Zitat ist nicht der vorgegebenen Person zugeschrieben.")
+        if fmt.key in {"holding_statement", "krisen_qa"}:
+            if _unbacked_numbers(draft.body, given.sources):
+                faults.append("Der Krisentext enthält Zahlen ohne Quellenbeleg.")
+        return faults
     if fmt.validator is None:
         return []
     return fmt.validator(draft, given)
@@ -2485,7 +2506,7 @@ def _proofread(fmt: FormatDef, draft: AssetDraft, given: Given) -> AssetDraft:
         if not ai_models.has_role("lektor"):
             return draft
         sent = {"title": draft.title, "body": draft.body}
-        raw = ai_models.ask("lektor", _PROOFREAD + f"\nFORMAT: {fmt.key}\n"
+        raw = ai_models.ask("lektor", (_PROOFREAD.replace("Keine Gedankenstriche. ", "") if drive_guides.enabled() else _PROOFREAD) + f"\nFORMAT: {fmt.key}\n"
                             + brain.compose("{{brain:house_style}}")
                             # The Lektor rewrites sentences; without the pattern it smooths
                             # a client mail back into the agency tone Lucas rejected.
@@ -2680,7 +2701,7 @@ def crosscheck(
     # The text as it will be stored, not as it came back. See Checkable.readable.
     title, body = item.readable
 
-    prompt = _template(_CROSSCHECK_RESOURCE).substitute(
+    prompt = _template("prompts/drive_crosscheck.txt" if drive_guides.enabled() else _CROSSCHECK_RESOURCE).substitute(
         client=client.name,
         kind=item.kind,
         thesis=item.thesis or "nicht ausformuliert",
@@ -2708,7 +2729,7 @@ def crosscheck(
     # since by then there is nothing left to find. Prepended rather than appended
     # so the cap drops one of the model's judgements instead of the one finding
     # here that is not a judgement at all.
-    if prose.has_dash(item.body) or prose.has_dash(item.title):
+    if not drive_guides.enabled() and (prose.has_dash(item.body) or prose.has_dash(item.title)):
         review = review.model_copy(
             update={"concerns": [_DASH_CONCERN, *review.concerns][:MAX_CONCERNS]}
         )
@@ -2972,6 +2993,7 @@ def store_crisis(
     return _persist(session, row, draft, checked)
 
 
+@drive_guides.pinned
 def produce(
     session: Session,
     fmt: FormatDef,
@@ -3080,6 +3102,7 @@ def crisis_checkable(
     )
 
 
+@drive_guides.pinned
 def produce_crisis(
     session: Session,
     fmt: FormatDef,
@@ -3366,6 +3389,7 @@ def edit(
     return asset
 
 
+@drive_guides.pinned
 def recheck(
     session: Session,
     client: Client,
