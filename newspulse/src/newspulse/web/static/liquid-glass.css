@@ -249,7 +249,9 @@ body.raute-ui {
 .raute-ui .side__sect:first-child { padding-top:0; }
 .raute-ui .side__row { font-size:13px; font-weight:500; min-height:40px; padding:10px 12px; gap:10px; }
 .raute-ui .side__row.is-on,.raute-ui .side__row.is-on:hover { background:var(--nav-selected); font-weight:550; }
-.raute-ui .side__foot { margin-top:auto; }
+/* Directly below the navigation: the sidebar is as tall as the page, so
+   anchoring to its end put these links out of reach on long pages. */
+.raute-ui .side__foot { margin-top:16px; }
 .raute-ui .main { grid-column:2; grid-row:2; background:var(--work-surface); border-radius:20px 0 0 0; }
 .raute-ui .content { width:100%; max-width:none; padding:33px 36px 36px; margin:0; }
 .raute-ui .tbar { background:var(--work-surface); backdrop-filter:none; border:0; padding:28px 36px 0; }
@@ -302,6 +304,7 @@ body.raute-ui {
   .raute-ui .app { display:block; overflow:visible; }
   .raute-ui .side { min-height:0; padding:0; background:var(--card); backdrop-filter:none; }
   .raute-ui .side.is-expanded { padding:16px; }
+  .raute-ui .side__foot { margin-top:0; }
   .raute-ui .side .side__nav,.raute-ui .side .side__foot { display:none; }
   .raute-ui .side.is-expanded .side__nav,.raute-ui .side.is-expanded .side__foot { display:flex; }
   .raute-ui .topbar .side__toggle { display:inline-grid; place-items:center; order:3; margin-left:0; flex:none; }

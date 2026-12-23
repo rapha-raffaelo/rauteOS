@@ -176,3 +176,6 @@ Keywords“), im Rückfall die von heute über der älteren Berichterstattung. D
 Kopfzeile nennt immer das heutige Datum.
 - Hat der gewählte Tag keine Berichterstattung über Mandanten, stehen seine
   Keyword-Artikel oben, auch wenn der Tag ausdrücklich ausgewählt wurde.
+- Papierkorb, Einstellungen und Konto stehen in der Seitenleiste mit Abstand direkt
+  unter der Mandantenliste, nicht mehr am Seitenende: Auf langen Seiten waren sie
+  dort nicht erreichbar.
