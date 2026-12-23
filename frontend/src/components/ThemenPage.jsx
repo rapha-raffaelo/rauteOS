@@ -117,6 +117,7 @@ function ThemenList({clientId}){
  const [developing,setDeveloping]=useState(()=>new URLSearchParams(window.location.search).get('develop')==='1'),[focus,setFocus]=useState('');
  const path=`clients/${clientId}/opportunities`;
  const [suggestion,setSuggestion]=useState(null);
+ const suggestionMessage={empty:'Aktuell keine neuen Themenvorschläge.',running:'RAUTE prüft aktuelle Meldungen…',failed:'Themenvorschläge konnten nicht geladen werden. Bitte später erneut versuchen.'}[suggestion?.status];
  useEffect(()=>{let active=true;let timer;
   const endpoint=`clients/${clientId}/themen/suggestions`;
   async function check(start=false){try{
@@ -154,7 +155,7 @@ function ThemenList({clientId}){
   {board&&<div className="themen-layout">
    <main>
     <p className="themen-hint">RAUTE schlägt Themen aus den Meldungen der letzten vier Wochen vor.</p>
-    {suggestion?.note&&<p role={suggestion.status==='failed'?'alert':'status'}>{suggestion.note}</p>}
+    {suggestionMessage&&<p className="themen-hint" role={suggestion.status==='failed'?'alert':'status'}>{suggestionMessage}</p>}
     <div className="themen-filters" role="group" aria-label="Themen filtern">{FILTERS.map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label} · {counts[key]}</button>)}</div>
     {shown.length?shown.map(row=><Card key={`${row.context_kind}-${row.context_id}`} clientId={clientId} clientName={board.client.name} row={row} onChanged={next=>setBoard(current=>({...current,opportunities:current.opportunities.map(item=>item.context_kind===row.context_kind&&item.context_id===row.context_id?{...item,status:next.status,workflow_summary:next.workflow_summary??item.workflow_summary,dismissed:next.dismissed??item.dismissed}:item)}))}/>)
      :<p className="themen-empty">{filter==='medien'?'Noch nichts aus Medien übernommen. Unter Medien macht der Stern einen Artikel zum Thema.':'Gerade kein offenes Thema.'}</p>}

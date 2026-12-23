@@ -109,7 +109,8 @@ it('requests an automatic recent-news proposal and links the triggering report',
   '/themen/suggestions':{status:'empty',note:'Noch keine neuen Meldungen'},'/agenda':{items:[]}});
  render(<ThemenPage clientId={1}/>);
  expect(await screen.findByRole('link',{name:'Neue Studie'})).toHaveProperty('href','https://example.org/studie');
- expect(await screen.findByRole('status')).toHaveProperty('textContent','Noch keine neuen Meldungen');
+ expect(await screen.findByRole('status')).toHaveProperty('textContent','Aktuell keine neuen Themenvorschläge.');
+ expect(screen.queryByText('Noch keine neuen Meldungen')).toBeNull();
  expect(calls.some(c=>c.url.endsWith('/themen/suggestions')&&c.method==='POST')).toBe(true);
 });
 
