@@ -455,7 +455,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1c
 .s-faq summary::-webkit-details-marker{display:none}.s-faq-icon{position:absolute;right:8px;top:1.15em;width:.76em;aspect-ratio:200/184;display:grid;place-items:center}
 .s-faq-icon .s-brand-plus{width:100%}
 .s-faq-icon::after{content:'';position:absolute;inset:45% 0 auto;height:2px;background:currentColor;opacity:0}
-.s-faq details[open] .s-brand-plus{visibility:hidden}.s-faq details[open] .s-faq-icon::after{opacity:1}.s-faq details>div{max-width:62ch;padding-bottom:1.5em}
+.s-faq details[open] .s-brand-plus{visibility:hidden}.s-faq details[open] .s-faq-icon::after{opacity:1}.s-faq details>div{padding-bottom:1.5em}.s-faq details p{max-width:none}
 .s-job{display:grid;grid-template-columns:1.4fr 1fr;gap:5vw;border-top:1px solid var(--line);padding-top:3vw}
 .s-job h2{font-size:clamp(2.5rem,4vw,6rem)}.s-job h2 span{font-size:.55em;white-space:nowrap}
 .s-job-discipline{font-size:clamp(1.6rem,2.2vw,3rem);line-height:1.25;margin:.75em 0 1.25em}
