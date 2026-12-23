@@ -92,6 +92,7 @@ def test_auth_csrf_and_public_worker(setup,web):
     assert response.headers['service-worker-allowed']=='/'
     assert "addEventListener('fetch'" not in response.text
     assert web.get('/manifest.webmanifest',auth=('wrong','wrong')).json()['display']=='standalone'
+    assert 'href="/manifest.webmanifest"' in web.get('/login',auth=('wrong','wrong')).text
 
 
 def test_new_mandate_alert_delivered_once_and_without_history(setup):
