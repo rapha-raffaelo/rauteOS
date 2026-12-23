@@ -149,7 +149,9 @@
   }
   buttons.forEach((b,i)=>b.addEventListener('click',()=>change(i-current)));
   function togglePlayback(){paused=!paused;keyboard=false;schedule();}
-  playback.addEventListener('click',togglePlayback);
+  // A stray click must not stop the slideshow without a visible sign. Mouse and
+  // touch move on to the next card; the keyboard still pauses and resumes.
+  playback.addEventListener('click',event=>event.detail ? change(1) : togglePlayback());
   hero.addEventListener('keydown',event=>{
    if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
     event.preventDefault();
