@@ -941,7 +941,7 @@
 .sales-preview__next strong,.sales-preview__next span{display:block;margin-bottom:4px}
 .raute-ui .sales-preview__next button{padding:6px 10px;min-height:32px;font-size:12px}
 .sales-dialog{width:min(720px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--ink);box-shadow:var(--shadow);overflow:auto}
-.sales-dialog::backdrop{background:var(--scrim,rgba(0,0,0,.4))}
+.sales-dialog::backdrop{background:var(--scrim)}
 .sales-dialog__head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--card);padding:16px 24px;border-bottom:1px solid var(--line)}
 .sales-dialog__head h2{margin:0;font-size:20px}
 .sales-dialog__body{padding:16px 24px 24px}

@@ -308,7 +308,7 @@ def test_backfill_offers_an_onboarding_window(client):
     assert 90 in BACKFILL_DAYS
     body = rendered(client.get("/settings"))
     assert 'maximal 90 Tagen' in body
-    assert 'Tage für den Nachlauf' in body
+    assert 'Zeitraum für den Nachlauf' in body
 
 
 def test_run_trigger_refuses_a_second_concurrent_run(client, monkeypatch):
