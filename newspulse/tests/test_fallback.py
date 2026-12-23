@@ -29,6 +29,7 @@ from newspulse.quota import is_quota_error
         "API error 429: too many requests",
         "rate_limit_error: please slow down",
         "RESOURCE_EXHAUSTED: quota exceeded for model",
+        "claude -p exited 1: You've hit your 5-hour limit · resets 5:20pm (Europe/Berlin)",
         "Your credit balance is too low to access the API",
         "insufficient_quota",
     ],

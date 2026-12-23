@@ -326,3 +326,16 @@ def test_lektor_receives_current_style_and_sender_constraints_and_keeps_speaker(
     assert 'Raphael' in prompts[0]
     assert result.body == draft.body
     assert result.speaker == 'Anna Beispiel'
+
+
+def test_claude_five_hour_limit_uses_configured_openai_fallback(session, monkeypatch):
+    calls = []
+    def fake(session_, provider, prompt, *, timeout, role=None):
+        calls.append((provider, prompt, role))
+        if provider == 'claude':
+            raise BackendError("claude -p exited 1: You've hit your 5-hour limit · resets 5:20pm (Europe/Berlin)")
+        return '{"questions":[]}'
+    monkeypatch.setattr(ai_models, 'call', fake)
+    ai_models.save_order(session, {'designer':['claude','openai'],'reviewer':['openai'],'lektor':[]})
+    assert ai_models.ask('designer', 'Briefing prüfen', timeout=5, session=session) == '{"questions":[]}'
+    assert calls == [('claude','Briefing prüfen','designer'),('openai','Briefing prüfen','designer')]

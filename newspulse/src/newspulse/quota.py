@@ -29,6 +29,7 @@ import re
 # mask exactly the misconfiguration we spent so long diagnosing on the server.
 _QUOTA_SIGNALS: tuple[str, ...] = (
     "hit your weekly limit",
+    "hit your 5-hour limit",
     "usage limit",
     "usage_limit",
     "rate limit",
