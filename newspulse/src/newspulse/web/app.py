@@ -430,6 +430,8 @@ def create_app() -> FastAPI:
     # ``assets_view.package``.
     app.include_router(assets_view.router)
     app.include_router(custom_drafts.router)
+    from .routes import push
+    app.include_router(push.router)
     app.include_router(assistant.router)
     app.include_router(language.router)
     app.include_router(triage.router)

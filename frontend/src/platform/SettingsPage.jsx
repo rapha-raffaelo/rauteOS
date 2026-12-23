@@ -1,3 +1,4 @@
+import PushSettings from './PushSettings.jsx';
 import DriveGuides from './DriveGuides.jsx';
 import {AiSettings} from "./AiSettings.jsx";
 import {MediaReload} from "./MediaReload.jsx";
@@ -378,6 +379,7 @@ export function SettingsPage({ data: d, onData }) {
       </nav>
       <div className="settings-content">
       <div hidden={section !== "general"}>
+      <PushSettings/>
       {Object.entries(d.themes).map(([id, job]) => (
         <Job key={id} job={job} errorLabel="Themenvorschlag fehlgeschlagen">
           <Panel title={`Themen für ${job.client}`}>

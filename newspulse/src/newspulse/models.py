@@ -4886,3 +4886,31 @@ class DriveDocument(Base):
     gone: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
 
+
+
+class PushDevice(Base):
+    """One explicitly opted-in browser installation, owned by a signed-in user."""
+    __tablename__ = 'push_devices'
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    owner: Mapped[str] = mapped_column(String(320), nullable=False, index=True)
+    subscription: Mapped[dict] = mapped_column(JSON, nullable=False)
+    active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime(), nullable=False, default=_utcnow)
+    last_test_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    last_sent_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    last_error: Mapped[str] = mapped_column(String(160), nullable=False, default='')
+
+
+class PushDelivery(Base):
+    """Durable, deduplicated delivery with retry state and a worker lease."""
+    __tablename__ = 'push_deliveries'
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    device_id: Mapped[str] = mapped_column(ForeignKey('push_devices.id', ondelete='CASCADE'), nullable=False, index=True)
+    analysis_id: Mapped[int] = mapped_column(ForeignKey('analyses.id', ondelete='CASCADE'), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default='pending', index=True)
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime(), nullable=False, default=_utcnow)
+    next_attempt_at: Mapped[dt.datetime] = mapped_column(UTCDateTime(), nullable=False, default=_utcnow)
+    lease_until: Mapped[dt.datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    sent_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    error: Mapped[str] = mapped_column(String(160), nullable=False, default='')

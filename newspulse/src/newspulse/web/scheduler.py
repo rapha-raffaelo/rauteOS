@@ -440,6 +440,19 @@ def _guides_loop(stop):
             break
 
 
+def _push_loop(stop):
+    from .. import db, webpush
+    while not stop.is_set():
+        try:
+            with db.session_factory()() as session:
+                webpush.dispatch(session)
+        except Exception:
+            # Subscription endpoints and credentials must never enter logs.
+            _log.error("High Alert push worker failed; retry next minute")
+        if stop.wait(webpush.INTERVAL):
+            break
+
+
 def start() -> threading.Event | None:
     """Start all three clocks. Returns the stop event they share, or ``None``
     if off.
@@ -457,6 +470,7 @@ def start() -> threading.Event | None:
         _log.info("daily scheduler is switched off (%s)", config.ENV_SCHEDULER)
         return None
     stop = threading.Event()
+    threading.Thread(target=_push_loop, args=(stop,), daemon=True, name="newspulse-push").start()
     threading.Thread(target=_guides_loop, args=(stop,), daemon=True, name="newspulse-guides").start()
     threading.Thread(
         target=_loop, args=(stop,), daemon=True, name="newspulse-scheduler"

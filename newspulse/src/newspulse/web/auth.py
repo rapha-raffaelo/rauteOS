@@ -124,6 +124,8 @@ class BasicAuthMiddleware(BaseHTTPMiddleware):
         # These endpoints authenticate a scoped customer bearer link themselves.
         if request.url.path in {"/onboarding", "/onboarding/demo", "/api/onboarding", "/api/onboarding/complete", "/api/onboarding/prefill", "/api/onboarding/login"} or request.url.path.startswith(("/onboarding/", "/api/onboarding/answers/", "/api/onboarding/audio/")):
             return await call_next(request)
+        if request.method in {'GET', 'HEAD'} and request.url.path in {'/sw.js', '/manifest.webmanifest'}:
+            return await call_next(request)
         if request.url.path.startswith(_PUBLIC_PREFIXES):
             return await call_next(request)
 
