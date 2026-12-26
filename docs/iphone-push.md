@@ -21,3 +21,16 @@ Der Server prüft jede Minute auf neue Alerts. Push beginnt nach Erkennung und S
 - Manifest und Service Worker sind öffentlich, enthalten aber keine Mandantendaten. Der Service Worker speichert keine Seiten offline und öffnet ausschließlich Links auf derselben RauteOS-Origin.
 
 Ein realer iPhone-Empfang lässt sich erst nach der persönlichen Geräteaktivierung prüfen. Die Testnachricht dient genau dieser abschließenden Prüfung.
+
+## Live-Stand vom 23.12.2026
+
+Veröffentlicht mit Commit `6e34eac90cca5a2af0ed46d2870b3fb5217b07ef`; reguläres Deployment erfolgreich. Migration `0089_web_push`, aktiver Scheduler und dauerhafter VAPID-Schlüssel wurden auf dem laufenden Server geprüft. Manifest und Service Worker liefern HTTP 200; die Anmeldung enthält die Installationsmetadaten. Die private Push-API bleibt ohne Anmeldung mit HTTP 401 geschützt.
+
+Validierung: 24 gezielte Push-Tests, 108 Backend-Regressionstests einschließlich dieser Push-Tests, zusätzlich 22 Authentifizierungstests; sieben gezielte UI-/Service-Worker-Tests und erfolgreicher Frontend-Build. Die vollständige CI-Suite läuft zum Zeitpunkt dieser Notiz noch. Eine physische iPhone-Zustellung ist erst nach der persönlichen Aktivierung und Testnachricht bestätigt.
+
+## Sicherung der Geräteidentität am 26. Dezember 2026
+
+Der vollständige Backup-Job sichert jetzt zusätzlich `webpush-vapid.pem` mit beiden
+Datenbanken. Im isolierten Restore-Test wurde die identische öffentliche
+Push-Identität bestätigt, ohne Nachrichten zu senden. Siehe
+[Backups und Wiederherstellung](backups-und-wiederherstellung.md).

@@ -44,3 +44,33 @@ Unter Einstellungen kann die aktuelle Fassung als JSON exportiert werden. Histor
 ## Lokale Validierung am 23.12.2026
 
 Frontend-Build und sieben Tests der Guide-/Journalistenoberflächen erfolgreich. Im erweiterten Backend-Lauf: 798 bestanden, drei bestehende Abweichungen zwischen den bereits veränderten Themen-Prompts (`angle`, `newsjack`, `topic_suggestions`) und ihren Golden-Dateien. Diese fremden Änderungen und Vergleichsdateien wurden nicht überschrieben. Die gezielten neuen Guide-Tests prüfen vollständige Tabs/Tabellen, atomare Übernahme, Zugriffsausfälle, Platzhalter, Versionsbindung, Reviewer-Einbindung, Streaming und unveränderte Kontaktdaten. Der isolierte Deployment-Stand wurde zusätzlich mit 227 gezielten Backend-Tests und sieben UI-Tests erfolgreich geprüft. Das Docker-Image wurde auf dem Produktivserver gebaut und der vollständige Guide-Abgleich mit der bestehenden Serveranmeldung erfolgreich ausgeführt. Es wurden keine Kundenentwürfe testweise erzeugt oder versendet.
+
+## Produktivabnahme am 23.12.2026
+
+Deployment `7efa29ea2c78f1f66aac611fe8361e5f014234fd` wurde erfolgreich über den regulären GitHub-Workflow veröffentlicht. Der laufende Container ist gesund. Im Produktivprozess wurden zehn aktive Guides und sieben Platzhalter sowie die vollständigen Guide-Texte für Themenprüfung, Pressemitteilung, Review und Journalisten-Matching verifiziert. Die Settings liefern den synchronisierten Stand und keine editierbaren alten Brain-Blöcke. Der öffentliche statische Abruf liefert HTTP 200; Guide-Export ohne Anmeldung bleibt mit HTTP 401 geschützt.
+
+Die vorherige Anwendung ist als `rauteos-before-drive-guides:20261223` auf dem Server für einen Rollback verfügbar. Die Veröffentlichung erfolgte aus einem separaten Checkout; die übrigen lokalen Änderungen wurden nicht mit veröffentlicht. Die umfassende GitHub-Suite läuft zum Zeitpunkt dieser Abnahme noch; die gezielten 227 Backend- und sieben UI-Tests sind bestanden.
+
+## Ausarbeitung und Aktivierung am 26. Dezember 2026
+
+Die sieben ursprünglichen Platzhalter wurden im ausdrücklichen Nutzerauftrag in
+bestehenden Google Docs ausgearbeitet: Krisenkommunikation, Q&A, Gastbeitrag,
+Interview-Briefing, Talking Points, LinkedIn und PR-Marktanalyse. Sie enthalten
+jeweils Geltung und Vorrangregeln, Auftrag, Informationsbedarf, Ablauf, Ausgabe,
+ein ausdrücklich fiktives Beispiel und formatspezifische Abschlussprüfung.
+Communications DNA, Language und Quality sowie relevante bestehende Format-Guides
+wurden als Grundlage verwendet und verlinkt. Die zehn bestehenden Guides wurden
+nicht geändert. Es wird keine persönliche Durchsicht durch Lucas und keine
+zusätzliche unabhängige Modellprüfung dieser neuen Guide-Texte behauptet.
+
+Alle sieben Dokumente wurden mit Revisionsschutz geschrieben und vollständig
+zurückgelesen; erst danach wurde der Platzhalter-Präfix entfernt. Die Live-
+Synchronisierung bestätigte 17 aktive Guides, keine Sperre und keinen Fehler.
+Fassung: `f2e409d7b6139d43d1855c4b076631bb54e6705c57824d1a26fd0760e499791c`.
+Die Aktivierung der Arbeitsstandards ist keine Freigabe künftiger Kundentexte.
+
+Die komplette Guide-Historie wird jetzt vom neuen vollständigen Backup erfasst;
+Wiederherstellung und Betriebsgrenzen stehen in
+[Backups und Wiederherstellung](backups-und-wiederherstellung.md).
+Die Abschnitte mit sieben Platzhaltern weiter oben dokumentieren den früheren
+Stand vom 23. Dezember; für den aktuellen Aktivierungsstand gilt dieser Abschnitt.

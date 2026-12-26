@@ -30,9 +30,10 @@ jobs:
             git fetch --quiet origin main && git reset --hard --quiet ${{ github.sha }}
             cd deploy
             if [ -n \"\$(docker compose ps --status running -q app)\" ]; then
-              docker compose exec -T app uv run python - < backup-before-deploy.py
+              sh backup-state.sh
             fi
             docker compose up -d --build --remove-orphans
+            sh install-backup-cron.sh
             # Caddy is not restarted by a changed Caddyfile; reload picks it up.
             docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile
             docker image prune -f >/dev/null

@@ -29,11 +29,8 @@ mkdir -p /srv/rauteos/data
 [ -d /srv/rauteos/repo ] || git clone https://github.com/rapha-raffaelo/rauteOS.git /srv/rauteos/repo
 [ -f /srv/rauteos/.env ] || install -m 600 /dev/null /srv/rauteos/.env
 
-# Nightly consistent copy of the database beside it; Hetzner's server backups
-# then carry it off the machine. Seven days kept.
-cat > /etc/cron.d/rauteos-backup <<'EOF'
-30 3 * * * root mkdir -p /srv/rauteos/backups && sqlite3 /srv/rauteos/data/newspulse.db ".backup /srv/rauteos/backups/newspulse-$(date +\%u).db"
-EOF
+# Install the complete main DB + guide history + push key backup.
+sh /srv/rauteos/repo/deploy/install-backup-cron.sh
 # Off-site copy to Google Drive, encrypted: needs a Drive login, so it is its own
 # interactive step: ssh -t root@SERVER 'sh /srv/rauteos/repo/deploy/setup-drive-backup.sh'
 echo "ready"
